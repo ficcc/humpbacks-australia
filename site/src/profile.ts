@@ -1,12 +1,14 @@
 import { daysBetween } from '../../shared/dates.ts';
 import { kmBetween } from '../../shared/geo.ts';
-import { areaName, isVague } from '../../shared/places.ts';
+import { areaName } from '../../shared/places.ts';
 import type { Encounter, Position, Track } from '../../shared/types.ts';
 import { kmByDay } from './journey.ts';
 import { plural } from './text.ts';
 
 const ANTARCTIC_LAT = -55;
 const SAME_PLACE_KM = 150;
+/** Closer than this, two marks would hide each other, whatever their places are called. */
+const SAME_MARK_KM = 25;
 
 export interface WhaleSummary {
   first: string;
@@ -42,8 +44,14 @@ export function stopsOf(encounters: Encounter[]): { stops: Stop[]; stopOf: numbe
   const stops: Stop[] = [];
   const stopOf = encounters.map((e) => {
     const name = areaName(e);
-    const known = stops.findIndex((s) => s.name === name && isVague(s) === isVague(e) && kmBetween(s.lon, s.lat, e.lon, e.lat) <= SAME_PLACE_KM);
-    if (known >= 0) return known;
+    const known = stops.findIndex((s) => kmBetween(s.lon, s.lat, e.lon, e.lat) <= (s.name === name ? SAME_PLACE_KM : SAME_MARK_KM));
+    const stop = stops[known];
+    if (stop) {
+      // One mark stands for every visit, so it is only as exact as the roughest of them.
+      stop.accuracyM = Math.max(stop.accuracyM ?? 0, e.accuracyM ?? 0) || null;
+      stop.blurred ||= e.blurred;
+      return known;
+    }
     return stops.push({ n: stops.length + 1, name, lat: e.lat, lon: e.lon, accuracyM: e.accuracyM, blurred: e.blurred }) - 1;
   });
   return { stops, stopOf };

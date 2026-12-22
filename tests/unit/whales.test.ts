@@ -80,3 +80,11 @@ test('a whale is looked up in the file for the end of its number', async () => {
   expect(asked).toContain('./data/whales/07.json');
   expect(await loadWhale('../index')).toBeNull();
 });
+
+test('rough and exact sightings at one place share a number, and the place is marked as rough', () => {
+  const at = (id: string, date: string, accuracyM: number): Encounter => ({ id, date, lat: -25, lon: 153.1, accuracyM, blurred: false, licence: 'cc0' });
+  const { stops, stopOf } = stopsOf([at('1', '2003-09-25', 100), at('2', '2004-09-25', 111319), at('3', '2005-09-25', 100)]);
+  expect(stopOf).toEqual([0, 0, 0]);
+  expect(stops).toHaveLength(1);
+  expect(stops[0]).toMatchObject({ n: 1, accuracyM: 111319 });
+});
