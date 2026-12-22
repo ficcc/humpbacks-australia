@@ -48,6 +48,7 @@ jobs:
       - name: Collect
         id: collect
         run: npm run collect
+      - run: npm run typecheck
       - name: Test
         run: npm test
       - name: Check that nothing private is about to be published

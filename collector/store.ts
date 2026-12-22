@@ -16,7 +16,8 @@ export function readStatus(file: string): Status {
 /** The last good copy, or null when there is none. */
 export function readStored(dir: string): Stored | null {
   if (!existsSync(join(dir, 'index.json'))) return null;
-  const all = (sub: string) => readdirSync(join(dir, sub)).map((f) => join(dir, sub, f));
+  // Git does not keep empty folders, so one may be missing after a run without that source.
+  const all = (sub: string) => (existsSync(join(dir, sub)) ? readdirSync(join(dir, sub)).map((f) => join(dir, sub, f)) : []);
   return {
     sightings: all('sightings').flatMap((f) => readJson<Sighting[]>(f)),
     whales: Object.assign({}, ...all('whales').map((f) => readJson<Record<string, Encounter[]>>(f))) as Record<string, Encounter[]>,

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
+import { exactDay, todayInSydney } from '../../shared/dates.ts';
 import { LABELS, TOPICS, type DataSource, type Fact } from '../../content/schema.ts';
 
 const read = <T>(name: string) => JSON.parse(readFileSync(`content/${name}.json`, 'utf8')) as T;
@@ -14,7 +15,8 @@ test('every fact is complete and can be checked', () => {
     expect(LABELS).toContain(f.label);
     expect(['east', 'west', 'both']).toContain(f.region);
     expect(f.year).toBeGreaterThan(1950);
-    expect(f.checked).toMatch(/^2026-\d\d-\d\d$/);
+    expect(exactDay(f.checked), f.id).toBe(f.checked);
+    expect(f.checked <= todayInSydney(new Date()), `${f.id} checked in the future`).toBe(true);
   }
   expect(new Set(facts.map((f) => f.id)).size).toBe(facts.length);
 });
@@ -38,4 +40,10 @@ test('every data source has a credit, a licence and links', () => {
     expect(s.licence, s.id).toMatch(/\S/);
     for (const url of [s.url, s.licenceUrl]) expect(url, s.id).toMatch(/^https:\/\//);
   }
+});
+
+test('datasets are credited to the people who made them, as their own citations ask', () => {
+  const credit = (id: string) => sources.find((s) => s.id === id)!.credit;
+  for (const name of ['Ropert-Coudert', 'Reisinger', 'Hindell', '2020', 'Standardized Data from the Retrospective Analysis of Antarctic Tracking Data Project']) expect(credit('tracks')).toContain(name);
+  for (const sea of ['South Pacific Ocean', 'Indian Ocean', 'Southern Ocean']) expect(credit('happywhale')).toContain(`Humpback whale in ${sea}`);
 });

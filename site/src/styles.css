@@ -173,15 +173,16 @@ input::placeholder { color: var(--quiet); opacity: 1; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #stats div { grid-template-columns: 9em 1fr; }
   #live {
-    padding: 12px 14px 10px; gap: 8px; grid-template-columns: minmax(0, 1fr) 48px;
+    padding: 12px 14px 10px; gap: 8px; grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto auto auto;
-    grid-template-areas: "now now" ". zoom" "legend legend" "layers layers" "time time";
+    grid-template-areas: "now" "zoom" "legend" "layers" "time";
   }
   #live::before { display: none; }
   #now { gap: 4px; font-size: 15px; margin: -12px -14px 0; padding: 12px 14px 8px; line-height: 1.35; border-radius: 0; }
   #now h2 { font-size: 24px; }
   .small, #now .small { font-size: 14px; }
-  #zoom { align-self: end; }
+  /* In the open sea south of Western Australia, clear of the coast where most reports are. */
+  #live #zoom { align-self: end; justify-self: start; grid-auto-flow: column; }
   #zoom button { width: 44px; }
   #layers { flex-wrap: nowrap; overflow-x: auto; }
   #legend + #layers { margin-top: -8px; }

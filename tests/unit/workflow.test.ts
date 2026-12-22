@@ -18,7 +18,7 @@ test('the update runs daily, by hand, and when the site changes', () => {
 
 test('checks on proposed changes can only read', () => {
   expect(load('ci.yml').permissions).toEqual({ contents: 'read' });
-  expect(load('ci.yml').on).toEqual({ pull_request: null });
+  expect(load('ci.yml').on).toEqual({ pull_request: null, push: { branches: ['main'] } });
 });
 
 test('every action is pinned, and no secrets are used', () => {
@@ -29,7 +29,7 @@ test('every action is pinned, and no secrets are used', () => {
 });
 
 test('nothing goes live before it is collected, tested and scanned, and a failed source is reported last', () => {
-  const order = ['actions/checkout', 'git ls-remote', 'npm ci', 'npm run collect', 'npm test', 'npm run check:private', '--force', 'status.json', 'npm run build', 'actions/upload-pages-artifact', 'actions/deploy-pages', 'exit 1'].map(find);
+  const order = ['actions/checkout', 'git ls-remote', 'npm ci', 'npm run collect', 'npm run typecheck', 'npm test', 'npm run check:private', '--force', 'status.json', 'npm run build', 'actions/upload-pages-artifact', 'actions/deploy-pages', 'exit 1'].map(find);
   expect(order).toEqual([...order].sort((a, b) => a - b));
   expect(steps()[find('exit 1')]!.if).toContain('failed');
   expect(steps()[find('actions/upload-pages-artifact')]!.with).toMatchObject({ path: 'dist', 'retention-days': 1 });

@@ -10,6 +10,7 @@ interface Options {
 
 const FIRST_RETRY_MS = 2000;
 const TIMEOUT_MS = 60_000;
+const LONGEST_WAIT_MS = 120_000;
 
 /**
  * Fetches JSON politely: one request at a time, a gap between requests, and growing waits when a server is busy.
@@ -25,6 +26,7 @@ export function makeGetJson(opts: Options = {}): GetJson {
       const res = await doFetch(url, { headers: { 'User-Agent': 'open-data-collector', Accept: 'application/json' }, signal: AbortSignal.timeout(TIMEOUT_MS) });
       if (res.ok) return { data: await res.json() };
       const waitMs = (Number(res.headers.get('retry-after')) || 0) * 1000;
+      if (waitMs > LONGEST_WAIT_MS) return { problem: `asked for a wait of ${Math.ceil(waitMs / 60_000)} minutes`, retry: false, waitMs };
       return { problem: `answered ${res.status}`, retry: res.status === 429 || res.status >= 500, waitMs };
     } catch {
       return { problem: 'could not be reached', retry: true, waitMs: 0 };

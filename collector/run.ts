@@ -7,14 +7,16 @@ import { collectHappywhale, happywhaleVersion } from './happywhale.ts';
 import { makeGetJson, type GetJson } from './http.ts';
 import { collectInat } from './inaturalist.ts';
 import { readStatus, readStored, writeStored } from './store.ts';
-import { validate, validateWhales } from './validate.ts';
+import { dropMisplaced, validate, validateWhales } from './validate.ts';
 
 const REFETCH_DAYS = 30;
+/** Two sources at this limit still fit in the workflow's two hours. */
+const SOURCE_MINUTES = 40;
 
-interface Deps { get: GetJson; dataDir: string; statusFile: string; now: Date; log?: (line: string) => void }
+interface Deps { get: GetJson; dataDir: string; statusFile: string; now: Date; log?: (line: string) => void; clock?: () => number }
 type Fresh = { sightings: Sighting[]; whales?: Record<string, Encounter[]>; published?: string };
 
-export async function runCollector({ get, dataDir, statusFile, now, log = console.log }: Deps): Promise<{ failed: Source[] }> {
+export async function runCollector({ get, dataDir, statusFile, now, log = console.log, clock = Date.now }: Deps): Promise<{ failed: Source[] }> {
   const today = todayInSydney(now);
   const before = readStatus(statusFile);
   const stored = readStored(dataDir);
@@ -26,17 +28,25 @@ export async function runCollector({ get, dataDir, statusFile, now, log = consol
   let whales = stored?.whales ?? {};
 
   /** `fetchFresh` returns null when the source has not changed since the last good copy. */
-  async function collect(source: Source, fetchFresh: (last?: SourceStatus) => Promise<Fresh | null>): Promise<void> {
+  async function collect(source: Source, fetchFresh: (get: GetJson, last?: SourceStatus) => Promise<Fresh | null>): Promise<void> {
     const last = before.sources[source];
     const keep = () => sightings.push(...(stored?.sightings.filter((s) => s.source === source) ?? []));
+    const started = clock();
+    const getInTime: GetJson = (url) => {
+      if (clock() - started > SOURCE_MINUTES * 60_000) throw new Error(`took longer than ${SOURCE_MINUTES} minutes`);
+      return get(url);
+    };
     try {
-      const fresh = await fetchFresh(last);
+      const fresh = await fetchFresh(getInTime, last);
       if (!fresh) {
         keep();
         status.sources[source] = { ...last!, lastChecked: today, lastSuccess: today };
         log(`${source}: unchanged, ${last!.count} records`);
         return;
       }
+      const received = fresh.sightings.length;
+      fresh.sightings = dropMisplaced(fresh.sightings);
+      if (fresh.sightings.length < received) log(`${source}: left out ${received - fresh.sightings.length} records in impossible places`);
       const problems = validate(fresh.sightings, last?.count ?? null, today);
       if (fresh.whales) problems.push(...validateWhales(fresh.whales, last?.whales ?? null, today));
       if (problems.length > 0) throw new Error(problems.join('; '));
@@ -57,8 +67,8 @@ export async function runCollector({ get, dataDir, statusFile, now, log = consol
     }
   }
 
-  await collect('inat', async () => ({ sightings: await collectInat(get, today) }));
-  await collect('happywhale', async (last) => {
+  await collect('inat', async (get) => ({ sightings: await collectInat(get, today) }));
+  await collect('happywhale', async (get, last) => {
     const published = await happywhaleVersion(get);
     if (last?.published === published && daysBetween(last.fetchedAt, today) < REFETCH_DAYS) return null;
     return { ...(await collectHappywhale(get, today)), published };

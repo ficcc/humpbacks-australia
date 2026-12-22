@@ -6,10 +6,11 @@ import { loadIndex, loadLayer, loadYear } from './data.ts';
 import { byId, el, say } from './dom.ts';
 import { fitCamera, type Camera, type Frame } from './map/camera.ts';
 import { AREA_COLOUR, TRACK_COLOUR } from './map/draw.ts';
-import { fadeFor, groupReports, hitGroup } from './map/group.ts';
+import { fadeFor, FADE_DAYS, groupReports, hitGroups } from './map/group.ts';
 import { mountMap, type MapView, type SceneContent } from './mapview.ts';
 import { effectiveToday, isStale, lastUpdated, nowFor, offeredYears, rangeFor, sortedLatest, weeklyCounts, type NowRow, type Range } from './now.ts';
 import { reportItem } from './report.ts';
+import { whaleLink } from './finder.ts';
 import { joined, licenceName, longDay, plural, shortMonth, SOURCE_NAME } from './text.ts';
 
 const QUIET = 12;
@@ -39,6 +40,7 @@ export function mountLiveMap(onScene?: (camera: Camera) => SceneContent): LiveMa
 
   let land: Ring[] = [];
   let index: DataIndex | null = null;
+  let incomplete = false;
   let sightings: Sighting[] = [];
   let today = todayInSydney(new Date());
   let range: Range = rangeFor('last12', today);
@@ -95,8 +97,8 @@ export function mountLiveMap(onScene?: (camera: Camera) => SceneContent): LiveMa
     const by = (source: Source) => current.filter((s) => s.source === source).length;
     const counts = (['inat', 'happywhale'] as const).filter((s) => by(s) > 0).map((s) => plural(by(s), `${SOURCE_NAME[s]} report`));
     const when = isToday ? 'the past three weeks' : 'the three weeks before';
-    say(byId('counts'), !index ? '' : counts.length > 0 ? `In ${when}: ${joined(counts)}.` : `No reports in ${when}.`);
-    const [newest] = sortedLatest(sightings, day, 1);
+    say(byId('counts'), !index || incomplete ? '' : counts.length > 0 ? `In ${when}: ${joined(counts)}.` : `No reports in ${when}.`);
+    const newest = incomplete ? undefined : sortedLatest(sightings, day, 1)[0];
     say(byId('latest'), newest ? `The latest was on ${longDay(newest.date)}, ${areaName(newest)}.${latest.length ? ` Rings mark the ${latest.length} latest reports.` : ''}` : '');
     slider.setAttribute('aria-valuetext', longDay(day));
   }
@@ -138,12 +140,15 @@ export function mountLiveMap(onScene?: (camera: Camera) => SceneContent): LiveMa
     stop();
     canvas.dataset.ready = 'false';
     range = rangeFor(choice, today);
-    const years = Object.keys(index?.years ?? {}).map(Number).filter((y) => y >= Number(range.from.slice(0, 4)) && y <= Number(range.to.slice(0, 4)));
+    // The first days of the range still show the three weeks before it.
+    const from = addDays(range.from, 1 - FADE_DAYS);
+    const years = Object.keys(index?.years ?? {}).map(Number).filter((y) => y >= Number(from.slice(0, 4)) && y <= Number(range.to.slice(0, 4)));
     const asked = range;
     const replies = await Promise.allSettled(years.map(loadYear));
     if (asked !== range) return;
-    sightings = replies.flatMap((r) => (r.status === 'fulfilled' ? r.value : [])).filter((s) => s.date >= range.from && s.date <= range.to);
-    say(byId('problem'), !index || replies.some((r) => r.status === 'rejected') ? 'Sightings could not be loaded. The rest of this page still works. Reload the page to try again.' : '');
+    sightings = replies.flatMap((r) => (r.status === 'fulfilled' ? r.value : [])).filter((s) => s.date >= from && s.date <= range.to);
+    incomplete = !index || replies.some((r) => r.status === 'rejected');
+    say(byId('problem'), incomplete ? 'Sightings could not be loaded. The rest of this page still works. Reload the page to try again.' : '');
     drawTimeline();
     showDay(range.to);
     canvas.dataset.ready = 'true';
@@ -176,11 +181,11 @@ export function mountLiveMap(onScene?: (camera: Camera) => SceneContent): LiveMa
   function openCardAt(x: number, y: number): void {
     const known = new Set(current);
     const groups = groupReports([...current, ...latest.filter((s) => !known.has(s))], map.camera(), CELL_PX);
-    const group = hitGroup(groups, x, y, REACH_PX);
-    if (!group) return closeCard();
+    const hit = hitGroups(groups, x, y, REACH_PX).flatMap((g) => g.reports);
+    if (hit.length === 0) return closeCard();
     stop();
-    const reports = sortedLatest(group.reports, day, LIST_MAX);
-    const total = group.reports.length;
+    const reports = sortedLatest(hit, day, LIST_MAX);
+    const total = hit.length;
     const close = el('button', { type: 'button', class: 'close' }, 'Close');
     close.addEventListener('click', closeCard);
     card.replaceChildren(
@@ -240,16 +245,19 @@ export function mountLiveMap(onScene?: (camera: Camera) => SceneContent): LiveMa
     const shown = sortedLatest(all, day, LIST_MAX);
     const close = el('button', { type: 'button', class: 'close' }, 'Close');
     close.addEventListener('click', () => dialog.close());
-    const summary = quiet
+    const summary = incomplete
+      ? shown.length > 0 ? 'Some sightings could not be loaded, so this list is not complete.' : 'Sightings could not be loaded, so there is no list to show.'
+      : quiet
       ? `There are no reports from the three weeks to ${longDay(day)}. These are the latest before then.`
       : `${plural(all.length, 'report')} from the three weeks to ${longDay(day)}.${all.length > LIST_MAX ? ` Showing the latest ${LIST_MAX}.` : ''}`;
     dialog.replaceChildren(
       el('div', { class: 'card-top' }, el('h2', { id: 'list-title' }, 'Reports as a list'), close),
       el('p', {}, summary),
       el('div', { class: 'table', tabindex: '0', role: 'group', 'aria-labelledby': 'list-title' }, el('table', {},
-        el('thead', {}, el('tr', {}, ...['Date', 'Where', 'Source', 'Licence'].map((h) => el('th', { scope: 'col' }, h)))),
+        el('thead', {}, el('tr', {}, ...['Date', 'Where', 'Whale', 'Source', 'Licence'].map((h) => el('th', { scope: 'col' }, h)))),
         el('tbody', {}, ...shown.map((s) => el('tr', {},
           el('td', {}, longDay(s.date)), el('td', {}, areaName(s)),
+          el('td', {}, s.whale ? el('a', { href: whaleLink(s.whale) }, `Whale ${s.whale}`) : ''),
           el('td', {}, el('a', { href: sourceUrl(s.source, s.id) }, SOURCE_NAME[s.source])),
           el('td', {}, el('a', { href: licenceUrl(s.licence) }, licenceName(s.licence)))))))));
     dialog.showModal();

@@ -155,3 +155,36 @@ test('a layer that fails says so and can be tried again', async ({ page }) => {
   await page.locator('#show-areas').click();
   await expect.poll(() => marks(page, 'areas')).toBe(27);
 });
+
+test('a tap on many vague reports lists them all, not just the one exact report among them', async ({ page }) => {
+  await openMap(page);
+  await goToDay(page, '2026-11-10');
+  await clickMap(page, 153.1, -25);
+  await expect(page.locator('#card')).toContainText('31 reports here');
+  await expect(page.locator('#card .report')).toHaveCount(31);
+});
+
+test('when only the sightings fail to load, the page never claims there were none', async ({ page }) => {
+  await page.route('**/data/sightings/*.json', (route) => route.abort());
+  await openMap(page);
+  await expect(page.locator('#problem')).toContainText('Sightings could not be loaded');
+  await expect(page.locator('#counts')).toBeHidden();
+  await page.locator('#show-list').click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('Sightings could not be loaded, so there is no list to show.');
+  await expect(dialog).not.toContainText('There are no reports');
+});
+
+test('the first days of a range count the three weeks before them too', async ({ page }) => {
+  await onDay(page, '2026-07-01');
+  await openMap(page);
+  await goToDay(page, '2025-07-02');
+  await expect(page.locator('#counts')).toHaveText('In the three weeks before: 21 iNaturalist reports and 21 Happywhale reports.');
+});
+
+test('the list leads to each recognised whale', async ({ page }) => {
+  await openMap(page);
+  await goToDay(page, '2026-09-01');
+  await page.locator('#show-list').click();
+  await expect(page.getByRole('dialog').getByRole('link', { name: 'Whale 46009' }).first()).toHaveAttribute('href', 'whale.html#id=46009');
+});

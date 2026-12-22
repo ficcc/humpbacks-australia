@@ -12,7 +12,7 @@
     "id": "happywhale",
     "name": "Happywhale, through GBIF",
     "use": "Sightings, and whales recognised from photos of their tails. The South Pacific, Indian Ocean and Southern Ocean humpback collections are used.",
-    "credit": "Happywhale contributors. Collections: doi.org/10.82144/4135f1a5, doi.org/10.82144/591826ed and doi.org/10.82144/762d6cfa. Every record links to the original.",
+    "credit": "Happywhale, 2026, published by OBIS-SEAMAP. Humpback whale in South Pacific Ocean, doi.org/10.82144/4135f1a5. Humpback whale in Indian Ocean, doi.org/10.82144/591826ed. Humpback whale in Southern Ocean, doi.org/10.82144/762d6cfa. Every record links to the original.",
     "licence": "CC BY-NC 4.0 for the collections, and each record’s own licence",
     "licenceUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
     "url": "https://happywhale.com"
@@ -21,7 +21,7 @@
     "id": "tracks",
     "name": "Retrospective Analysis of Antarctic Tracking Data",
     "use": "The paths of the 14 satellite-tagged whales. Each day is shown as the middle of that day’s positions.",
-    "credit": "Scientific Committee on Antarctic Research and the Australian Antarctic Program. Tags deployed off Eden in 2008 and the Sunshine Coast in 2010.",
+    "credit": "Ropert-Coudert Y, Van de Putte AP, Reisinger RR, Danis B, Bornemann H, Costa DP, Charrassin J-B, Huckstadt LA, Jonsen ID, Lea M-A, Thompson D, Torres L, Trathan PN, Wotherspoon S, Raymond B and Hindell MA, 2020. Standardized Data from the Retrospective Analysis of Antarctic Tracking Data Project from the Scientific Committee on Antarctic Research. Australian Antarctic Data Centre. Tags deployed off Eden in 2008 and the Sunshine Coast in 2010.",
     "licence": "CC BY 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
     "url": "https://doi.org/10.4225/15/5afcb927e8162"

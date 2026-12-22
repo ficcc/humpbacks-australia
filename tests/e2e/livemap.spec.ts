@@ -89,3 +89,19 @@ test('nothing scrolls sideways', async ({ page }) => {
   await openMap(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test('the zoom buttons do not cover any of the coast', async ({ page }) => {
+  await onDay(page, '2026-07-20');
+  await openMap(page);
+  const covered = await page.evaluate(() => {
+    const stage = document.querySelector('#stage')!.getBoundingClientRect();
+    const c = JSON.parse(document.querySelector<HTMLElement>('#map')!.dataset.camera!) as { lon: number; lat: number; scale: number; x: number; y: number };
+    const coast = { Cairns: [145.8, -16.9], 'Hervey Bay': [153.1, -25], Sydney: [151.3, -33.9], Eden: [150, -37.1], Hobart: [147.4, -43], Adelaide: [138.4, -35], Albany: [117.9, -35.1], Perth: [115.6, -32], Exmouth: [114, -21.9], Broome: [122.1, -18] };
+    const boxes = ['zoom-in', 'zoom-out', 'zoom-reset'].map((id) => document.getElementById(id)!.getBoundingClientRect());
+    return Object.entries(coast).filter(([, [lon, lat]]) => {
+      const [x, y] = [stage.left + c.x + (lon! - c.lon) * c.scale * 0.84, stage.top + c.y - (lat! - c.lat) * c.scale];
+      return boxes.some((b) => x > b.left - 8 && x < b.right + 8 && y > b.top - 8 && y < b.bottom + 8);
+    }).map(([name]) => name);
+  });
+  expect(covered).toEqual([]);
+});

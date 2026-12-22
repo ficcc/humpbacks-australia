@@ -1,7 +1,9 @@
-# Checks proposed changes before they are merged.
+# Checks proposed changes, and everything that reaches main.
 name: checks
 on:
   pull_request:
+  push:
+    branches: [main]
 
 permissions:
   contents: read

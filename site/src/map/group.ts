@@ -41,10 +41,11 @@ export function groupReports(reports: Sighting[], c: Camera, cellPx: number): Gr
   return [...groups.values()];
 }
 
-export function hitGroup(groups: Group[], px: number, py: number, reach: number): Group | null {
-  const near = groups
+/** Every group under a tap, exact ones first. A tap must never pick one report and hide hundreds beneath it. */
+export function hitGroups(groups: Group[], px: number, py: number, reach: number): Group[] {
+  return groups
     .map((g) => ({ g, d: Math.hypot(g.px - px, g.py - py) }))
     .filter(({ g, d }) => d <= Math.max(reach, g.radius))
-    .sort((a, b) => Number(a.g.soft) - Number(b.g.soft) || a.d - b.d);
-  return near[0]?.g ?? null;
+    .sort((a, b) => Number(a.g.soft) - Number(b.g.soft) || a.d - b.d)
+    .map(({ g }) => g);
 }

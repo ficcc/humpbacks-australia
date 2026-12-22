@@ -76,3 +76,10 @@ test('requests do not name this project or its owner', async () => {
   expect(sent).toContain('User-Agent');
   expect(sent).not.toMatch(/humpback|whale|australia|github|@/i);
 });
+
+test('gives up at once when a server asks for a very long wait', async () => {
+  const s = setup([{ status: 429, headers: { 'retry-after': '3600' } }]);
+  await expect(s.get('https://a.test/x')).rejects.toThrow('a.test asked for a wait of 60 minutes');
+  expect(s.calls()).toBe(1);
+  expect(s.waits).toEqual([]);
+});

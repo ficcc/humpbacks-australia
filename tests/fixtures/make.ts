@@ -21,6 +21,8 @@ for (const year of [2025, 2026]) {
 }
 for (let i = 0; i < 300; i++) add({ date: '2026-07-20' });
 add({ date: '2026-08-10', lat: -20, lon: 149, accuracyM: 111319, source: 'happywhale', licence: 'cc0' });
+for (let i = 0; i < 30; i++) add({ date: '2026-11-10', lat: -25, lon: 153.1, accuracyM: 111319 });
+add({ date: '2026-11-10', lat: -25.1, lon: 153.1 });
 add({ date: '2026-12-01', lat: -41.87, lon: 148.3 });
 for (let i = 0; i < 99; i++) add({ date: '2019-07-01' });
 for (let i = 0; i < 100; i++) add({ date: '2020-07-01' });

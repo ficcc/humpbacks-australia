@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { Sighting } from '../../shared/types.ts';
 import { fitCamera, project, unproject, zoomAt, type Camera } from '../../site/src/map/camera.ts';
-import { fadeFor, groupReports, hitGroup, isSoft } from '../../site/src/map/group.ts';
+import { fadeFor, groupReports, hitGroups, isSoft } from '../../site/src/map/group.ts';
 
 const cam: Camera = { lon: 133, lat: -27, scale: 15, x: 600, y: 300 };
 const s = (over: Partial<Sighting> = {}): Sighting => ({ source: 'inat', id: '1', date: '2026-07-01', lat: -25, lon: 153, accuracyM: 10, blurred: false, licence: 'cc0', ...over });
@@ -71,16 +71,17 @@ test('zooming in pulls groups apart', () => {
   expect(groupReports(pair, { ...cam, scale: 200 }, 10)).toHaveLength(2);
 });
 
-test('a tap finds the nearest group in reach, exact before soft', () => {
+test('a tap finds every group in reach, exact before soft', () => {
   const groups = groupReports([s({ accuracyM: 111319 }), s({ id: '2', lat: -25.6 }), s({ id: '3', lat: -30 })], cam, 4);
   const [x, y] = project(cam, 153, -25);
-  expect(hitGroup(groups, x, y, 22)?.reports[0]!.id).toBe('2');
-  expect(hitGroup(groups, x, y + 75, 22)?.reports[0]!.id).toBe('3');
-  expect(hitGroup(groups, 0, 0, 22)).toBeNull();
+  const ids = (px: number, py: number) => hitGroups(groups, px, py, 22).map((g) => g.reports[0]!.id);
+  expect(ids(x, y)).toEqual(['2', '1']);
+  expect(ids(x, y + 75)).toEqual(['3']);
+  expect(ids(0, 0)).toEqual([]);
 });
 
 test('inside a soft area counts as a hit even away from its middle', () => {
   const groups = groupReports([s({ accuracyM: 111319 })], { ...cam, scale: 50 }, 10);
   const [x, y] = project({ ...cam, scale: 50 }, 153, -25);
-  expect(hitGroup(groups, x + 45, y, 22)).not.toBeNull();
+  expect(hitGroups(groups, x + 45, y, 22)).toHaveLength(1);
 });

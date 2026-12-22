@@ -15,14 +15,14 @@ const read = <T>(path: string) => JSON.parse(readFileSync(path, 'utf8')) as T;
 const status = () => read<Status>(statusFile());
 const sightings = (year: number) => read<Sighting[]>(join(dataDir(), 'sightings', `${year}.json`));
 
-interface World { inat?: number | 'down'; happy?: number | 'down'; published?: string }
-function world({ inat = 10, happy = 10, published = '2026-11-16' }: World) {
+interface World { inat?: number | 'down'; happy?: number | 'down'; published?: string; misplaced?: number }
+function world({ inat = 10, happy = 10, published = '2026-11-16', misplaced = 0 }: World) {
   const asked = { inat: 0, happy: 0 };
   const get = async (url: string) => {
     if (url.includes('inaturalist')) {
       asked.inat++;
       if (inat === 'down') throw new Error('api.inaturalist.org answered 500');
-      return { results: Array.from({ length: inat }, (_, i) => ({ id: i + 1, observed_on: '2026-07-01', license_code: 'cc0', location: '-25,153', public_positional_accuracy: 5 })) };
+      return { results: Array.from({ length: inat }, (_, i) => ({ id: i + 1, observed_on: '2026-07-01', license_code: 'cc0', location: i < misplaced ? '50,153' : '-25,153', public_positional_accuracy: 5 })) };
     }
     if (happy === 'down') throw new Error('api.gbif.org answered 500');
     if (url.includes('/dataset/')) return { pubDate: `${published}T00:00:00` };
@@ -105,4 +105,28 @@ test('leaves no temporary folders behind, and removes files that are no longer n
   await run(world({}));
   expect(readdirSync(dir).sort()).toEqual(['data', 'status.json']);
   expect(existsSync(join(dataDir(), 'sightings', '1999.json'))).toBe(false);
+});
+
+test('recovers from a first run without Happywhale, even though git does not keep empty folders', async () => {
+  await run(world({ happy: 'down' }));
+  rmSync(join(dataDir(), 'whales'), { recursive: true });
+  expect(await run(world({}), '2026-12-02T18:17:00Z')).toEqual({ failed: [] });
+  expect(status().sources.happywhale).toMatchObject({ count: 10, whales: 10 });
+});
+
+test('a source that takes too long fails alone, and the other is still stored', async () => {
+  let minutes = 0;
+  const w = world({});
+  const get = async (url: string) => { if (url.includes('gbif')) minutes += 15; return w.get(url); };
+  const result = await runCollector({ get, dataDir: dataDir(), statusFile: statusFile(), now: new Date('2026-12-01T18:17:00Z'), log: () => {}, clock: () => minutes * 60_000 });
+  expect(result).toEqual({ failed: ['happywhale'] });
+  expect(sightings(2026)).toHaveLength(10);
+  expect(minutes).toBeLessThan(60);
+});
+
+test('a few records in impossible places are left out; many mean something is wrong', async () => {
+  expect(await run(world({ inat: 150, misplaced: 1 }))).toEqual({ failed: [] });
+  expect(sightings(2026)).toHaveLength(149);
+  expect(await run(world({ inat: 150, misplaced: 2 }), '2026-12-03T18:17:00Z')).toEqual({ failed: ['inat'] });
+  expect(sightings(2026)).toHaveLength(149);
 });
