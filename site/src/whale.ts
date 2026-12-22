@@ -1,6 +1,7 @@
 import './fonts.ts';
 import './styles.css';
 import { daysBetween } from '../../shared/dates.ts';
+import { areaName } from '../../shared/places.ts';
 import type { Encounter, Ring, Track } from '../../shared/types.ts';
 import { loadLayer, loadWhale } from './data.ts';
 import { byId, el } from './dom.ts';
@@ -53,7 +54,7 @@ function recognised(id: string, encounters: Encounter[]): Profile {
     say(i) {
       const e = encounters[i]!;
       const gap = i > 0 ? ` ${gapText(encounters[i - 1]!.date, e.date).replace(/^t/, 'T')}.` : '';
-      return `Sighting ${i + 1} of ${encounters.length}: ${longDay(e.date)}, ${stops[stopOf[i]!]!.name}.${gap}`;
+      return `Sighting ${i + 1} of ${encounters.length}: ${longDay(e.date)}, ${areaName(e)}.${gap}`;
     },
     points: stops.map((p) => [p.lon, p.lat]), lines: 0, marks: stops.length,
     scene: (i) => ({

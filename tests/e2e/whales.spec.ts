@@ -103,3 +103,10 @@ test('the page fits the screen', async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
 });
+
+test('a rough sighting on an exact spot keeps its own, looser place', async ({ page }) => {
+  await page.goto('/whale.html#id=7105');
+  await expect(page.locator('#moment')).toContainText('Sighting 2 of 2: 1 August 2021, off Queensland.');
+  await page.locator('#profile input[type=range]').press('ArrowLeft');
+  await expect(page.locator('#moment')).toContainText('Sighting 1 of 2: 1 August 2020, near Hervey Bay.');
+});
