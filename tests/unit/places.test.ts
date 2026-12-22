@@ -22,8 +22,8 @@ test('names only the region when the position is vague or blurred', () => {
 
 test('does not claim overseas positions are Australian', () => {
   expect(p(-68.1, 167.0)).toBe('in Antarctic waters');
-  expect(p(-45, 165)).toBe('outside Australian waters');
-  expect(p(-20, -174)).toBe('outside Australian waters');
+  expect(p(-45, 165)).toBe('in the Tasman Sea');
+  expect(p(-20, -174)).toBe('off Tonga');
   expect(p(-8, 112)).toBe('outside Australian waters');
 });
 
@@ -39,4 +39,11 @@ test('links go to the original record and licence', () => {
   expect(sourceUrl('happywhale', '1')).toBe('https://happywhale.com/encounter/1');
   expect(licenceUrl('cc0')).toBe('https://creativecommons.org/publicdomain/zero/1.0/');
   expect(licenceUrl('cc-by-nc-sa')).toBe('https://creativecommons.org/licenses/by-nc-sa/4.0/');
+});
+
+test.each([
+  [-43.78, 164.22, 'in the Tasman Sea'], [-41, 174.9, 'off New Zealand'], [-50.69, 163.48, 'in the Southern Ocean'],
+  [-18.7, -174, 'off Tonga'], [-22, 166, 'off New Caledonia'], [-60, 100, 'in Antarctic waters'], [-5, 60, 'outside Australian waters'],
+])('waters beyond Australia have names too: %f, %f', (lat, lon, name) => {
+  expect(areaName({ lat, lon, accuracyM: null, blurred: false })).toBe(name);
 });

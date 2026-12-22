@@ -5,12 +5,14 @@ const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 export default defineConfig(({ mode }) => ({
   root: here('.'),
+  // Missing files answer 404, as they do on GitHub Pages.
+  appType: 'mpa' as const,
   base: './',
   publicDir: here(mode === 'e2e' ? '../tests/fixtures/public' : 'public'),
   build: {
     outDir: here('../dist'),
     emptyOutDir: true,
     assetsInlineLimit: 0,
-    rollupOptions: { input: [here('index.html')] },
+    rollupOptions: { input: [here('index.html'), here('whale.html')] },
   },
 }));

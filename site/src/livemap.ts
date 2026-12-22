@@ -9,7 +9,8 @@ import { AREA_COLOUR, TRACK_COLOUR } from './map/draw.ts';
 import { fadeFor, groupReports, hitGroup } from './map/group.ts';
 import { mountMap, type MapView, type SceneContent } from './mapview.ts';
 import { effectiveToday, isStale, lastUpdated, nowFor, offeredYears, rangeFor, sortedLatest, weeklyCounts, type NowRow, type Range } from './now.ts';
-import { joined, licenceName, longDay, plural, positionNote, shortMonth, SOURCE_NAME } from './text.ts';
+import { reportItem } from './report.ts';
+import { joined, licenceName, longDay, plural, shortMonth, SOURCE_NAME } from './text.ts';
 
 const QUIET = 12;
 const CELL_PX = 10;
@@ -25,17 +26,6 @@ export interface LiveMap {
   /** What the living map shows, at a strength from 0 to 1. */
   scene(camera: Camera, alpha?: number): SceneContent;
   ready: Promise<void>;
-}
-
-export function reportItem(s: Sighting, where: 'li' | 'div' = 'li'): HTMLElement {
-  const note = positionNote(s);
-  return el(where, { class: 'report' },
-    el('strong', {}, longDay(s.date)), `, ${areaName(s)}.`,
-    note && ` ${note}`,
-    el('span', { class: 'links' },
-      el('a', { href: sourceUrl(s.source, s.id) }, `See it on ${SOURCE_NAME[s.source]}`),
-      el('a', { href: licenceUrl(s.licence) }, licenceName(s.licence)),
-      s.whale && el('a', { href: `whale.html#id=${s.whale}` }, `Whale ${s.whale}: see its history`)));
 }
 
 export function mountLiveMap(onScene?: (camera: Camera) => SceneContent): LiveMap {

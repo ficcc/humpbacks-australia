@@ -1,4 +1,4 @@
-import { kmBetween } from './geo.ts';
+import { kmBetween, unwrapLon } from './geo.ts';
 import places from './places.json' with { type: 'json' };
 import type { Licence, Position, Source } from './types.ts';
 
@@ -16,12 +16,18 @@ const REGIONS: Box[] = [
   [141, 156, -28.2, -37.5, 'off New South Wales'],
   [141, 151, -37.5, -39.2, 'off Victoria'],
   [143, 150, -39.2, -45, 'off Tasmania'],
+  [156, 166, -28, -47, 'in the Tasman Sea'],
+  [166, 182, -33, -53, 'off New Zealand'],
+  [158, 171, -17, -25, 'off New Caledonia'],
+  [175, 182.5, -15, -21, 'off Fiji'],
+  [182.5, 188, -14, -25, 'off Tonga'],
 ];
 
 function regionName(lat: number, lon: number): string {
   if (lat < -55) return 'in Antarctic waters';
-  const box = REGIONS.find(([w, e, n, s]) => lon >= w && lon <= e && lat <= n && lat >= s);
-  return box ? box[4] : 'outside Australian waters';
+  const x = unwrapLon(lon);
+  const box = REGIONS.find(([w, e, n, s]) => x >= w && x <= e && lat <= n && lat >= s);
+  return box ? box[4] : lat < -47 ? 'in the Southern Ocean' : 'outside Australian waters';
 }
 
 /** Where a report was, only as precisely as the source allows. */
