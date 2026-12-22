@@ -12,10 +12,18 @@
 </head>
 <body>
 <main>
-  <section id="trip" aria-label="Map">
-    <div id="stage" class="dark">
+  <section id="trip" class="tall" aria-label="One whale’s journey, then the map">
+    <div id="stage" class="light">
       <canvas id="map" tabindex="0" role="application" aria-label="Map of humpback whale reports around Australia. Arrow keys move the map, plus and minus zoom. The same reports are available as a list."></canvas>
-      <div id="live">
+      <div id="journey">
+        <div id="story" class="panel">
+          <h1 id="story-title">This whale left Queensland in October 2010.</h1>
+          <p id="story-text">Scientists tagged it off the Sunshine Coast. Scroll to go with it.</p>
+        </div>
+        <p id="origin" class="panel">A past journey, October 2010 to January 2011. Satellite tag 98129, Australian Antarctic Program and SCAR.</p>
+        <button id="skip" type="button">Skip to the map</button>
+      </div>
+      <div id="live" class="off">
         <div id="now" class="panel">
           <h2 id="now-heading">Loading the latest reports</h2>
           <p id="now-note" class="small"></p>

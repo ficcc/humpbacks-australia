@@ -30,7 +30,7 @@ function mend(ring: Ring): Ring {
 // Fine detail is kept in the waters around Australia and the South Pacific only, to keep the file small.
 const near = (r: Ring) => r.some(([x, y]) => x > 90 && x < 230 && y > -56 && y < 5);
 function round(r: Ring): Ring {
-  const step = near(r) ? 100 : 5;
+  const step = near(r) ? 100 : 20;
   return r
     .map(([x, y]): Ring[number] => [Math.round(x * step) / step, Math.round(y * step) / step])
     .filter((p, i, all) => i === 0 || p[0] !== all[i - 1]![0] || p[1] !== all[i - 1]![1]);

@@ -25,6 +25,23 @@ button:disabled { opacity: .6; cursor: progress; }
 button[aria-pressed="true"] { background: var(--coral); border-color: var(--coral); color: var(--deep); }
 
 #stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--sea); }
+#stage.light { --sea: #efe9da; --text: #22302f; }
+#trip.tall { height: 760vh; height: 760svh; }
+
+#journey { position: absolute; inset: 0 0 auto; height: min(100%, 100svh); padding: 10vh var(--edge) 24px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+#story { width: min(456px, 100% + 20px); margin-left: -20px; padding: 14px 20px 18px; color: var(--text); }
+#story h1 { font-size: clamp(32px, 4.4vw, 58px); letter-spacing: -.01em; }
+#story p { margin-top: 14px; font-size: clamp(17px, 1.4vw, 20px); max-width: 36ch; }
+#origin { max-width: 48ch; margin-left: -20px; padding: 10px 20px; font-size: 15px; color: var(--text); }
+#skip { position: absolute; right: var(--edge); top: 24px; pointer-events: auto; background: #22302f; border-color: #22302f; color: #fff; }
+#stage:not(.light) #skip { border-color: var(--line); }
+
+#still { display: grid; grid-template-columns: minmax(300px, 5fr) 7fr; gap: 32px; align-items: center; padding: 40px var(--edge); }
+#still h1 { font-size: clamp(32px, 4vw, 54px); }
+#still p, #still ul { margin-top: 16px; }
+#still ul { padding-left: 20px; }
+#still canvas { width: 100%; height: min(70vh, 620px); border-radius: 10px; }
+
 #map { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
 #map:active { cursor: grabbing; }
 #map:focus-visible { outline-offset: -4px; }
@@ -37,7 +54,9 @@ button[aria-pressed="true"] { background: var(--coral); border-color: var(--cora
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   grid-template-areas: "now . zoom" "layers . zoom" "legend . zoom" "time time time";
 }
+#live.off { visibility: hidden; }
 #live > * { pointer-events: auto; }
+#live.off > * { pointer-events: none; }
 /* A solid column under the text that fades into the map. */
 #live::before {
   content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--edge) + 432px); pointer-events: none; z-index: -1;
@@ -86,7 +105,15 @@ th { position: sticky; top: 0; background: var(--deep); }
 .band { padding: 20px var(--edge); }
 section.band:empty { display: none; }
 
+@media (prefers-reduced-motion: reduce) { #trip.tall { height: auto; } }
+/* A phone on its side is too short for the panels, so the map becomes taller than the screen. */
+@media (max-height: 599px) and (min-width: 761px) { #stage { min-height: 640px; } }
 @media (max-width: 760px) {
+  #journey { padding: 7vh 14px 18px; }
+  #story { width: auto; align-self: stretch; margin: 0 -14px; padding: 12px 14px 16px; border-radius: 0; }
+  #skip { position: static; order: 1; margin: auto 0 10px; }
+  #origin { order: 2; margin: 0 -14px -18px; padding: 8px 14px 18px; border-radius: 0; max-width: none; align-self: stretch; }
+  #still { grid-template-columns: minmax(0, 1fr); }
   #live {
     padding: 12px 14px 10px; gap: 8px; grid-template-columns: minmax(0, 1fr) 48px;
     grid-template-rows: auto minmax(0, 1fr) auto auto auto;

@@ -1,5 +1,8 @@
 import './fonts.ts';
 import './styles.css';
 import { mountLiveMap } from './livemap.ts';
+import { mountStory } from './story.ts';
 
-mountLiveMap();
+const story = mountStory();
+const live = mountLiveMap((camera) => story.scene(camera));
+void story.start(live);
