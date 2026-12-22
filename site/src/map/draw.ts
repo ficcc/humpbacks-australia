@@ -33,8 +33,8 @@ const PAPER_WHALE: Colour = [184, 64, 31];
 const DEEP_WHALE: Colour = [255, 143, 94];
 const REPORT = '#ffb087';
 const REPORT_CORE = '#ffd9c2';
-const PAST_TRACK = '#8fd0c8';
-const AREA: Record<Area['behaviour'], string> = { Migration: '#5fb3c4', Resting: '#d9c36a', Reproduction: '#c98bb0' };
+export const TRACK_COLOUR = '#8fd0c8';
+export const AREA_COLOUR: Record<Area['behaviour'], string> = { Migration: '#5fb3c4', Resting: '#d9c36a', Reproduction: '#c98bb0' };
 
 const mix = (a: Colour, b: Colour, t: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i]! - v) * t)).join(' ')})`;
 
@@ -47,7 +47,7 @@ function shapeOf(rings: Ring[]): { fill: Path2D; edge: Path2D } {
   const fill = new Path2D();
   const edge = new Path2D();
   // Cuts made at the edge of the map, and where the two halves meet at 180 degrees, are not coastline.
-  const isCut = (a: Ring[number], b: Ring[number]) => (a[0] === b[0] && [40, 180, 300].includes(a[0])) || (a[1] === b[1] && [25, -85].includes(a[1]));
+  const isCut = (a: Ring[number], b: Ring[number]) => (a[0] === b[0] && [-40, 180, 400].includes(a[0])) || (a[1] === b[1] && [50, -90].includes(a[1]));
   for (const ring of rings) {
     ring.forEach((p, i) => {
       if (i === 0) fill.moveTo(...p); else fill.lineTo(...p);
@@ -117,8 +117,8 @@ export function drawMap(ctx: CanvasRenderingContext2D, scene: Scene): void {
   ctx.fillRect(0, 0, width, height);
   ctx.lineJoin = ctx.lineCap = 'round';
   drawShapes(ctx, c, scene.land, mix(PAPER_LAND, DEEP_LAND, dark), mix(PAPER_COAST, DEEP_COAST, dark));
-  for (const a of scene.areas ?? []) drawShapes(ctx, c, a.rings, AREA[a.behaviour], AREA[a.behaviour], 0.16);
-  for (const t of scene.tracks ?? []) line(ctx, c, t.days.map(([, lon, lat]) => [lon, lat]), PAST_TRACK, 2, 0.85);
+  for (const a of scene.areas ?? []) drawShapes(ctx, c, a.rings, AREA_COLOUR[a.behaviour], AREA_COLOUR[a.behaviour], 0.16);
+  for (const t of scene.tracks ?? []) line(ctx, c, t.days.map(([, lon, lat]) => [lon, lat]), TRACK_COLOUR, 2, 0.85);
 
   if (scene.groups) {
     const { list, day, alpha } = scene.groups;

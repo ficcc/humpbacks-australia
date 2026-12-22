@@ -5,3 +5,5 @@ test-results/
 playwright-report/
 .superpowers/
 .env*
+tests/fixtures/public/
+dist-e2e/

@@ -1,0 +1,7 @@
+[
+  { "from": "01-01", "to": "04-30", "sentence": "East coast whales are probably feeding in Antarctic waters.", "cite": "andrews-goff-2023" },
+  { "from": "05-01", "to": "06-30", "sentence": "East coast whales are probably swimming north.", "cite": "andrews-goff-2023" },
+  { "from": "07-01", "to": "08-31", "sentence": "East coast whales are probably reaching their breeding grounds.", "cite": "andrews-goff-2023" },
+  { "from": "09-01", "to": "10-31", "sentence": "East coast whales are probably swimming south.", "cite": "dcceew-bia-2013" },
+  { "from": "11-01", "to": "12-31", "sentence": "East coast whales are probably swimming south.", "cite": "andrews-goff-2023" }
+]

@@ -1,0 +1,19 @@
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  testDir: 'tests/e2e',
+  fullyParallel: true,
+  workers: 4,
+  timeout: 20_000,
+  expect: { timeout: 5_000 },
+  reporter: [['dot']],
+  use: { baseURL: 'http://localhost:4173', timezoneId: 'Australia/Sydney', locale: 'en-AU' },
+  webServer: {
+    command: 'npx tsx tests/fixtures/make.ts && npm run build -- --mode e2e --outDir ../dist-e2e && npx vite preview --config site/vite.config.ts --mode e2e --outDir ../dist-e2e --port 4173 --strictPort',
+    url: 'http://localhost:4173', reuseExistingServer: false, timeout: 60_000,
+  },
+  projects: [
+    { name: 'computer', use: { viewport: { width: 1280, height: 800 } } },
+    { name: 'phone', use: { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true } },
+  ],
+});

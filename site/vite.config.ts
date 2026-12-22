@@ -1,0 +1,16 @@
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
+
+const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+
+export default defineConfig(({ mode }) => ({
+  root: here('.'),
+  base: './',
+  publicDir: here(mode === 'e2e' ? '../tests/fixtures/public' : 'public'),
+  build: {
+    outDir: here('../dist'),
+    emptyOutDir: true,
+    assetsInlineLimit: 0,
+    rollupOptions: { input: [here('index.html')] },
+  },
+}));

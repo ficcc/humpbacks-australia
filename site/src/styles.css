@@ -1,0 +1,110 @@
+:root {
+  --sea: #062129; --deep: #04161c; --paper: #efe9da; --ink: #22302f; --text: #e6f1ee; --quiet: #a9c7c4;
+  --coral: #ffb087; --shell: #ffd9c2; --line: #6f9c9b; --rule: #1d464d;
+  --serif: "Source Serif 4", Constantia, Georgia, serif; --sans: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --edge: clamp(16px, 4vw, 64px);
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--deep); }
+body { font: 400 17px/1.5 var(--sans); color: var(--text); }
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.12; text-wrap: balance; }
+a { color: var(--coral); text-underline-offset: 3px; }
+.small { font-size: 15px; color: var(--quiet); }
+.warn { color: var(--coral); font-weight: 600; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
+
+button, .button, select, input[type="text"] {
+  font: 600 16px/1.2 var(--sans); min-height: 44px; padding: 10px 16px; border-radius: 6px;
+  border: 1.5px solid var(--line); background: var(--sea); color: var(--text);
+}
+button, .button, select { cursor: pointer; }
+.button { display: inline-flex; align-items: center; text-decoration: none; }
+button:hover, .button:hover { border-color: var(--coral); }
+button:disabled { opacity: .6; cursor: progress; }
+button[aria-pressed="true"] { background: var(--coral); border-color: var(--coral); color: var(--deep); }
+
+#stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--sea); }
+#map { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+#map:active { cursor: grabbing; }
+#map:focus-visible { outline-offset: -4px; }
+/* Panels share the colour of the sea, so text always has a solid ground without looking boxed in. */
+.panel { background: var(--sea); border-radius: 10px; }
+
+#live {
+  position: absolute; inset: 0; pointer-events: none; display: grid; gap: 14px;
+  padding: 28px var(--edge) 16px; grid-template-columns: 372px minmax(0, 1fr) 48px;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "now . zoom" "layers . zoom" "legend . zoom" "time time time";
+}
+#live > * { pointer-events: auto; }
+/* A solid column under the text that fades into the map. */
+#live::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--edge) + 432px); pointer-events: none; z-index: -1;
+  background: linear-gradient(to right, var(--sea) calc(100% - 60px), rgb(6 33 41 / 0));
+}
+#now { grid-area: now; padding: 4px 12px 4px 0; display: grid; gap: 10px; }
+#now h2 { font-size: clamp(28px, 2.7vw, 40px); }
+#legend { grid-area: legend; align-self: start; display: grid; gap: 8px; max-height: 100%; overflow: auto; }
+#legend:empty { display: none; }
+#legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin: 0 6px -2px 0; }
+#layers { grid-area: layers; align-self: start; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+#zoom { grid-area: zoom; align-self: start; display: grid; gap: 8px; }
+#zoom button { width: 48px; padding: 0; font-size: 22px; }
+#time { grid-area: time; margin: 0 calc(-1 * var(--edge)) -16px; padding: 8px var(--edge) 16px; border-radius: 0; }
+#weeks { display: block; width: 100%; height: 40px; }
+#weeks path { fill: var(--coral); opacity: .6; }
+#months { position: relative; height: 22px; font-size: 14px; color: var(--quiet); }
+#months span { position: absolute; }
+#time-row { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+#time-row button { min-width: 88px; }
+input[type="range"] { appearance: none; display: block; background: none; width: 100%; height: 32px; cursor: grab; }
+input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: var(--text); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; border-radius: 50%; background: var(--coral); margin-top: -11px; }
+input[type="range"]::-moz-range-track { height: 2px; background: var(--text); }
+input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--coral); }
+
+#card {
+  grid-area: 1 / 1 / 4 / 2; z-index: 2; display: flex; flex-direction: column; gap: 12px; min-height: 0;
+  padding: 18px; border: 1px solid var(--rule); background: var(--deep); align-self: start; max-height: 100%;
+}
+.card-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.card-top h2, .card-top h3 { font-size: 26px; }
+.reports { list-style: none; padding: 0; margin: 0; overflow: auto; min-height: 0; }
+.report { padding: 12px 0; border-top: 1px solid var(--rule); }
+.links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 4px; }
+
+dialog { margin: auto; width: min(780px, calc(100vw - 24px)); max-height: 86vh; padding: 22px; color: var(--text); background: var(--deep); border: 1px solid var(--line); border-radius: 12px; }
+dialog[open] { display: flex; flex-direction: column; gap: 14px; }
+dialog::backdrop { background: rgb(0 12 16 / .7); }
+.table { overflow: auto; min-height: 0; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { position: sticky; top: 0; background: var(--deep); }
+
+.band { padding: 20px var(--edge); }
+section.band:empty { display: none; }
+
+@media (max-width: 760px) {
+  #live {
+    padding: 12px 14px 10px; gap: 8px; grid-template-columns: minmax(0, 1fr) 48px;
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "now now" ". zoom" "legend legend" "layers layers" "time time";
+  }
+  #live::before { display: none; }
+  #now { gap: 4px; font-size: 15px; margin: -12px -14px 0; padding: 12px 14px 8px; line-height: 1.35; border-radius: 0; }
+  #now h2 { font-size: 24px; }
+  .small, #now .small { font-size: 14px; }
+  #zoom { align-self: end; }
+  #zoom button { width: 44px; }
+  #layers { flex-wrap: nowrap; overflow-x: auto; }
+  #legend + #layers { margin-top: -8px; }
+  #layers > * { flex: none; padding: 10px 13px; font-size: 15px; }
+  #layers, #legend { margin: 0 -14px; padding: 4px 14px; border-radius: 0; background: var(--sea); }
+  #time { margin: -8px -14px -10px; padding: 0 14px 10px; }
+  #weeks { height: 26px; }
+  #time-row { flex-wrap: wrap; gap: 4px 10px; }
+  #time-row p { flex-basis: 100%; line-height: 1.3; }
+  #card { grid-area: 1 / 1 / -1 / -1; align-self: end; max-height: 66%; }
+}

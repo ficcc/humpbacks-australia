@@ -49,3 +49,19 @@ test('the coast covers Australia and both sides of 180 degrees', () => {
   expect(spans(174.8, -36.9)).toBe(true);
   expect(spans(210.5, -17.6)).toBe(true);
 });
+
+test('no coastline runs straight across the map', () => {
+  for (const ring of read<Ring[]>('land')) {
+    ring.forEach(([x, y], i) => {
+      const prev = ring.at(i - 1)!;
+      if (y > -60 && y < 49.9 && Math.abs(x - prev[0]) > 20) throw new Error(`a line from ${prev} to ${x},${y}`);
+    });
+  }
+});
+
+test('land carries on past the edges a visitor can pan to', () => {
+  const points = read<Ring[]>('land').flat();
+  expect(Math.min(...points.map((p) => p[0]))).toBeLessThanOrEqual(-15);
+  expect(Math.max(...points.map((p) => p[0]))).toBeGreaterThanOrEqual(390);
+  expect(Math.max(...points.map((p) => p[1]))).toBeGreaterThanOrEqual(45);
+});
