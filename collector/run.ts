@@ -71,6 +71,8 @@ export async function runCollector({ get, dataDir, statusFile, now, log = consol
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { failed } = await runCollector({ get: makeGetJson(), dataDir: 'site/public/data', statusFile: 'status.json', now: new Date() });
+  // The tracked status.json belongs to the daily run on GitHub, which has its own copy of the data.
+  const statusFile = process.env.GITHUB_ACTIONS ? 'status.json' : 'status.local.json';
+  const { failed } = await runCollector({ get: makeGetJson(), dataDir: 'site/public/data', statusFile, now: new Date() });
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `failed=${failed.join(',')}\n`);
 }

@@ -7,3 +7,4 @@ playwright-report/
 .env*
 tests/fixtures/public/
 dist-e2e/
+status.local.json
