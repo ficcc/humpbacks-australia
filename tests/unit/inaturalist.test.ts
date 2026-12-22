@@ -39,6 +39,9 @@ test('pages by id until a short page', async () => {
   expect(new URL(urls[0]!).searchParams.get('id_above')).toBe('0');
   expect(new URL(urls[1]!).searchParams.get('id_above')).toBe('200');
   expect(new URL(urls[0]!).searchParams.get('taxon_id')).toBe('41566');
+  expect(new URL(urls[0]!).searchParams.get('fields')).toBe(
+    'id,observed_on,license_code,location,public_positional_accuracy,obscured,geoprivacy,taxon_geoprivacy,captive',
+  );
 });
 
 test('a reply without results is an error, not an empty collection', async () => {

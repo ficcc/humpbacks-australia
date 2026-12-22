@@ -6,6 +6,8 @@ const LICENCES: Licence[] = ['cc0', 'cc-by', 'cc-by-sa', 'cc-by-nc', 'cc-by-nc-s
 const HUMPBACK = '41566';
 const AUSTRALIA = '6744';
 const PAGE = 200;
+/** Asking for these alone keeps names and photos out of the reply, and makes it hundreds of times smaller. */
+const FIELDS = 'id,observed_on,license_code,location,public_positional_accuracy,obscured,geoprivacy,taxon_geoprivacy,captive';
 
 export const round2 = (n: number): number => Math.round(n * 100) / 100;
 
@@ -36,9 +38,9 @@ export async function collectInat(get: GetJson, today: string): Promise<Sighting
   for (;;) {
     const query = new URLSearchParams({
       taxon_id: HUMPBACK, place_id: AUSTRALIA, quality_grade: 'research', license: LICENCES.join(','),
-      per_page: String(PAGE), order_by: 'id', order: 'asc', id_above: String(above),
+      per_page: String(PAGE), order_by: 'id', order: 'asc', id_above: String(above), fields: FIELDS,
     });
-    const { results } = (await get(`https://api.inaturalist.org/v1/observations?${query}`)) as { results?: { id: number }[] };
+    const { results } = (await get(`https://api.inaturalist.org/v2/observations?${query}`)) as { results?: { id: number }[] };
     if (!Array.isArray(results)) throw new Error('iNaturalist sent an unexpected reply');
     for (const raw of results) {
       const sighting = toSighting(raw, today);
