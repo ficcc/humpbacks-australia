@@ -1,15 +1,9 @@
+import { kmBetween } from './geo.ts';
 import places from './places.json' with { type: 'json' };
 import type { Licence, Position, Source } from './types.ts';
 
 const VAGUE_M = 20_000;
 const NEAR_KM = 90;
-const EARTH_KM = 6371;
-
-export function kmBetween(aLon: number, aLat: number, bLon: number, bLat: number): number {
-  const r = Math.PI / 180;
-  const h = Math.sin(((bLat - aLat) * r) / 2) ** 2 + Math.cos(aLat * r) * Math.cos(bLat * r) * Math.sin(((bLon - aLon) * r) / 2) ** 2;
-  return 2 * EARTH_KM * Math.asin(Math.min(1, Math.sqrt(h)));
-}
 
 export const isVague = (p: Pick<Position, 'accuracyM' | 'blurred'>): boolean => p.blurred || (p.accuracyM ?? 0) > VAGUE_M;
 

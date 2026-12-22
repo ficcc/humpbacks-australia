@@ -51,7 +51,6 @@ export interface Track {
 
 export interface Area {
   behaviour: string;
-  season: string;
   mapped: string;
   rings: Ring[];
 }
