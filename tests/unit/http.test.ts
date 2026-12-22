@@ -68,3 +68,11 @@ test('one failed request does not block the next', async () => {
   await s.get('https://a.test/1').catch(() => {});
   expect(await s.get('https://a.test/2')).toEqual({ ok: 2 });
 });
+
+test('requests do not name this project or its owner', async () => {
+  let sent = '';
+  const get = makeGetJson({ fetch: async (_url, init) => { sent = JSON.stringify(init.headers); return Response.json({}); }, sleep: async () => {} });
+  await get('https://example.org/');
+  expect(sent).toContain('User-Agent');
+  expect(sent).not.toMatch(/humpback|whale|australia|github|@/i);
+});

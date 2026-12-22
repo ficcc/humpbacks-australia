@@ -18,4 +18,5 @@ const goToLinked = () => {
   if (!moved) target?.scrollIntoView();
 };
 goToLinked();
-void Promise.allSettled([live.ready, mountMeet()]).then(goToLinked);
+// The whale cards wait until the opening and the map have what they need.
+void live.ready.then(mountMeet).then(goToLinked);

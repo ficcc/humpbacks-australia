@@ -35,6 +35,7 @@ export function mountStory(): Story {
     story.hidden = true;
     livePanels.classList.remove('off');
     stage.classList.remove('light');
+    canvas.tabIndex = 0;
     byId('now-heading').setAttribute('aria-level', '1');
   }
 
@@ -51,6 +52,7 @@ export function mountStory(): Story {
     live.map.override = moment.camera;
     story.hidden = false;
     livePanels.classList.add('off');
+    canvas.tabIndex = -1;
     byId('now-heading').removeAttribute('aria-level');
     stage.classList.toggle('light', moment.dark < 0.5);
     byId('story-title').textContent = moment.title;
@@ -64,6 +66,7 @@ export function mountStory(): Story {
   function scene(camera: Camera): SceneContent {
     const { areas: _areas, tracks: _tracks, ...rest } = live!.scene(camera, now?.home ?? 1);
     if (!now || !track) return live!.scene(camera);
+    if (rest.land.length > 0) canvas.dataset.story = 'ready';
     const points = pathOf(track);
     return { ...rest, dark: now.dark, path: { points, upTo: now.step, head: now.whale, alpha: 1 - now.home } };
   }

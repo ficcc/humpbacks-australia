@@ -22,7 +22,7 @@ export function makeGetJson(opts: Options = {}): GetJson {
 
   async function attempt(url: string): Promise<{ data: unknown } | { problem: string; retry: boolean; waitMs: number }> {
     try {
-      const res = await doFetch(url, { headers: { 'User-Agent': 'humpbacks-australia', Accept: 'application/json' }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+      const res = await doFetch(url, { headers: { 'User-Agent': 'open-data-collector', Accept: 'application/json' }, signal: AbortSignal.timeout(TIMEOUT_MS) });
       if (res.ok) return { data: await res.json() };
       const waitMs = (Number(res.headers.get('retry-after')) || 0) * 1000;
       return { problem: `answered ${res.status}`, retry: res.status === 429 || res.status >= 500, waitMs };

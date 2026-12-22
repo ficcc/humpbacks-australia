@@ -27,7 +27,8 @@ function world({ inat = 10, happy = 10, published = '2026-11-16' }: World) {
     if (happy === 'down') throw new Error('api.gbif.org answered 500');
     if (url.includes('/dataset/')) return { pubDate: `${published}T00:00:00` };
     asked.happy++;
-    if (!url.includes('519461fd')) return { results: [], endOfRecords: true };
+    const here = url.includes('519461fd');
+    if (url.includes('facet=year')) return { results: [], facets: [{ counts: here ? [{ name: '2025', count: happy }] : [] }] };
     return { endOfRecords: true, results: Array.from({ length: happy }, (_, i) => ({
       occurrenceID: String(i), organismID: `https://happywhale.com/individual/${100 + i}`, eventDate: '2025-08-01', decimalLatitude: -25, decimalLongitude: 153,
       countryCode: 'AU', license: 'http://creativecommons.org/publicdomain/zero/1.0/' })) };

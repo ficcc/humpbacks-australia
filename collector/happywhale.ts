@@ -46,29 +46,44 @@ export async function happywhaleVersion(get: GetJson): Promise<string> {
   return dates.join(',');
 }
 
+interface Reply { results?: unknown[]; endOfRecords?: boolean; facets?: { counts?: { name: string; count: number }[] }[] }
+
+/** Every humpback record in a dataset. GBIF stalls on pages deep into a long list, so each year is its own list. */
+async function* records(get: GetJson, datasetKey: string): AsyncGenerator<unknown> {
+  const ask = async (extra: Record<string, string>): Promise<Reply> =>
+    (await get(`https://api.gbif.org/v1/occurrence/search?${new URLSearchParams({ datasetKey, taxonKey: HUMPBACK, ...extra })}`)) as Reply;
+  const years = (await ask({ facet: 'year', facetLimit: '300', limit: '0' })).facets?.[0]?.counts;
+  if (!Array.isArray(years)) throw new Error('GBIF sent an unexpected reply');
+  for (const { name: year, count } of years) {
+    let received = 0;
+    for (let offset = 0; ; offset += PAGE) {
+      const page = await ask({ year, limit: String(PAGE), offset: String(offset) });
+      if (!Array.isArray(page.results)) throw new Error('GBIF sent an unexpected reply');
+      received += page.results.length;
+      yield* page.results;
+      if (page.endOfRecords !== false) break;
+    }
+    if (received < count) throw new Error(`GBIF sent ${received} of ${count} records for ${year}`);
+  }
+}
+
 export async function collectHappywhale(get: GetJson, today: string): Promise<{ sightings: Sighting[]; whales: Record<string, Encounter[]> }> {
   const sightings = new Map<string, Sighting>();
   const histories = new Map<string, Map<string, Encounter>>();
   const australian = new Set<string>();
 
   for (const datasetKey of DATASETS) {
-    for (let offset = 0; ; offset += PAGE) {
-      const query = new URLSearchParams({ datasetKey, taxonKey: HUMPBACK, limit: String(PAGE), offset: String(offset) });
-      const page = (await get(`https://api.gbif.org/v1/occurrence/search?${query}`)) as { results?: unknown[]; endOfRecords?: boolean };
-      if (!Array.isArray(page.results)) throw new Error('GBIF sent an unexpected reply');
-      for (const raw of page.results) {
-        const p = parse(raw, today);
-        if (!p) continue;
-        if (p.whale) {
-          const history = histories.get(p.whale) ?? new Map<string, Encounter>();
-          histories.set(p.whale, history.set(p.encounter.id, p.encounter));
-          if (p.inAustralia) australian.add(p.whale);
-        }
-        if (p.inAustralia) {
-          sightings.set(`${p.encounter.id}/${p.whale ?? ''}`, { source: 'happywhale', ...p.encounter, ...(p.whale ? { whale: p.whale } : {}) });
-        }
+    for await (const raw of records(get, datasetKey)) {
+      const p = parse(raw, today);
+      if (!p) continue;
+      if (p.whale) {
+        const history = histories.get(p.whale) ?? new Map<string, Encounter>();
+        histories.set(p.whale, history.set(p.encounter.id, p.encounter));
+        if (p.inAustralia) australian.add(p.whale);
       }
-      if (page.endOfRecords !== false) break;
+      if (p.inAustralia) {
+        sightings.set(`${p.encounter.id}/${p.whale ?? ''}`, { source: 'happywhale', ...p.encounter, ...(p.whale ? { whale: p.whale } : {}) });
+      }
     }
   }
 

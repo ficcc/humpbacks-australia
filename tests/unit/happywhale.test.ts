@@ -12,10 +12,16 @@ const raw = (over: Record<string, unknown> = {}) => ({
 /** Puts all records in the first dataset asked for; the other two are empty. */
 const serve = (records: unknown[], urls: string[] = []) => async (url: string) => {
   urls.push(url);
-  const first = new URL(urls[0]!).searchParams.get('datasetKey') === new URL(url).searchParams.get('datasetKey');
-  const offset = Number(new URL(url).searchParams.get('offset'));
-  const results = first ? records.slice(offset, offset + 300) : [];
-  return { results, endOfRecords: !first || offset + 300 >= records.length };
+  const q = new URL(url).searchParams;
+  const mine = new URL(urls[0]!).searchParams.get('datasetKey') === q.get('datasetKey') ? records : [];
+  const yearOf = (r: unknown) => String((r as { eventDate?: string }).eventDate).slice(0, 4);
+  if (q.get('facet') === 'year') {
+    const years = [...new Set(mine.map(yearOf))];
+    return { results: [], facets: [{ field: 'YEAR', counts: years.map((name) => ({ name, count: mine.filter((r) => yearOf(r) === name).length })) }] };
+  }
+  const wanted = mine.filter((r) => yearOf(r) === q.get('year'));
+  const offset = Number(q.get('offset'));
+  return { results: wanted.slice(offset, offset + 300), endOfRecords: offset + 300 >= wanted.length };
 };
 const collect = (records: unknown[], urls?: string[]) => collectHappywhale(serve(records, urls), today);
 
@@ -65,12 +71,26 @@ test('repeated records are stored once', async () => {
   expect(whales['46009']).toHaveLength(1);
 });
 
-test('reads every page of all three datasets, humpbacks only', async () => {
+test('reads every page of all three datasets, humpbacks only, one year at a time', async () => {
   const urls: string[] = [];
-  const { sightings } = await collect(Array.from({ length: 301 }, (_, i) => raw({ occurrenceID: String(i) })), urls);
-  expect(sightings).toHaveLength(301);
-  expect(urls).toHaveLength(4);
-  expect(urls.every((u) => new URL(u).searchParams.get('taxonKey') === '5220086')).toBe(true);
+  const { sightings } = await collect([
+    ...Array.from({ length: 301 }, (_, i) => raw({ occurrenceID: String(i) })),
+    raw({ occurrenceID: '900', eventDate: '2001-08-30' }),
+  ], urls);
+  expect(sightings).toHaveLength(302);
+  const asked = urls.map((u) => new URL(u).searchParams);
+  expect(asked.filter((q) => q.get('facet') === 'year')).toHaveLength(3);
+  expect(asked.filter((q) => q.has('year')).map((q) => `${q.get('year')}/${q.get('offset')}`).sort()).toEqual(['2001/0', '2024/0', '2024/300']);
+  expect(asked.every((q) => q.get('taxonKey') === '5220086')).toBe(true);
+});
+
+test('missing pages are an error, not a smaller dataset', async () => {
+  const whole = serve(Array.from({ length: 400 }, (_, i) => raw({ occurrenceID: String(i) })));
+  const cut = async (url: string) => {
+    const reply = await whole(url);
+    return url.includes('offset=300') ? { ...reply, results: [] } : reply;
+  };
+  await expect(collectHappywhale(cut, today)).rejects.toThrow('GBIF sent 300 of 400 records for 2024');
 });
 
 test('a reply without results is an error', async () => {
