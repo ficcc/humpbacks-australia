@@ -1,0 +1,47 @@
+[
+  {
+    "id": "inat",
+    "name": "iNaturalist",
+    "use": "Sightings people have shared. Only reports other users have confirmed, with an open licence, are included.",
+    "credit": "iNaturalist contributors. Every report links to the original, which names its observer.",
+    "licence": "Each report’s own licence, from CC0 to CC BY-NC-SA",
+    "licenceUrl": "https://www.inaturalist.org/pages/help",
+    "url": "https://www.inaturalist.org/taxa/41566"
+  },
+  {
+    "id": "happywhale",
+    "name": "Happywhale, through GBIF",
+    "use": "Sightings, and whales recognised from photos of their tails. The South Pacific, Indian Ocean and Southern Ocean humpback collections are used.",
+    "credit": "Happywhale contributors. Collections: doi.org/10.82144/4135f1a5, doi.org/10.82144/591826ed and doi.org/10.82144/762d6cfa. Every record links to the original.",
+    "licence": "CC BY-NC 4.0 for the collections, and each record’s own licence",
+    "licenceUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "url": "https://happywhale.com"
+  },
+  {
+    "id": "tracks",
+    "name": "Retrospective Analysis of Antarctic Tracking Data",
+    "use": "The paths of the 14 satellite-tagged whales. Each day is shown as the middle of that day’s positions.",
+    "credit": "Scientific Committee on Antarctic Research and the Australian Antarctic Program. Tags deployed off Eden in 2008 and the Sunshine Coast in 2010.",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "url": "https://doi.org/10.4225/15/5afcb927e8162"
+  },
+  {
+    "id": "areas",
+    "name": "Biologically important areas",
+    "use": "The migration, resting and breeding areas on the map. Their outlines are simplified.",
+    "credit": "Australian Government environment department. Humpback areas mapped in 2012 and 2013.",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "url": "https://www.dcceew.gov.au/environment/marine/bias"
+  },
+  {
+    "id": "land",
+    "name": "Natural Earth",
+    "use": "The coastlines.",
+    "credit": "Made with Natural Earth.",
+    "licence": "Public domain",
+    "licenceUrl": "https://www.naturalearthdata.com/about/terms-of-use/",
+    "url": "https://www.naturalearthdata.com"
+  }
+]
