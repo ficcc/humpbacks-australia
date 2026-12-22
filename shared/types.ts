@@ -50,7 +50,7 @@ export interface Track {
 }
 
 export interface Area {
-  behaviour: string;
+  behaviour: 'Migration' | 'Resting' | 'Reproduction';
   mapped: string;
   rings: Ring[];
 }

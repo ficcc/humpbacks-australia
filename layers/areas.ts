@@ -17,7 +17,7 @@ const tidy = (r: Ring): Ring => r.map(([x, y]): Ring[number] => [unwrapLon(x), y
 const { features } = (await makeGetJson()(`${LAYER}?${query}`)) as Reply;
 if (!features?.length) throw new Error('no areas received');
 const areas: Area[] = features.map(({ attributes: a, geometry }) => ({
-  behaviour: a.BEHAVIOUR_CAT?.trim() ?? '',
+  behaviour: (a.BEHAVIOUR_CAT?.trim() ?? '') as Area['behaviour'],
   mapped: a.DATE_CREATED?.trim() ?? '',
   // Hundreds of specks, mostly holes for tiny islands, are too small to see on this map.
   rings: geometry.rings.map(tidy).filter((r) => r.length > 2 && size(r) > 0.01),
