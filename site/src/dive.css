@@ -33,10 +33,6 @@
 }
 
 /* How do we know? */
-.why { margin-top: 10px; font-size: 16px; line-height: 1.4; }
-.why summary { display: inline-block; padding: 10px 0; color: var(--quiet); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; list-style: none; }
-.why summary::-webkit-details-marker { display: none; }
-.why > div { display: grid; gap: 10px; width: min(420px, 100%); padding: 16px 18px; background: var(--deep); border-radius: 10px; }
 
 /* Rope. It is exactly as long as the whale, and its handle needs room at both ends. */
 #rope { position: relative; }
@@ -91,7 +87,6 @@
 @media (min-width: 761px) { #doors { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 760px) {
   #dive { font-size: 17px; }
-  #menu { gap: 0 clamp(10px, 3.6vw, 16px); font-size: 15px; }
   #doors a { display: grid; grid-template-columns: 72px 1fr; column-gap: 16px; align-items: center; padding: 10px 14px; font-size: 15px; }
   #doors a > :first-child { grid-row: 1 / span 3; margin: 0; height: auto; }
   #doors strong { align-self: end; }

@@ -49,4 +49,10 @@ export interface DiveFact {
 }
 
 /** `ours` owns up to numbers and drawings that are ours, not a scientist's. */
-export type DiveContent = Record<Depth, { facts: DiveFact[]; ours?: string }>;
+export interface Sourced { facts: DiveFact[]; ours?: string }
+export type DiveContent = Record<Depth, Sourced>;
+
+/** The parts of the 3D whale, in the order they are met. */
+export const PARTS = ['blowholes', 'bumps', 'mouth', 'eye', 'throat', 'flippers', 'hump', 'tail'] as const;
+export type Part = (typeof PARTS)[number];
+export type WhaleContent = Record<Part, Sourced>;

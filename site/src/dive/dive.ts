@@ -1,15 +1,17 @@
+import content from '../../../content/dive.json' with { type: 'json' };
+import type { DiveContent } from '../../../content/schema.ts';
 import { byId, el } from '../dom.ts';
 import { WATER_FROM } from '../journey.ts';
+import { mountNow } from '../now-line.ts';
+import { mountWhys } from '../why.ts';
 import { clamp, ease, fitCanvas, mix } from './canvas.ts';
 import { mountBreath } from './breath.ts';
-import { mountDoors } from './doors.ts';
 import { drawWhale, FRONT, SPAN, type Pose } from './drawn-whale.ts';
 import { mountLunch } from './lunch.ts';
 import { mountSize } from './size.ts';
 import { mountSong } from './song.ts';
-import { mountTails } from './tails.ts';
+import { mountTails, tailSvg } from './tails.ts';
 import { drawLeap, drawSea, type Ring } from './water.ts';
-import { mountWhys } from './why.ts';
 import { activeStop, depthAt, type Stop } from './where.ts';
 
 /** An activity is told when its depth comes into view and when it leaves. */
@@ -29,8 +31,9 @@ export function mountDive(calm: boolean): void {
   const last = sections.length;
   const restOf = (i: number) => (i === last - 1 ? REST_LAST : REST);
   const isDeep = () => dive.classList.contains('deep');
-  mountWhys();
-  mountDoors();
+  mountWhys(content as DiveContent);
+  byId('door-tail').innerHTML = tailSvg(11);
+  mountNow();
 
   mountSize();
   mountBreath();

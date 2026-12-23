@@ -1,11 +1,10 @@
-import content from '../../../content/dive.json' with { type: 'json' };
-import type { Depth, DiveContent } from '../../../content/schema.ts';
-import { el } from '../dom.ts';
+import type { Sourced } from '../../content/schema.ts';
+import { el } from './dom.ts';
 
-/** Puts a "How do we know?" button, with its sources inside, at every depth. */
-export function mountWhys(): void {
+/** Turns every `data-why` place into a "How do we know?" button with its sources inside. */
+export function mountWhys(content: Record<string, Sourced>): void {
   for (const place of document.querySelectorAll<HTMLElement>('[data-why]')) {
-    const { facts, ours } = (content as DiveContent)[place.dataset.why as Depth];
+    const { facts, ours } = content[place.dataset.why!]!;
     place.replaceWith(el('details', { class: 'why' },
       el('summary', {}, 'How do we know?'),
       el('div', {},

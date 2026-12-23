@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { exactDay, todayInSydney } from '../../shared/dates.ts';
-import { DEPTHS, LABELS, TOPICS, type DataSource, type DiveContent, type Fact } from '../../content/schema.ts';
+import { DEPTHS, LABELS, PARTS, TOPICS, type DataSource, type DiveContent, type Fact, type Sourced, type WhaleContent } from '../../content/schema.ts';
 
 const read = <T>(name: string) => JSON.parse(readFileSync(`content/${name}.json`, 'utf8')) as T;
 const facts = read<Fact[]>('facts');
@@ -48,14 +48,14 @@ test('datasets are credited to the people who made them, as their own citations 
   for (const sea of ['South Pacific Ocean', 'Indian Ocean', 'Southern Ocean']) expect(credit('happywhale')).toContain(`Humpback whale in ${sea}`);
 });
 
-test('every depth of the dive has a sourced fact', () => {
-  const dive = read<DiveContent>('dive');
-  expect(Object.keys(dive).sort()).toEqual([...DEPTHS].sort());
-  const ids = Object.values(dive).flatMap(({ facts: list }) => list.map((f) => f.id));
+/** Every one of the names has at least one fact, and every fact says where it comes from. */
+function expectSourced(content: Record<string, Sourced>, names: readonly string[]): void {
+  expect(Object.keys(content).sort()).toEqual([...names].sort());
+  const ids = Object.values(content).flatMap(({ facts: list }) => list.map((f) => f.id));
   expect(new Set(ids).size).toBe(ids.length);
-  for (const depth of DEPTHS) {
-    expect(dive[depth].facts.length, depth).toBeGreaterThan(0);
-    for (const f of dive[depth].facts) {
+  for (const name of names) {
+    expect(content[name]!.facts.length, name).toBeGreaterThan(0);
+    for (const f of content[name]!.facts) {
       for (const key of ['id', 'text', 'authors', 'title', 'where'] as const) expect(f[key], `${f.id} ${key}`).toMatch(/\S/);
       expect(f.url, f.id).toMatch(/^https:\/\//);
       expect(LABELS).toContain(f.label);
@@ -64,6 +64,21 @@ test('every depth of the dive has a sourced fact', () => {
       expect(f.checked <= todayInSydney(new Date()), `${f.id} checked in the future`).toBe(true);
     }
   }
+}
+
+test('every depth of the dive has a sourced fact', () => { expectSourced(read<DiveContent>('dive'), DEPTHS); });
+
+test('every part of the whale has a sourced fact', () => { expectSourced(read<WhaleContent>('whale'), PARTS); });
+
+test('the front page asks for the facts of every part, and only those', () => {
+  const asked = [...readFileSync('site/index.html', 'utf8').matchAll(/data-why="([^"]*)"/g)].map((m) => m[1]!);
+  expect(asked).toEqual([...PARTS]);
+});
+
+test('what we made up or chose about the 3D whale is owned as ours', () => {
+  const whale = read<WhaleContent>('whale');
+  expect(whale.tail.ours).toContain('4.5 m');
+  expect(whale.bumps.ours).toContain('illustration');
 });
 
 test('the page asks for the facts of every depth, and only those', () => {

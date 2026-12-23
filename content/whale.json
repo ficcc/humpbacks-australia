@@ -1,0 +1,181 @@
+{
+  "blowholes": {
+    "facts": [
+      {
+        "id": "whale-dive-time",
+        "text": "A humpback can stay under for around 10 to 15 minutes on a typical dive. When it comes up, it breathes out with a big blow.",
+        "authors": "Queensland Government",
+        "title": "Whales (Humpback)",
+        "url": "https://www.qld.gov.au/environment/plants-animals/animals/discovering-wildlife/marine-mammals/whales",
+        "where": "Humpback whale section",
+        "label": "Government or official data",
+        "checked": "2026-12-23"
+      },
+      {
+        "id": "whale-nose",
+        "text": "The blowhole is the whale’s nose. Humpbacks also blow bubbles from it to trap food.",
+        "authors": "Brasier and Pirotta",
+        "year": 2022,
+        "title": "Humpback Whales Have Super Feeding Events in Australian Waters",
+        "url": "https://kids.frontiersin.org/articles/10.3389/frym.2022.713720",
+        "where": "Catching Dinner in A Net Made of Bubbles. Written for children by the scientists",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-23"
+      }
+    ]
+  },
+  "bumps": {
+    "facts": [
+      {
+        "id": "whale-knobs",
+        "text": "A humpback’s head has rows of round, fleshy knobs.",
+        "authors": "Alaska Department of Fish and Game",
+        "title": "Humpback Whale Species Profile",
+        "url": "https://www.adfg.alaska.gov/index.cfm?adfg=humpbackwhale.main",
+        "where": "Description",
+        "label": "Government or official data",
+        "checked": "2026-12-23"
+      },
+      {
+        "id": "whale-flipper-bumps",
+        "text": "Round bumps also run along the front edge of its flippers. Scientists call them tubercles.",
+        "authors": "Fish and Battle",
+        "year": 1995,
+        "title": "Hydrodynamic design of the humpback whale flipper",
+        "url": "https://doi.org/10.1002/jmor.1052250105",
+        "where": "Abstract",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-23"
+      }
+    ],
+    "ours": "This whale is our own illustration, made with a computer. It is not a scan of a real whale, and it could be any humpback."
+  },
+  "mouth": {
+    "facts": [
+      {
+        "id": "whale-baleen",
+        "text": "A humpback has 270 to 400 baleen plates.",
+        "authors": "Alaska Department of Fish and Game",
+        "title": "Humpback Whale Species Profile",
+        "url": "https://www.adfg.alaska.gov/index.cfm?adfg=humpbackwhale.main",
+        "where": "Feeding ecology, Filter feeding mechanism",
+        "label": "Government or official data",
+        "checked": "2026-12-23"
+      },
+      {
+        "id": "whale-sieve",
+        "text": "It strains huge amounts of water through its baleen plates, which work like a sieve.",
+        "authors": "NOAA Fisheries",
+        "title": "Humpback Whale",
+        "url": "https://www.fisheries.noaa.gov/species/humpback-whale",
+        "where": "Behavior and diet",
+        "label": "Government or official data",
+        "checked": "2026-12-23"
+      }
+    ]
+  },
+  "eye": {
+    "facts": [
+      {
+        "id": "whale-sight",
+        "text": "Scientists mapped the cells inside humpback eyes and worked out how sharply the whales can see.",
+        "authors": "Lisney and Collin",
+        "year": 2018,
+        "title": "Retinal Topography in Two Species of Baleen Whale",
+        "url": "https://doi.org/10.1159/000495285",
+        "where": "Abstract",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-23"
+      },
+      {
+        "id": "whale-sight-again",
+        "text": "A humpback can make out dark shapes far away, but not small details.",
+        "authors": "Bolin and others",
+        "year": 2025,
+        "title": "Humpback whale visual acuity allows silhouette detection but not fine detail discrimination over ecological distances",
+        "url": "https://doi.org/10.1098/rspb.2024.3101",
+        "where": "Abstract",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-23"
+      }
+    ]
+  },
+  "throat": {
+    "facts": [
+      {
+        "id": "whale-grooves",
+        "text": "The folds in its throat let it stretch a great deal while the whale feeds.",
+        "authors": "Alaska Department of Fish and Game",
+        "title": "Humpback Whale Species Profile",
+        "url": "https://www.adfg.alaska.gov/index.cfm?adfg=humpbackwhale.main",
+        "where": "Feeding ecology, Filter feeding mechanism",
+        "label": "Government or official data",
+        "checked": "2026-12-23"
+      }
+    ]
+  },
+  "flippers": {
+    "facts": [
+      {
+        "id": "whale-flipper-length",
+        "text": "The flippers grow up to 5 metres long, about a third of the length of the whale. Another source says a little less, 25 to 30 percent, so we say almost a third.",
+        "authors": "Queensland Government",
+        "title": "Whales (Humpback)",
+        "url": "https://www.qld.gov.au/environment/plants-animals/animals/discovering-wildlife/marine-mammals/whales",
+        "where": "Humpback whale section",
+        "label": "Government or official data",
+        "checked": "2026-12-23"
+      },
+      {
+        "id": "whale-flipper-wings",
+        "text": "Humpbacks use their long flippers like wings to lean over and turn.",
+        "authors": "Fish and others",
+        "year": 2011,
+        "title": "The Tubercles on Humpback Whales' Flippers: Application of Bio-Inspired Technology",
+        "url": "https://doi.org/10.1093/icb/icr016",
+        "where": "Abstract",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-23"
+      }
+    ]
+  },
+  "hump": {
+    "facts": [
+      {
+        "id": "whale-name",
+        "text": "The humpback gets its name from the hump on its back.",
+        "authors": "NOAA Fisheries",
+        "title": "Humpback Whale",
+        "url": "https://www.fisheries.noaa.gov/species/humpback-whale",
+        "where": "Appearance",
+        "label": "Government or official data",
+        "checked": "2026-12-23"
+      },
+      {
+        "id": "whale-hump-dive",
+        "text": "The hump is under the small fin on its back. It is easiest to see when the whale arches its back to dive.",
+        "authors": "The Australian Museum",
+        "title": "Humpback Whale",
+        "url": "https://australian.museum/learn/animals/mammals/humpback-whale/",
+        "where": "Identification",
+        "label": "Government or official data",
+        "checked": "2026-12-23"
+      }
+    ]
+  },
+  "tail": {
+    "facts": [
+      {
+        "id": "whale-tail",
+        "text": "A humpback’s tail can be up to 5.5 metres wide. Its colour, shape and scars are different on every whale, which is how scientists tell whales apart.",
+        "authors": "NOAA Fisheries",
+        "title": "Humpback Whale",
+        "url": "https://www.fisheries.noaa.gov/species/humpback-whale",
+        "where": "Appearance",
+        "label": "Government or official data",
+        "checked": "2026-12-23"
+      }
+    ],
+    "ours": "Another source says tails grow up to 4 metres wide. Our car is 4.5 m long, in between the two."
+  }
+}
