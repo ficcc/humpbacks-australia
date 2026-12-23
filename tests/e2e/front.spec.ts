@@ -419,6 +419,34 @@ test('the 3D code still says who wrote it, as its licence asks', async ({ page }
   expect(await (await code).text()).toMatch(/Copyright.{0,40}Three\.js Authors/i);
 });
 
+test('if the page’s own script cannot be loaded, the parts can still be read', async ({ page }) => {
+  await page.route('**/assets/index-*.js', (route) => route.abort());
+  await page.goto('/index.html');
+  for (const name of NAMES) await expect(page.getByRole('heading', { name, exact: true })).toBeVisible({ timeout: 10_000 });
+});
+
+test('Games in the menu goes down the page without starting it again', async ({ page }) => {
+  await openWhale(page);
+  await page.goto('/');
+  await expect(page.locator('#meet')).toHaveAttribute('data-whale', 'ready', { timeout: 15_000 });
+  await page.evaluate(() => { document.body.dataset.same = 'yes'; });
+  await page.locator('#menu').getByRole('link', { name: 'Games' }).click();
+  await expect(page.locator('#games > h2')).toBeInViewport();
+  await expect(page.locator('body')).toHaveAttribute('data-same', 'yes');
+});
+
+test('after Next part, Escape goes back to the part that was open', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'needs a keyboard');
+  await openWhale(page);
+  await page.locator('#dots button').nth(2).focus();
+  await page.keyboard.press('Enter');
+  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Next part' }).click();
+  const open = (await card(page).getByRole('heading').textContent())!;
+  expect(open).not.toBe('Mouth');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#dots button').nth(NAMES.indexOf(open as (typeof NAMES)[number]))).toBeFocused();
+});
+
 test('if the 3D code cannot be loaded the page goes on without it', async ({ page }) => {
   await page.route('**/assets/scene-*.js', (route) => route.abort());
   await page.goto('/index.html');

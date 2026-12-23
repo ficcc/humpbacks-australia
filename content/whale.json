@@ -118,11 +118,21 @@
     "facts": [
       {
         "id": "whale-flipper-length",
-        "text": "The flippers grow up to 5 metres long, about a third of the length of the whale. Another source says a little less, 25 to 30 percent, so we say almost a third.",
+        "text": "The flippers grow up to 5 metres long, about a third of the length of the whale.",
         "authors": "Queensland Government",
         "title": "Whales (Humpback)",
         "url": "https://www.qld.gov.au/environment/plants-animals/animals/discovering-wildlife/marine-mammals/whales",
         "where": "Humpback whale section",
+        "label": "Government or official data",
+        "checked": "2026-12-23"
+      },
+      {
+        "id": "whale-flipper-share",
+        "text": "This source says a little less, 25 to 30 percent of the whale’s length, so we say almost a third.",
+        "authors": "Alaska Department of Fish and Game",
+        "title": "Humpback Whale Species Profile",
+        "url": "https://www.adfg.alaska.gov/index.cfm?adfg=humpbackwhale.main",
+        "where": "General Description",
         "label": "Government or official data",
         "checked": "2026-12-23"
       },
@@ -174,8 +184,18 @@
         "where": "Appearance",
         "label": "Government or official data",
         "checked": "2026-12-23"
+      },
+      {
+        "id": "whale-tail-queensland",
+        "text": "This source says tails grow up to 4 metres wide.",
+        "authors": "Queensland Government",
+        "title": "Whales (Humpback)",
+        "url": "https://www.qld.gov.au/environment/plants-animals/animals/discovering-wildlife/marine-mammals/whales",
+        "where": "Key statistics table",
+        "label": "Government or official data",
+        "checked": "2026-12-23"
       }
     ],
-    "ours": "Another source says tails grow up to 4 metres wide. Our car is 4.5 m long, in between the two."
+    "ours": "Our car is 4.5 metres long, in between those two sizes."
   }
 }

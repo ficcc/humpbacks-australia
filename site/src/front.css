@@ -71,7 +71,9 @@ main :is(h1, h2, h3) { line-height: 1.06; letter-spacing: -.01em; }
 }
 
 /* ---- Exploring: the parts are cards beside the whale, opened from its dots or from a row of names. ---- */
-@media (scripting: enabled) { #meet:not(.exploring) #parts { display: none; } }
+/* Folded away until the script turns them into cards. If it never comes, they unfold by themselves. */
+@media (scripting: enabled) { #meet:not(.exploring) #parts { animation: unfold 1ms 4s backwards; } }
+@keyframes unfold { from { max-height: 0; padding-block: 0; overflow: hidden; visibility: hidden; } }
 .exploring #parts { display: block; padding: 0; }
 .exploring #parts li { display: none; }
 .exploring #parts li.on { position: absolute; z-index: 3; left: var(--edge); top: 50%; translate: 0 -50%; width: min(400px, 36vw); max-height: calc(100% - 120px); overflow: auto; display: grid; gap: 14px; padding: 24px 26px; border-radius: 14px; background: rgb(4 22 28 / .88); }

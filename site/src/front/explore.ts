@@ -111,6 +111,8 @@ export function mountExplore(calm: boolean): Explore {
   act.addEventListener('click', () => { clearTimeout(later); if (now) scene?.act(now); });
   whole.addEventListener('click', () => choose(null));
   next.addEventListener('click', () => {
+    // Going back leads to the part that is open then, not to where the visitor began.
+    opener = null;
     const i = PARTS.indexOf(now!);
     const round = [...PARTS.slice(i + 1), ...PARTS.slice(0, i)];
     choose(round.find((p) => !found.has(p)) ?? round[0]!);
