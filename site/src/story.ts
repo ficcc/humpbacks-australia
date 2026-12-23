@@ -40,7 +40,9 @@ export async function mountStory(calm: boolean): Promise<void> {
     track = await loadLayer('opening-track');
   } catch {
     trip.hidden = true;
-    byId('size-title').setAttribute('aria-level', '1');
+    // The first depth's title becomes the page's main heading.
+    const title = byId('size-title');
+    title.replaceWith(el('h1', { id: title.id }, ...title.childNodes));
     return;
   }
   if (calm) {

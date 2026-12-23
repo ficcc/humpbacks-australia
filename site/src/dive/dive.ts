@@ -1,8 +1,13 @@
 import { byId, el } from '../dom.ts';
 import { WATER_FROM } from '../journey.ts';
 import { clamp, ease, fitCanvas, mix } from './canvas.ts';
+import { mountBreath } from './breath.ts';
 import { mountDoors } from './doors.ts';
 import { drawWhale, NOSE, type Pose } from './drawn-whale.ts';
+import { mountLunch } from './lunch.ts';
+import { mountSize } from './size.ts';
+import { mountSong } from './song.ts';
+import { mountTails } from './tails.ts';
 import { drawLeap, drawSea, type Ring } from './water.ts';
 import { mountWhys } from './why.ts';
 import { activeStop, depthAt, type Stop } from './where.ts';
@@ -26,8 +31,12 @@ export function mountDive(calm: boolean): void {
   mountWhys();
   mountDoors();
 
-  const loudness = (): number => 0;
-  const activities: Partial<Record<string, Activity>> = {};
+  mountSize();
+  mountBreath();
+  mountTails();
+  const song = mountSong();
+  /** The activities that move or make a sound, and must rest when out of sight. */
+  const activities: Partial<Record<string, Activity>> = { lunch: mountLunch(calm), song };
 
   /* ---- Where everything is. Read again only when the layout changes. ---- */
   let stops: Stop[] = [];
@@ -75,7 +84,7 @@ export function mountDive(calm: boolean): void {
     const target = depthAt(scrollY, stops, rise);
     u = Math.abs(target - u) > 0.6 ? target : mix(u, target, 1 - Math.exp(-dt * 10));
     const whale = whaleAt(u);
-    const loud = loudness();
+    const loud = song.loud();
     quietFor += dt;
     if (loud > LOUD_NOTE && quietFor > 0.5) {
       quietFor = 0;
@@ -88,8 +97,12 @@ export function mountDive(calm: boolean): void {
   }
 
   let showing: (string | null)[] = [];
+  let width = innerWidth;
+  /** Where the visitor was before the layout last changed under them. */
+  let settled = 0;
   function follow(): void {
     const target = depthAt(scrollY, stops, rise);
+    if (innerWidth === width) settled = target;
     const at = activeStop(target, last);
     const on = deep ? sections.map((_, i) => i === at) : sections.map((s) => { const b = s.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; });
     sections.forEach((s, i) => s.classList.toggle('off', deep && !on[i]));
@@ -124,7 +137,8 @@ export function mountDive(calm: boolean): void {
   }
 
   function layout(): void {
-    const kept = { u: depthAt(scrollY, stops.length ? stops : [{ top: Infinity, height: 1 }], rise), wasDeep: deep };
+    const kept = { u: settled, wasDeep: deep };
+    width = innerWidth;
     measure();
     dive.classList.toggle('painted', deep);
     drawStills();
@@ -151,10 +165,9 @@ export function mountDive(calm: boolean): void {
   follow();
   addEventListener('scroll', follow, { passive: true });
   document.addEventListener('visibilitychange', follow);
-  let width = innerWidth;
   // main.ts chooses the layout on the same event, and was listening first.
   addEventListener('resize', () => {
-    if (innerWidth !== width) { width = innerWidth; layout(); } else if (deep) { measure(); follow(); }
+    if (innerWidth !== width) layout(); else if (deep) { measure(); follow(); }
   });
   void document.fonts.ready.then(() => { measure(); drawStills(); follow(); });
   dive.dataset.ready = 'true';

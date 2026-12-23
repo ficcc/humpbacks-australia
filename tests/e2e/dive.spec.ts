@@ -1,0 +1,363 @@
+import { expect, test, type Page } from '@playwright/test';
+import { onDay } from './helpers.ts';
+
+const DEPTHS = ['size', 'breath', 'lunch', 'tails', 'song', 'up'] as const;
+/** Scrolls to a depth, a fraction of the way through its stretch. */
+async function goTo(page: Page, id: string, f = id === 'up' ? 0.55 : 0.2): Promise<void> {
+  await page.evaluate(([id, f]) => {
+    const s = document.getElementById(id as string)!;
+    scrollTo({ top: s.getBoundingClientRect().top + scrollY + (f as number) * s.offsetHeight, behavior: 'instant' });
+  }, [id, f] as const);
+  await expect(page.locator(`#${id}`)).not.toHaveClass(/off/);
+  await page.waitForTimeout(450);
+}
+async function open(page: Page): Promise<void> {
+  await page.goto('/index.html');
+  await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
+}
+const setPull = (page: Page, to: number) => page.locator('#pull').evaluate((el: HTMLInputElement, v) => { el.value = String(v); el.dispatchEvent(new Event('input', { bubbles: true })); }, to);
+/** Draws a loop round the middle of the pad, as a finger or mouse would. */
+async function drawRing(page: Page, { size = 0.85, turn = 1, x = 0, y = 0 } = {}): Promise<void> {
+  const box = (await page.locator('#pad').boundingBox())!;
+  const [cx, cy, r] = [box.x + box.width / 2 + x, box.y + box.height / 2 + y, (box.width / 2) * size];
+  await page.mouse.move(cx + r, cy);
+  await page.mouse.down();
+  for (let i = 1; i <= 36; i++) await page.mouse.move(cx + r * Math.cos((i / 36) * turn * 2 * Math.PI), cy + r * Math.sin((i / 36) * turn * 2 * Math.PI));
+  await page.mouse.up();
+}
+
+test.beforeEach(async ({ page }) => { await onDay(page, '2026-12-31'); });
+
+test('every depth can be scrolled past untouched, one scene at a time, down to the doors', async ({ page }) => {
+  await open(page);
+  for (const id of DEPTHS) {
+    await goTo(page, id);
+    await expect(page.locator(`#${id} h2`)).toBeInViewport();
+    expect(await page.locator('.depth:not(.off)').count(), id).toBe(1);
+  }
+  await expect(page.locator('#doors').getByRole('link')).toHaveCount(3);
+});
+
+test('how do we know: every depth opens its sources without leaving the page', async ({ page }) => {
+  await open(page);
+  for (const id of DEPTHS.slice(0, 5)) {
+    await goTo(page, id);
+    await page.locator(`#${id} summary`).click();
+    const links = page.locator(`#${id} .why a`);
+    await expect(links.first()).toBeInViewport();
+    for (const link of await links.all()) expect(await link.getAttribute('href')).toMatch(/^https:\/\//);
+    const fits = await page.locator(`#${id} .why > div`).evaluate((el) => { const b = el.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight; });
+    expect(fits, id).toBe(true);
+    await page.locator(`#${id} summary`).click();
+  }
+});
+
+test('the rope: pulled by hand and by keyboard, and measured three ways', async ({ page }) => {
+  await open(page);
+  await goTo(page, 'size');
+  const box = (await page.locator('#pull').boundingBox())!;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width - 22, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, y, { steps: 6 });
+  await expect(page.locator('#count')).toHaveText('5 children…');
+  await page.mouse.move(box.x + 4, y, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.locator('#count')).toHaveText('Almost 11 children, nose to tail!');
+  await page.getByRole('button', { name: 'Cars' }).click();
+  await expect(page.locator('#count')).toHaveText('3 cars, and a bit more!');
+  await page.getByRole('button', { name: 'Buses' }).click();
+  await expect(page.locator('#count')).toHaveText('Longer than a whole bus!');
+  await setPull(page, 0);
+  await page.locator('#pull').focus();
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('#pull')).toHaveValue('4');
+  await expect(page.locator('#pull')).toHaveAttribute('aria-valuetext', 'Not one bus yet…');
+});
+
+test('the breaths: six taps give an answer, hurried taps are sent back', async ({ page }) => {
+  await open(page);
+  await goTo(page, 'breath');
+  const lungs = page.locator('#lungs');
+  await lungs.evaluate((el) => { for (let i = 0; i < 6; i++) (el as HTMLElement).click(); });
+  await expect(page.locator('#breaths')).toContainText('very fast');
+  await expect(lungs).toHaveText('Try again');
+  for (let i = 0; i < 6; i++) { await lungs.press('Enter'); await page.waitForTimeout(1260); }
+  await expect(page.locator('#breaths')).toHaveText(/^You would take about \d{3} breaths\. In that time, a diving whale takes none\.$/);
+});
+
+test('lunch: a ring drawn by hand is answered, and there is always more krill', async ({ page }) => {
+  await open(page);
+  await goTo(page, 'lunch');
+  await drawRing(page);
+  await expect(page.locator('#eaten')).toHaveText('Here it comes…');
+  await expect(page.locator('#eaten')).toContainText('Gulp!');
+  await page.locator('#more').click();
+  await expect(page.locator('#eaten')).toHaveText('');
+  await expect(page.locator('#blow')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#eaten')).toContainText('Gulp!');
+});
+
+test('lunch: an open ring says what to do, and the next try still works', async ({ page }) => {
+  await open(page);
+  await goTo(page, 'lunch');
+  await drawRing(page, { turn: 0.6 });
+  await expect(page.locator('#eaten')).toHaveText('Join the ends to close your ring.');
+  await drawRing(page);
+  await expect(page.locator('#eaten')).toContainText('Gulp!');
+});
+
+test('lunch: on a phone the pad draws, and the space beside it scrolls', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'needs a touch screen');
+  await open(page);
+  await goTo(page, 'lunch', 0.1);
+  const touch = await page.context().newCDPSession(page);
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', touchPoints: { x: number; y: number; id?: number }[]) => touch.send('Input.dispatchTouchEvent', { type, touchPoints });
+  const box = (await page.locator('#pad').boundingBox())!;
+  const at = () => page.evaluate(() => scrollY);
+  const start = await at();
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await send('touchStart', [{ x, y: y + 80, id: 1 }]);
+  for (let d = 20; d <= 160; d += 20) await send('touchMove', [{ x, y: y + 80 - d, id: 1 }]);
+  // A second finger joins, then both leave.
+  await send('touchMove', [{ x, y: y - 80, id: 1 }, { x: x + 40, y, id: 2 }]);
+  await send('touchEnd', []);
+  expect(await at()).toBe(start);
+  await expect(page.locator('#eaten')).toHaveText('Join the ends to close your ring.');
+  expect(box.x, 'room for a thumb beside the pad').toBeGreaterThan(24);
+  await send('touchStart', [{ x: 12, y: y + 80 }]);
+  for (let d = 20; d <= 160; d += 20) await send('touchMove', [{ x: 12, y: y + 80 - d }]);
+  await send('touchEnd', []);
+  await expect.poll(at).toBeGreaterThan(start + 50);
+});
+
+test('tails: a wrong pick is gentle, three rounds can be won, and playing again deals new tails', async ({ page }) => {
+  await open(page);
+  await goTo(page, 'tails');
+  const verdict = page.locator('#verdict');
+  const first = await page.locator('#target').getAttribute('aria-label');
+  for (let round = 0; round < 3; round++) {
+    const words = (await page.locator('#target').getAttribute('aria-label'))!.replace('The tail you saw. ', '');
+    if (round === 0) {
+      const wrong = page.locator('#picks button').filter({ hasNot: page.locator('x') }).nth(0);
+      expect(await wrong.getAttribute('aria-label')).not.toContain(words);
+      await wrong.click();
+      await expect(verdict).toHaveText('Not that one. Look at the pattern again.');
+      await expect(page.locator('#next-tail')).toBeHidden();
+    }
+    await page.locator(`#picks button[aria-label$="${words}"]`).click();
+    await expect(verdict).toHaveText(round < 2 ? 'Yes! Same whale.' : 'You found all three!');
+    await page.locator('#next-tail').click();
+    await expect(page.locator('#picks button').first()).toBeFocused();
+  }
+  expect(await page.locator('#target').getAttribute('aria-label')).not.toBe(first);
+});
+
+test('the song waits to be asked, can be stopped, and stops when its depth is left', async ({ page }) => {
+  const heard: string[] = [];
+  page.on('request', (r) => { if (r.url().includes('.mp3')) heard.push(r.url()); });
+  await page.addInitScript(() => {
+    const made: HTMLAudioElement[] = [];
+    const Real = window.Audio;
+    window.Audio = class extends Real { constructor(src?: string) { super(src); made.push(this); } } as typeof Audio;
+    Object.assign(window, { playing: () => made.filter((a) => !a.paused).length });
+  });
+  const playing = () => page.evaluate(() => (window as unknown as { playing(): number }).playing());
+  await open(page);
+  for (const id of DEPTHS) await goTo(page, id);
+  expect(heard).toEqual([]);
+  await goTo(page, 'song');
+  const sing = page.locator('#sing');
+  await sing.click();
+  await expect(sing).toHaveText('Stop');
+  await expect.poll(playing).toBe(1);
+  await sing.click();
+  await expect(sing).toHaveText('Play the song');
+  expect(await playing()).toBe(0);
+  await sing.click();
+  await expect.poll(playing).toBe(1);
+  await goTo(page, 'up');
+  expect(await playing()).toBe(0);
+  await expect(sing).toHaveText('Play the song');
+  expect(new Set(heard).size).toBe(1);
+});
+
+test('a song that cannot be loaded says so, and can be tried again', async ({ page }) => {
+  await page.route('**/*.mp3', (route) => route.abort());
+  await open(page);
+  await goTo(page, 'song');
+  await page.locator('#sing').click();
+  await expect(page.locator('#song-problem')).toContainText('could not be played');
+  await expect(page.locator('#sing')).toHaveText('Play the song');
+  await page.unroute('**/*.mp3');
+  await page.locator('#sing').click();
+  await expect(page.locator('#sing')).toHaveText('Stop');
+  await page.waitForTimeout(400);
+  await expect(page.locator('#song-problem')).toBeHidden();
+});
+
+test('the doors say what is happening now, and open', async ({ page, baseURL }) => {
+  await open(page);
+  for (const [name, path] of [['Live map', 'map.html'], ['Meet the whales', 'whales.html'], ['What scientists know', 'research.html']] as const) {
+    await goTo(page, 'up');
+    const door = page.locator('#doors').getByRole('link', { name });
+    if (name === 'Live map') await expect(door).toContainText('East coast whales are probably swimming south.A general pattern from research, not live tracking.');
+    await door.click();
+    await expect(page).toHaveURL(`${baseURL}/${path}`);
+    await page.goto('/index.html');
+    await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
+  }
+});
+
+const SIZES = [[1280, 800], [1920, 1080], [1366, 640], [768, 1024], [375, 812], [360, 620], [320, 640]] as const;
+for (const [width, height] of SIZES) {
+  test(`at ${width} by ${height} nothing overlaps, sticks out or is hard to read`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'sizes are set here');
+    await page.setViewportSize({ width, height });
+    await open(page);
+    expect(await page.locator('#dive').evaluate((el) => el.classList.contains('deep'))).toBe(true);
+    for (const id of DEPTHS) {
+      await goTo(page, id);
+      const problems = await page.evaluate((id) => {
+        const found: string[] = [];
+        const section = document.getElementById(id)!;
+        const seen = (el: Element) => { const s = getComputedStyle(el); return el.getClientRects().length > 0 && s.visibility !== 'hidden'; };
+        const parts = [...section.querySelectorAll('h2, .say > p, summary, button, #pull, #pad, #target, #count, .do > p, #seen > p, #doors > a, #menu')].filter(seen).filter((el) => el.textContent !== '' || !el.matches('p'));
+        const box = (el: Element) => { const b = el.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
+        const name = (el: Element) => el.id || `${el.tagName} ${el.textContent!.slice(0, 20)}`;
+        for (const [i, a] of parts.entries()) {
+          const A = box(a);
+          const spare = a.id === 'pull' ? 24 : 1;
+          if (A.l < -spare || A.r > innerWidth + spare || A.t < -1 || A.b > innerHeight + 1) found.push(`${name(a)} sticks out`);
+          for (const b of parts.slice(i + 1)) {
+            if (a.contains(b) || b.contains(a)) continue;
+            const B = box(b);
+            if (Math.min(A.r, B.r) - Math.max(A.l, B.l) > 2 && Math.min(A.b, B.b) - Math.max(A.t, B.t) > 2) found.push(`${name(a)} overlaps ${name(b)}`);
+          }
+        }
+        // The real pixels of the sea behind the words.
+        const sea = document.querySelector<HTMLCanvasElement>('#sea')!;
+        const ctx = sea.getContext('2d')!;
+        const k = sea.width / sea.clientWidth;
+        const lin = [0, 1, 2].map(() => (v: number) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; })[0]!;
+        for (const el of section.querySelectorAll('h2, .say > p, summary, .do > p, #seen > p, #menu a')) {
+          if (!seen(el) || el.textContent === '') continue;
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const [r, g, b] = getComputedStyle(el).color.match(/[\d.]+/g)!.map(Number);
+          const text = 0.2126 * lin(r!) + 0.7152 * lin(g!) + 0.0722 * lin(b!);
+          let low = 99;
+          for (const line of range.getClientRects()) {
+            if (line.width < 2) continue;
+            const { data } = ctx.getImageData(line.left * k, line.top * k, line.width * k, line.height * k);
+            const ratios: number[] = [];
+            for (let p = 0; p < data.length; p += 28) { const back = 0.2126 * lin(data[p]!) + 0.7152 * lin(data[p + 1]!) + 0.0722 * lin(data[p + 2]!); ratios.push((Math.max(text, back) + 0.05) / (Math.min(text, back) + 0.05)); }
+            // Drifting specks are allowed: judge by all but the worst one percent.
+            ratios.sort((x, y) => x - y);
+            low = Math.min(low, ratios[Math.floor(ratios.length * 0.01)]!);
+          }
+          if (low < (el.matches('h2') ? 3 : 4.5)) found.push(`${name(el)} contrast ${low.toFixed(2)}`);
+        }
+        return found;
+      }, id);
+      expect(problems, id).toEqual([]);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+}
+
+test('turning the phone keeps the same depth', async ({ page }) => {
+  await open(page);
+  await goTo(page, 'tails');
+  const { width, height } = page.viewportSize()!;
+  await page.setViewportSize({ width: Math.max(height, 610), height: Math.max(width, 380) });
+  await page.waitForTimeout(400);
+  await expect(page.locator('#tails h2')).toBeInViewport();
+  await page.setViewportSize({ width, height });
+  await page.waitForTimeout(400);
+  await expect(page.locator('#tails h2')).toBeInViewport();
+});
+
+test('on a short screen each depth is an ordinary block, and the games work', async ({ page }) => {
+  await page.setViewportSize({ width: 812, height: 375 });
+  await open(page);
+  await expect(page.locator('#dive')).not.toHaveClass(/deep/);
+  const clipped = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.view')].filter((v) => v.scrollHeight > v.clientHeight + 2).map((v) => v.parentElement!.id));
+  expect(clipped).toEqual([]);
+  await page.locator('#pad').scrollIntoViewIfNeeded();
+  await page.locator('#blow').click();
+  await expect(page.locator('#eaten')).toContainText('Gulp!');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test('with less motion nothing moves by itself, and every activity still works', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  await expect(page.locator('#dive')).not.toHaveClass(/deep/);
+  await page.locator('#lunch').scrollIntoViewIfNeeded();
+  const shot = async (id: string) => (await page.locator(id).screenshot()).toString('base64');
+  for (const id of ['#size .spot', '#lunch .view', '#song .view', '#up .view']) {
+    await page.locator(id).scrollIntoViewIfNeeded();
+    const before = await shot(id);
+    await page.waitForTimeout(300);
+    expect(await shot(id) === before, id).toBe(true);
+  }
+  expect(await page.locator('#sea').getAttribute('data-frames')).toBeNull();
+  await setPull(page, 100);
+  await expect(page.locator('#count')).toHaveText('Almost 11 children, nose to tail!');
+  await page.locator('#blow').click();
+  await expect(page.locator('#eaten')).toContainText('Gulp!');
+  await page.locator('#more').click();
+  await page.locator('#pad').scrollIntoViewIfNeeded();
+  await drawRing(page);
+  await expect(page.locator('#eaten')).toContainText('Gulp!');
+  await page.locator('#sing').click();
+  await expect(page.locator('#sing')).toHaveText('Stop');
+});
+
+test('the sea rests when it is out of sight', async ({ page }) => {
+  await open(page);
+  const frames = async () => Number((await page.locator('#sea').getAttribute('data-frames')) ?? 0);
+  expect(await frames()).toBe(0);
+  await goTo(page, 'breath');
+  expect(await frames()).toBeGreaterThan(5);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForTimeout(100);
+  const rested = await frames();
+  await page.waitForTimeout(300);
+  expect(await frames()).toBe(rested);
+});
+
+test('by keyboard, every control that gets focus is on show', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'needs a keyboard');
+  await page.goto('/index.html#dive');
+  await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
+  await page.locator('#size summary').focus();
+  const visited = new Set<string>();
+  for (let i = 0; i < 40; i++) {
+    await page.waitForTimeout(60);
+    const now = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement;
+      const box = el.getBoundingClientRect();
+      const depth = el.closest('.depth');
+      return { depth: depth?.id ?? '', name: el.id || el.textContent!, shown: !depth?.classList.contains('off') && box.top >= -1 && box.bottom <= innerHeight + 1 };
+    });
+    if (!now.depth) break;
+    expect(now.shown, `${now.depth}: ${now.name}`).toBe(true);
+    visited.add(now.depth);
+    await page.keyboard.press('Tab');
+  }
+  expect([...visited]).toEqual([...DEPTHS]);
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('the words of every depth and the way to the other pages are still there', async ({ page }) => {
+    await page.goto('/index.html');
+    for (const id of DEPTHS) await expect(page.locator(`#${id} h2`)).toBeVisible();
+    await expect(page.locator('#doors a')).toHaveCount(3);
+    await expect(page.locator('#sing')).toBeHidden();
+    await expect(page.locator('#pull')).toBeHidden();
+  });
+});

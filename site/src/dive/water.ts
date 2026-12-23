@@ -115,6 +115,20 @@ function paintSoft(w: number, h: number, level: number, dark: number, time: numb
   }
 }
 
+let shadow: Ctx;
+function paintGloom(w: number, h: number, whale: Pose, gloom: number, loud: number): void {
+  shadow ??= document.createElement('canvas').getContext('2d')!;
+  const [sw, sh] = [Math.ceil(w / SOFT), Math.ceil(h / SOFT)];
+  if (shadow.canvas.width !== sw || shadow.canvas.height !== sh) { shadow.canvas.width = sw; shadow.canvas.height = sh; }
+  shadow.setTransform(sw / w, 0, 0, sh / h, 0, 0);
+  shadow.clearRect(0, 0, w, h);
+  const dark = shadow.createRadialGradient(whale.x, whale.y, whale.length * 0.08, whale.x, whale.y, whale.length * (0.62 + 0.25 * loud));
+  dark.addColorStop(0, `rgba(2,14,19,${gloom * (0.5 - 0.35 * loud)})`);
+  dark.addColorStop(1, `rgba(2,14,19,${gloom * 0.93})`);
+  shadow.fillStyle = dark;
+  shadow.fillRect(0, 0, w, h);
+}
+
 export function drawSea(ctx: Ctx, { w, h, time, u, last, whale, loud, rings }: SeaView): void {
   const narrow = w <= 760;
   const dark = darkness(u, last);
@@ -144,11 +158,8 @@ export function drawSea(ctx: Ctx, { w, h, time, u, last, whale, loud, rings }: S
   // In the deep only a little light is left around the whale. Its song brings more.
   const gloom = clamp(dark - 4);
   if (gloom > 0 && u < last) {
-    const r = ctx.createRadialGradient(whale.x, whale.y, whale.length * 0.08, whale.x, whale.y, whale.length * (0.62 + 0.25 * loud));
-    r.addColorStop(0, `rgba(2,14,19,${gloom * (0.5 - 0.35 * loud)})`);
-    r.addColorStop(1, `rgba(2,14,19,${gloom * 0.93})`);
-    ctx.fillStyle = r;
-    ctx.fillRect(0, 0, w, h);
+    paintGloom(w, h, whale, gloom, loud);
+    ctx.drawImage(shadow.canvas, 0, 0, w, h);
   }
   for (const ring of rings) {
     ctx.strokeStyle = `rgba(255,176,135,${0.5 * clamp(1 - ring.r / (h * 1.1))})`;

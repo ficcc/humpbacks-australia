@@ -3,10 +3,10 @@
 #sea.on { visibility: visible; }
 #dive { position: relative; z-index: 2; font-size: 19px; line-height: 1.45; --text: #f2f8f5; --quiet: #cfe3df; color: var(--text); }
 #dive .small, #dive small { font-size: 16px; line-height: 1.4; color: var(--quiet); }
-#dive h2 { font-size: clamp(34px, min(5vw, 8.4vh), 66px); line-height: 1.06; letter-spacing: -.01em; }
+#dive :is(h1, h2) { font-size: clamp(34px, min(5vw, 8.4vh), 66px); line-height: 1.06; letter-spacing: -.01em; }
 #dive button { font-size: 18px; min-height: 48px; padding: 11px 20px; border-radius: 8px; border-color: rgb(255 255 255 / .5); background: rgb(4 22 28 / .75); color: #fff; touch-action: manipulation; }
 #dive button:hover { border-color: var(--coral); }
-#dive button[aria-pressed="true"], #dive #lungs { background: var(--coral); border-color: var(--coral); color: var(--deep); }
+#dive button[aria-pressed="true"], #dive #lungs, #dive #sing { background: var(--coral); border-color: var(--coral); color: var(--deep); }
 .say > p { margin-top: 12px; max-width: 33ch; }
 .result { font: 400 clamp(22px, 2.3vw, 32px)/1.2 var(--serif); }
 
@@ -18,6 +18,7 @@
 #song .view { background: linear-gradient(#052734, #010c11); }
 #up .view { background: #efe9da; }
 #dive.painted .view { background: none; }
+#dive:not(.deep) :is(.say, .do, #seen, #picks, #pad) { position: relative; z-index: 1; }
 .spot { position: relative; width: 100%; aspect-ratio: 1 / .44; }
 .spot canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 @media (min-width: 761px) {
@@ -55,7 +56,7 @@
 
 /* Lunch. Only the pad around the krill takes a drawing finger; the rest of the screen still scrolls. */
 #krill { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#pad { position: relative; justify-self: center; width: min(78vw, 420px); aspect-ratio: 1; border-radius: 50%; touch-action: none; cursor: crosshair; }
+#pad { justify-self: center; width: min(78vw, 420px); aspect-ratio: 1; border-radius: 50%; touch-action: none; cursor: crosshair; }
 #lunch .do { display: grid; gap: 12px; z-index: 1; }
 #eaten { min-height: 1.2em; }
 
@@ -71,7 +72,8 @@
 #verdict { min-height: 1.2em; }
 
 /* Song */
-#song .do { display: grid; gap: 12px; justify-items: start; max-width: 440px; }
+#song .do { display: grid; gap: 12px; justify-items: start; width: min(440px, 100%); }
+.deep #song .do { width: min(440px, 100% - 2 * var(--edge)); }
 #trace { width: 100%; height: 56px; }
 
 /* Surface */
@@ -87,7 +89,7 @@
 @media (min-width: 761px) { #doors { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 760px) {
   #dive { font-size: 17px; }
-  #menu { gap: 0 16px; font-size: 15px; }
+  #menu { gap: 0 clamp(10px, 3.6vw, 16px); font-size: 15px; }
   #doors a { display: grid; grid-template-columns: 72px 1fr; column-gap: 16px; align-items: center; padding: 10px 14px; font-size: 15px; }
   #doors a > :first-child { grid-row: 1 / span 3; margin: 0; height: auto; }
   #doors strong { align-self: end; }
@@ -135,14 +137,16 @@
   .deep #size .do { display: grid; }
   .deep #count { order: -1; }
   .deep #breath .spot { width: 80vw; right: 4vw; top: 45%; }
-  .deep #song .spot { width: 80vw; right: 5vw; top: 50%; }
-  .deep #pad { width: min(78vw, 40vh); width: min(78vw, 40svh); right: auto; left: 50%; top: 56%; translate: -50% -50%; }
+  .deep #song .spot { width: 78vw; right: 5vw; top: 53%; }
+  .deep #pad { width: min(78vw, 38vh); width: min(78vw, 38svh); right: auto; left: 50%; top: 60%; translate: -50% -50%; }
   .deep #tails .view { display: flex; flex-direction: column; justify-content: space-between; padding: 5vh var(--edge) 3vh; padding: 5svh var(--edge) 3svh; }
   .deep #tails .view > * { position: relative; inset: auto; translate: none; width: 100%; }
-  .deep #target { width: min(60vw, 26vh); width: min(60vw, 26svh); justify-self: center; }
+  .deep #seen { min-height: 0; gap: 4px; }
+  .deep #verdict { min-height: 48px; display: flex; align-items: center; }
+  .deep #target { width: min(60vw, 25vh); width: min(60vw, 25svh); justify-self: center; }
   .deep #picks { gap: 8px; }
   .deep #dive #picks button, #dive.deep #picks button { padding: 5px 12px; }
-  .deep #picks svg { height: 8.5vh; height: 8.5svh; }
+  .deep #picks svg { height: 7.2vh; height: 7.2svh; }
   .deep #up .say { top: 60px; width: 52vw; }
   .deep #doors { gap: 8px; bottom: 3vh; bottom: 3svh; }
 }
