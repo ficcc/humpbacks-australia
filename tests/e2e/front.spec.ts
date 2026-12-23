@@ -65,6 +65,9 @@ test('seven cards leave no gap, and the last leads to the forecast', async ({ pa
   await page.goto('/index.html');
   await expect(page.locator('#game-cards a')).toHaveCount(7);
   await expect(page.locator('#game-cards a').last()).toHaveAttribute('href', 'forecast.html');
+  const last = await page.locator('#game-cards a').last().evaluate((a) => ['h3', 'p', '.go'].map((s) => a.querySelector(s)!.getBoundingClientRect()).map((b) => [Math.round(b.left), b.width]));
+  expect(new Set(last.map(([left]) => left)).size, 'its words line up').toBe(1);
+  expect(last[2]![1]!, 'its button is only as wide as its words').toBeLessThan(200);
   const rows = await page.locator('#game-cards a').evaluateAll((cards) => {
     const byTop = new Map<number, number>();
     for (const card of cards) { const b = card.getBoundingClientRect(); byTop.set(Math.round(b.top), Math.max(byTop.get(Math.round(b.top)) ?? 0, b.right)); }

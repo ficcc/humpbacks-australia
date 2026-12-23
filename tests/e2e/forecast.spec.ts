@@ -159,6 +159,53 @@ test('tapping a week moves the nearer flag, until the answer is showing', async 
   await expect(flag(page, 'First')).toHaveAttribute('aria-valuenow', '5');
 });
 
+test('tapping works from any two flags, even both on one week', async ({ page }) => {
+  await openGame(page);
+  const tap = async (week: number) => { await page.locator('#strip').scrollIntoViewIfNeeded(); const p = await weekAt(page, week); await page.mouse.click(p.x, p.y); };
+  const at = async () => [await flag(page, 'First').getAttribute('aria-valuenow'), await flag(page, 'Last').getAttribute('aria-valuenow')].map(Number);
+  await setFlags(page, 10, 10);
+  await tap(20);
+  expect(await at()).toEqual([10, 20]);
+  await setFlags(page, 10, 10);
+  await tap(4);
+  expect(await at()).toEqual([4, 10]);
+  await setFlags(page, 0, 0);
+  await tap(12);
+  expect(await at()).toEqual([0, 12]);
+});
+
+test('while the reports are on their way it says so, and again after Try again', async ({ page }) => {
+  let go = (): void => {};
+  let how: 'wait' | 'fail' = 'fail';
+  await page.route('**/data/weeks.json', async (route) => {
+    if (how === 'fail') { await route.abort(); return; }
+    await new Promise<void>((done) => { go = done; });
+    await route.fallback();
+  });
+  await page.goto('/forecast.html');
+  await expect(page.locator('#trouble')).toContainText('did not load');
+  how = 'wait';
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.locator('#trouble')).toHaveText('Getting the reports…');
+  go();
+  await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('#trouble')).toBeHidden();
+});
+
+test('a link to what we found lands there, even once the game has filled in above it', async ({ page }) => {
+  // As in browsers that do not hold the page still by themselves.
+  await page.addInitScript(() => { addEventListener('DOMContentLoaded', () => { document.documentElement.style.setProperty('overflow-anchor', 'none'); }); });
+  // And on a slow connection, so the page has settled before the game fills in.
+  await page.route('**/data/weeks.json', async (route) => { await new Promise((done) => setTimeout(done, 1200)); await route.fallback(); });
+  await openGame(page, '#found');
+  // At the top of the screen, or as near as the end of the page allows.
+  await expect.poll(() => page.locator('#found').evaluate((e) => {
+    const left = document.documentElement.scrollHeight - innerHeight - scrollY;
+    return Math.min(Math.abs(e.getBoundingClientRect().top), Math.abs(left));
+  })).toBeLessThan(2);
+  await expect(page.locator('#found h2')).toBeInViewport();
+});
+
 test('a double tap on Show does not hide the answer again', async ({ page }) => {
   await openGame(page);
   await show(page).scrollIntoViewIfNeeded();
@@ -219,6 +266,7 @@ test('it says how good the forecast is, beside copying last year', async ({ page
   await expect(good).toContainText('Copying last year does about as well as our forecast.');
   await expect(good).toContainText('from 2023 to 2025');
   await expect(good).toContainText('A report needs a whale and a person. A week with no reports can still have whales in it.');
+  await expect(good).toContainText('A very late report can still change a week.');
   await expect(good).not.toContainText(/better than copying|beats/);
 });
 
@@ -244,6 +292,8 @@ test('the words match the saved findings', async ({ page }) => {
   const days = [calendar['hervey-bay'].same, calendar['hervey-bay'].others, trips['gold-coast'].days, trips.sydney.days, trips.eden.days].map(Math.round);
   expect(bars).toEqual(days.map((d) => [`${d} days`, String(d)]));
   await expect(words.getByText('How did we work this out?')).toHaveCount(2);
+  await expect(words).toContainText('the next year the same whale was seen there, sometimes many years later');
+  await expect(words).toContainText('whales seen in the same year');
 });
 
 test('if the counts do not load, it says so and tries again, and the findings still show', async ({ page }) => {
@@ -324,14 +374,17 @@ test('before the season, it gives chances and says it is a first version', async
   await expect(page.locator('#outcome')).toContainText('This is a first version. It may still change until 1 May, when we lock it.');
   const key = page.locator('#key li');
   await expect(key).toHaveCount(4);
-  await expect(key.first()).toHaveText('All of the last three seasons had a report: another comes almost every time.');
-  await expect(key.nth(1)).toHaveText('Two did: about 8 times in 10.');
-  await expect(key.nth(2)).toHaveText('One did: about 1 time in 10.');
+  await expect(key.first()).toHaveText('All of the last three seasons had a report: another comes almost every time. We say yes.');
+  await expect(key.nth(1)).toHaveText('Two did: about 8 times in 10. We say yes.');
+  await expect(key.nth(2)).toHaveText('One did: about 1 time in 10. We say no.');
   await expect(page.locator('#bars li').nth(8)).toHaveText('26 June: a report comes almost every time. We say yes.');
   await expect(page.locator('#my-weeks')).toHaveCount(0);
   // Brighter means more likely.
   const bright = await page.locator('#said i').evaluateAll((all) => all.map((i) => Number(getComputedStyle(i).opacity)));
   expect(bright[8]!).toBeGreaterThan(bright[0]! + 0.5);
+  // And the weeks we say yes to stand taller, so nobody has to judge by brightness alone.
+  const tall = await page.locator('#said i').evaluateAll((all) => all.map((i) => i.getBoundingClientRect().height));
+  expect(tall.map((h) => h > tall[0]!)).toEqual(Array.from({ length: 30 }, (_, w) => w >= 8 && w <= 22));
 });
 
 test('after 1 May, a locked forecast says so, and one that is not still says it may change', async ({ page }) => {
@@ -364,6 +417,7 @@ test('during the season, reports show at once but weeks are scored later, hits a
   await so('2027-08-01', '2027-07-31');
   await expect(page.locator('#bars li.some')).toHaveCount(5);
   await expect(page.locator('#outcome')).toContainText('4 of the 30 weeks are counted');
+  await expect(page.locator('#outcome')).toContainText('A very late report can still change a week.');
   expect(await scores(page)).toEqual([4, 4]);
   // Week 8 is one we get wrong and week 9 one we get right. Each counts 60 days after it ends.
   await so('2027-08-31', '2027-08-31');
@@ -389,6 +443,15 @@ test('while a source is behind, it says which one', async ({ page }) => {
   await ask2027(page);
   await page.getByRole('button', { name: 'Show what we know so far' }).click();
   await expect(page.locator('#outcome')).toContainText('We are waiting for newer reports from iNaturalist.');
+});
+
+test('a season that was never locked does not go on promising a lock', async ({ page }) => {
+  await onDay(page, '2027-12-10', { published: '2027-12-08' });
+  await openGame(page);
+  await ask2027(page);
+  await page.getByRole('button', { name: 'Show what we know so far' }).click();
+  await expect(page.locator('#outcome')).toContainText('This forecast was not locked in time, so it is not marked.');
+  await expect(page.locator('#outcome')).not.toContainText('until we lock it');
 });
 
 test('from 27 November the season that is over is still being counted, and the next can be guessed', async ({ page }) => {
@@ -429,6 +492,8 @@ test('Keep my guess copies a link that brings it back, and nothing is stored or 
   page.on('request', (r) => asked.push(`${r.url()} ${JSON.stringify(r.headers())} ${r.postData() ?? ''}`));
   await openGame(page);
   await expect(page.getByRole('button', { name: 'Keep my guess' })).toBeHidden();
+  // There from the start, or a screen reader may miss the words put in it later.
+  expect(await page.locator('#kept').evaluate((e) => getComputedStyle(e).display)).not.toBe('none');
   await ask2027(page);
   await place(page, 'Eden').click();
   await setFlags(page, 12, 25);

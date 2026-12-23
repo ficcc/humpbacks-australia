@@ -101,7 +101,8 @@ export function mountGame(world: World): void {
   function drawForecast(f: Forecast): void {
     const ours = says(f, place);
     for (const [w, cell] of ([...said.children] as HTMLElement[]).entries()) {
-      cell.classList.toggle('yes', isSettled() ? ours[w]! : true);
+      cell.classList.toggle('yes', ours[w]!);
+      cell.classList.toggle('odds', !isSettled());
       cell.style.opacity = isSettled() ? '' : brightness(f.chances[f.counts[place][w]!]!);
     }
     const title = f.locked ? `Our forecast, locked on ${longDay(f.locked)}`
@@ -122,7 +123,7 @@ export function mountGame(world: World): void {
       verdict.textContent = mine > theirs ? 'You beat the forecast!' : mine === theirs ? 'It’s a tie!' : 'The forecast won this time.';
       more.replaceChildren(tally(mine, theirs, `out of ${WEEKS}`), el('p', { class: 'small' }, 'A week is right when it is between your flags and had a report, or outside them and had none.'));
     } else {
-      const words = comingAnswer({ season, place, f, guess, reports, started: hasStarted(season), today, status });
+      const words = comingAnswer({ season, place, f, guess, reports, started: hasStarted(season), over: counting.includes(season), today, status });
       verdict.textContent = words.verdict;
       more.replaceChildren(...words.more);
     }

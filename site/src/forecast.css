@@ -48,16 +48,18 @@
 @keyframes grow { from { transform: scaleY(0); } }
 #ticks { position: relative; height: 26px; margin-top: 4px; color: var(--quiet); font-size: 15px; }
 #ticks span { position: absolute; translate: -50%; }
-#said { margin-top: 6px; }
-#said i { height: 26px; border-radius: 4px; background: rgb(127 224 236 / .16); }
-#said i.yes { background: var(--aqua); }
+#said { align-items: end; height: 28px; margin-top: 6px; }
+/* Weeks we say yes to stand taller as well as brighter. */
+#said i { height: 15px; border-radius: 4px; background: rgb(127 224 236 / .16); }
+#said i:is(.yes, .odds) { background: var(--aqua); }
+#said i.yes { height: 28px; }
 
 #bars li.early { opacity: .55; }
 #key { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 17px; line-height: 1.35; }
 #key li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; }
 #key i { height: 16px; margin-top: 4px; border-radius: 4px; background: var(--aqua); }
 #kept { display: grid; gap: 10px; max-width: 58ch; }
-#kept:empty { display: none; }
+#kept:empty { margin-top: -18px; }
 #kept input { width: 100%; }
 
 #answer { display: grid; scroll-margin-top: 12px; gap: 16px; }

@@ -122,7 +122,7 @@ export function drawMap(ctx: CanvasRenderingContext2D, scene: Scene): void {
 
   if (scene.groups) {
     const { list, day, alpha } = scene.groups;
-    for (const g of list.toSorted((a, b) => Number(b.soft) - Number(a.soft))) {
+    for (const g of [...list].sort((a, b) => Number(b.soft) - Number(a.soft))) {
       const fresh = Math.max(...g.reports.map((r) => fadeFor(r.date, day) ?? 0));
       if (g.soft) haze(ctx, g.px, g.py, g.radius, alpha * (0.35 + 0.65 * fresh));
       else {

@@ -61,7 +61,9 @@ export function mountFlags(onMove: () => void): Flags {
     if (!taps) return;
     const box = strip.getBoundingClientRect();
     const week = Math.max(0, Math.min(WEEKS - 1, Math.floor(((e.clientX - box.left) / box.width) * WEEKS)));
-    move(Math.abs(week - from) <= Math.abs(week - to) ? first : last, week);
+    // Outside the flags only one of them can get there. Between them, the nearer one comes.
+    const nearer = week > to ? last : week < from ? first : Math.abs(week - from) <= Math.abs(week - to) ? first : last;
+    move(nearer, week);
   });
   draw();
   return {

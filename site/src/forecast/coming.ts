@@ -21,7 +21,7 @@ export function tally(mine: number, ours: number, outOf: string): HTMLElement {
 /** How sure each count makes us, which is also the whole of how the forecast works. */
 function key({ chances }: Forecast): HTMLElement {
   const [none, one, two, all] = chances.map(howOften);
-  const line = (chance: number, words: string) => el('li', {}, el('i', { style: `opacity: ${brightness(chance)}` }), words);
+  const line = (chance: number, words: string) => el('li', {}, el('i', { style: `opacity: ${brightness(chance)}` }), el('span', {}, `${words} We say ${chance > 0.5 ? 'yes' : 'no'}.`));
   return el('ul', { id: 'key' },
     line(chances[3], `All of the last three seasons had a report: another comes ${all}.`), line(chances[2], `Two did: ${two}.`), line(chances[1], `One did: ${one}.`), line(chances[0], `None did: ${none}.`));
 }
@@ -31,18 +31,18 @@ export const brightness = (chance: number): string => (0.12 + 0.88 * chance ** 3
 /** Says when the next week will count, or which source is keeping us waiting. */
 function waiting(season: number, counted: boolean[], today: string, status: Status): string {
   const due = addDays(weekDays(season, counted.indexOf(false)).to, WAIT_DAYS);
-  const rule = `A week counts ${WAIT_DAYS} days after it ends, so late reports can come in.`;
+  const rule = `A week counts ${WAIT_DAYS} days after it ends, so late reports can come in. A very late report can still change a week.`;
   if (today <= due) return rule;
   const { inat, happywhale } = status.sources;
-  const have = { inat: inat?.lastSuccess, happywhale: happywhale?.published?.split(',').toSorted()[0] };
+  const have = { inat: inat?.lastSuccess, happywhale: happywhale?.published?.split(',').sort()[0] };
   const late = (['inat', 'happywhale'] as const).filter((s) => !have[s] || have[s] <= due);
   return `${rule} We are waiting for newer reports from ${joined(late.map((s) => SOURCE_NAME[s]))}.`;
 }
 
-export interface Coming { season: number; place: PlaceId; f: Forecast; guess: boolean[]; reports: number[]; started: boolean; today: string; status: Status }
+export interface Coming { season: number; place: PlaceId; f: Forecast; guess: boolean[]; reports: number[]; started: boolean; over: boolean; today: string; status: Status }
 
 /** What to say about a season that is not settled yet. */
-export function comingAnswer({ season, place, f, guess, reports, started, today, status }: Coming): { verdict: string; more: HTMLElement[] } {
+export function comingAnswer({ season, place, f, guess, reports, started, over, today, status }: Coming): { verdict: string; more: HTMLElement[] } {
   const ours = says(f, place);
   const yes = `We say yes to ${ours.filter(Boolean).length} of the ${WEEKS} weeks.`;
   if (started && f.locked) {
@@ -64,7 +64,8 @@ export function comingAnswer({ season, place, f, guess, reports, started, today,
     more: [
       el('p', {}, `You and the forecast agree on ${same === WEEKS ? 'all ' : ''}${same} weeks.`),
       key(f),
-      el('p', {}, f.locked ? `We locked this forecast on ${longDay(f.locked)}, so nobody can change it.` : `This is a first version. It may still change until ${started ? 'we lock it' : '1 May, when we lock it'}.`),
+      el('p', {}, f.locked ? `We locked this forecast on ${longDay(f.locked)}, so nobody can change it.`
+        : over ? 'This forecast was not locked in time, so it is not marked.' : `This is a first version. It may still change until ${started ? 'we lock it' : '1 May, when we lock it'}.`),
     ],
   };
 }

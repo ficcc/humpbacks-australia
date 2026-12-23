@@ -41,7 +41,7 @@ function mountOurs(): void {
     el('h2', {}, 'What we found ourselves'),
     el('p', {}, `${OUR_OWN}. Not checked by other scientists yet. Worked out on ${longDay(date)} from reports on iNaturalist and Happywhale.`),
     item('Whales at Hervey Bay may keep their own calendar',
-      `The same whale was first seen about ${days(own.same)} apart from one of its years to the next. Different whales were about ${days(own.others)} apart. This is from ${number(own.whales)} whales.`,
+      `We looked at the first day each whale was seen there in a year. For the same whale in two different years, those days were about ${days(own.same)} apart. For two different whales, they were about ${days(own.others)} apart. This is from ${number(own.whales)} whales.`,
       `Around the Gold Coast and Byron Bay, with ${number(calendar['gold-coast'].whales)} whales, we could not see a clear difference.`),
     item('The trip south from Hervey Bay',
       `Some whales were seen again further south in the same season: about ${days(trips['gold-coast'].days)} later near the Gold Coast and Byron Bay, ${days(trips.sydney.days)} near Sydney and ${days(trips.eden.days)} near Eden.`,
