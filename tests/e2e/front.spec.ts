@@ -306,7 +306,9 @@ async function faint(page: Page, blank: Page): Promise<string[]> {
     const { left, top, right, bottom } = range.getBoundingClientRect();
     const style = getComputedStyle(el);
     if (style.visibility !== 'visible' || right - left < 4 || left < 0 || top < 0 || right > innerWidth || bottom > innerHeight) return [];
-    return [{ name: el.textContent!.trim().slice(0, 30), left, top, right, bottom, colour: style.color.match(/[\d.]+/g)!.map(Number), need: parseFloat(style.fontSize) >= 24 ? 3 : 4.5 }];
+    // The names on the whale ride along with it, a few pixels between here and the photograph.
+    const drift = el.matches('#dots span') ? 5 : 0;
+    return [{ name: el.textContent!.trim().slice(0, 30), left, top: top + drift, right, bottom: bottom - drift, colour: style.color.match(/[\d.]+/g)!.map(Number), need: parseFloat(style.fontSize) >= 24 ? 3 : 4.5 }];
   }));
   const hide = await page.addStyleTag({ content: '#whale-stage *, #parts * { color: transparent !important; text-decoration: none !important; transition: none !important; }' });
   const shot = (await page.screenshot()).toString('base64');
