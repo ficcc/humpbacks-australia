@@ -66,6 +66,7 @@ export async function mountStory(calm: boolean): Promise<void> {
     scene: () => ({ dark: now.dark, land: rings, path: { points, upTo: now.step, head: now.whale, alpha: 1 } }),
   });
   let flooded = false;
+  let tall = trip.offsetHeight;
   const follow = () => {
     read();
     // Nothing on the map changes while the water rises over it.
@@ -79,12 +80,11 @@ export async function mountStory(calm: boolean): Promise<void> {
     byId('origin').hidden = byId('skip').hidden = now.phase === 'water';
     map.draw();
   };
-  addEventListener('scroll', () => { if (p < 1 || scrollY < trip.offsetTop + trip.offsetHeight) follow(); }, { passive: true });
+  addEventListener('scroll', () => { if (trip.offsetHeight === tall && (p < 1 || scrollY < trip.offsetTop + trip.offsetHeight)) follow(); }, { passive: true });
   // Turning a phone changes how far there is to scroll, so go back to the same moment.
-  let width = innerWidth;
   addEventListener('resize', () => {
-    if (innerWidth !== width && p < 1) scrollTo({ top: trip.offsetTop + length() * p, behavior: 'instant' });
-    width = innerWidth;
+    if (trip.offsetHeight !== tall && p < 1) scrollTo({ top: trip.offsetTop + length() * p, behavior: 'instant' });
+    tall = trip.offsetHeight;
     flooded = false;
     follow();
   });

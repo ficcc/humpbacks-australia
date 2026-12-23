@@ -42,6 +42,7 @@ const BUBBLES_LAST_S = 9;
 const LUNGE_S = 1.7;
 const AUTO_S = 1.1;
 const FEW = 60;
+const STEP_PX = 14;
 const TAU = Math.PI * 2;
 
 export function mountLunch(calm: boolean): Activity {
@@ -86,27 +87,37 @@ export function mountLunch(calm: boolean): Activity {
     if (!running) draw();
   }
 
+  /** A point on the dotted ring, from 0 at the top round to 1. */
+  const dotted = (turn: number): Point => { const a = -Math.PI / 2 + turn * TAU; return [field.x + Math.cos(a) * field.r * 1.22, field.y + Math.sin(a) * field.r * 1.22]; };
   function bubbleAt([x, y]: Point): void {
     const last = bubbles.at(-1);
     if (last && Math.hypot(last.x - x, last.y - y) < 13) return;
     bubbles.push({ x, y, age: 0, parts: Array.from({ length: 3 }, () => [(Math.random() - 0.5) * 15, (Math.random() - 0.5) * 15, 2.5 + Math.random() * 5]) });
   }
-  function drawTo(point: Point): void {
+  /** Fast fingers and slow devices leave long gaps, so each move is filled in with small steps. */
+  function drawTo(to: Point): void {
+    const from = path.at(-1) ?? to;
+    const steps = Math.max(1, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / STEP_PX));
+    for (let i = 1; i <= steps; i++) if (closes([mix(from[0], to[0], i / steps), mix(from[1], to[1], i / steps)])) return;
+  }
+  /** Adds one bubble. True when it closes the ring. */
+  function closes(point: Point): boolean {
     path.push(point);
     if (path.length > 800) path.shift();
     bubbleAt(point);
     const ring = ringFrom(path);
-    if (!ring) return;
+    if (!ring) return false;
     finger = null;
     auto = -1;
     path = [];
     const food = krill.filter((k) => inside([k.x, k.y], ring));
-    if (food.length === 0) { words.textContent = lunchSays(0, krill.length); return; }
+    if (food.length === 0) { words.textContent = lunchSays(0, krill.length); return true; }
     const middle = (axis: 0 | 1) => ring.reduce((sum, p) => sum + p[axis], 0) / ring.length;
     lunge = { x: middle(0), y: middle(1), age: 0, food: new Set(food) };
     eaten = food.length;
     words.textContent = 'Here it comes…';
     if (calm) finish();
+    return true;
   }
   function finish(): void {
     krill = krill.filter((k) => !lunge!.food.has(k));
@@ -122,8 +133,7 @@ export function mountLunch(calm: boolean): Activity {
     bubbles = bubbles.filter((b) => b.age < BUBBLES_LAST_S);
     if (auto >= 0) {
       auto += dt / AUTO_S;
-      const a = -Math.PI / 2 + Math.min(1, auto) * TAU;
-      drawTo([field.x + Math.cos(a) * field.r * 1.22, field.y + Math.sin(a) * field.r * 1.22]);
+      drawTo(dotted(Math.min(1, auto)));
     }
     for (const k of krill) {
       k.heading += (Math.random() - 0.5) * dt * 6;
@@ -225,8 +235,9 @@ export function mountLunch(calm: boolean): Activity {
     bubbles = [];
     path = [];
     finger = null;
+    drawTo(dotted(0));
     if (!calm) { auto = 0; return; }
-    for (let i = 0; i <= 40 && !lunge; i++) drawTo([field.x + Math.cos((i / 40) * TAU) * field.r * 1.22, field.y + Math.sin((i / 40) * TAU) * field.r * 1.22]);
+    for (let i = 1; i <= 40 && !lunge; i++) drawTo(dotted(i / 40));
   });
   more.addEventListener('click', () => {
     fill();

@@ -37,8 +37,9 @@
 .why summary::-webkit-details-marker { display: none; }
 .why > div { display: grid; gap: 10px; width: min(420px, 100%); padding: 16px 18px; background: var(--deep); border-radius: 10px; }
 
-/* Rope */
+/* Rope. It is exactly as long as the whale, and its handle needs room at both ends. */
 #rope { position: relative; }
+#dive:not(.deep) #size :is(.spot, #rope) { width: auto; margin-inline: 8px; }
 #units { display: block; width: 100%; aspect-ratio: 1 / .22; pointer-events: none; }
 #dive #pull { width: calc(100% + 44px); height: 48px; margin: -20px -22px 0; direction: rtl; touch-action: pan-y; }
 #pull::-webkit-slider-runnable-track { height: 5px; border-radius: 3px; background: #fff; }
@@ -103,13 +104,13 @@
 .deep .view { position: sticky; top: 0; display: block; height: 100vh; height: 100svh; padding: 0; overflow: hidden; }
 .deep .view > * { position: absolute; }
 .deep .say { left: var(--edge); top: 8vh; top: 8svh; width: min(500px, 100% - 2 * var(--edge)); z-index: 3; }
-.deep .do { left: var(--edge); bottom: 5vh; bottom: 5svh; z-index: 2; }
+.deep .do { left: var(--edge); bottom: 5vh; bottom: 5svh; max-width: calc(100% - 2 * var(--edge)); z-index: 2; }
 .deep .say, .deep .do, .deep #rope, .deep #seen, .deep #picks, .deep #menu { transition: opacity .35s, translate .5s cubic-bezier(.2, .7, .2, 1); }
 .deep .off .say { translate: 0 24px; }
 .deep .off .say, .deep .off .do, .deep .off #rope, .deep .off #seen, .deep .off #picks, .deep .off #menu { opacity: 0; pointer-events: none; }
 .deep .off #pad { pointer-events: none; }
 .deep .why { position: relative; }
-.deep .why > div { position: absolute; left: 0; top: 100%; width: min(420px, 100vw - 2 * var(--edge)); max-height: 48vh; max-height: 48svh; overflow: auto; }
+.deep .why > div { position: absolute; left: 0; top: 100%; width: min(560px, 100vw - 2 * var(--edge)); max-height: 48vh; max-height: 48svh; overflow: auto; }
 
 .deep #size .view { --long: min(66vw, 104vh); --long: min(66vw, 104svh); }
 .deep #size .spot, .deep #rope { width: var(--long); left: calc(56% - var(--long) / 2); }

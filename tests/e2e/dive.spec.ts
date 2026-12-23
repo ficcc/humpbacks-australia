@@ -15,14 +15,16 @@ async function open(page: Page): Promise<void> {
   await page.goto('/index.html');
   await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
 }
+/** How far the page sticks out past the screen. A phone zooms out to fit, so innerWidth would hide it. */
+const tooWide = (page: Page) => page.evaluate((w) => document.documentElement.scrollWidth - w, page.viewportSize()!.width);
 const setPull = (page: Page, to: number) => page.locator('#pull').evaluate((el: HTMLInputElement, v) => { el.value = String(v); el.dispatchEvent(new Event('input', { bubbles: true })); }, to);
 /** Draws a loop round the middle of the pad, as a finger or mouse would. */
-async function drawRing(page: Page, { size = 0.85, turn = 1, x = 0, y = 0 } = {}): Promise<void> {
+async function drawRing(page: Page, { size = 0.85, turn = 1, steps = 36 } = {}): Promise<void> {
   const box = (await page.locator('#pad').boundingBox())!;
-  const [cx, cy, r] = [box.x + box.width / 2 + x, box.y + box.height / 2 + y, (box.width / 2) * size];
+  const [cx, cy, r] = [box.x + box.width / 2, box.y + box.height / 2, (box.width / 2) * size];
   await page.mouse.move(cx + r, cy);
   await page.mouse.down();
-  for (let i = 1; i <= 36; i++) await page.mouse.move(cx + r * Math.cos((i / 36) * turn * 2 * Math.PI), cy + r * Math.sin((i / 36) * turn * 2 * Math.PI));
+  for (let i = 1; i <= steps; i++) await page.mouse.move(cx + r * Math.cos((i / steps) * turn * 2 * Math.PI), cy + r * Math.sin((i / steps) * turn * 2 * Math.PI));
   await page.mouse.up();
 }
 
@@ -38,7 +40,7 @@ test('every depth can be scrolled past untouched, one scene at a time, down to t
   await expect(page.locator('#doors').getByRole('link')).toHaveCount(3);
 });
 
-test('how do we know: every depth opens its sources without leaving the page', async ({ page }) => {
+test('how do we know: every depth opens its sources without leaving the page', async ({ page, isMobile }) => {
   await open(page);
   for (const id of DEPTHS.slice(0, 5)) {
     await goTo(page, id);
@@ -48,6 +50,10 @@ test('how do we know: every depth opens its sources without leaving the page', a
     for (const link of await links.all()) expect(await link.getAttribute('href')).toMatch(/^https:\/\//);
     const fits = await page.locator(`#${id} .why > div`).evaluate((el) => { const b = el.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight; });
     expect(fits, id).toBe(true);
+    if (!isMobile) {
+      const covered = await page.locator(`#${id}`).evaluate((s) => { const p = s.querySelector('.why > div')!.getBoundingClientRect(); return [...s.querySelectorAll('.do button')].filter((b) => { const q = b.getBoundingClientRect(); return q.width > 0 && q.left < p.right && q.right > p.left && q.top < p.bottom && q.bottom > p.top; }).map((b) => b.id || b.textContent); });
+      expect(covered, id).toEqual([]);
+    }
     await page.locator(`#${id} summary`).click();
   }
 });
@@ -73,6 +79,22 @@ test('the rope: pulled by hand and by keyboard, and measured three ways', async 
   for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
   await expect(page.locator('#pull')).toHaveValue('4');
   await expect(page.locator('#pull')).toHaveAttribute('aria-valuetext', 'Not one bus yet…');
+});
+
+test('the rope is exactly as long as the whale', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  const gaps = await page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>('#size .spot canvas')!;
+    const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
+    let [left, right] = [canvas.width, 0];
+    for (let i = 3; i < data.length; i += 4) if (data[i]! > 60) { const x = ((i - 3) / 4) % canvas.width; left = Math.min(left, x); right = Math.max(right, x); }
+    const box = canvas.getBoundingClientRect();
+    const rope = document.querySelector('#pull')!.getBoundingClientRect();
+    const k = box.width / canvas.width;
+    return [box.left + left * k - (rope.left + 22), rope.right - 22 - (box.left + right * k)].map((g) => Math.abs(g) / box.width);
+  });
+  expect(Math.max(...gaps)).toBeLessThan(0.02);
 });
 
 test('the breaths: six taps give an answer, hurried taps are sent back', async ({ page }) => {
@@ -106,6 +128,19 @@ test('lunch: an open ring says what to do, and the next try still works', async 
   await expect(page.locator('#eaten')).toHaveText('Join the ends to close your ring.');
   await drawRing(page);
   await expect(page.locator('#eaten')).toContainText('Gulp!');
+});
+
+test('lunch: rings still close on a slow device, and for a fast finger', async ({ page }) => {
+  // About ten frames a second.
+  await page.addInitScript(() => { window.requestAnimationFrame = (then) => window.setTimeout(() => then(performance.now()), 100); });
+  await open(page);
+  await goTo(page, 'lunch');
+  await page.locator('#blow').click();
+  await expect(page.locator('#eaten')).toContainText('Gulp!', { timeout: 12_000 });
+  await page.locator('#more').click();
+  // Few points, and none of them near where the ring began.
+  await drawRing(page, { steps: 9, turn: 1.06 });
+  await expect(page.locator('#eaten')).toHaveText('Here it comes…');
 });
 
 test('lunch: on a phone the pad draws, and the space beside it scrolls', async ({ page, isMobile }) => {
@@ -263,7 +298,7 @@ for (const [width, height] of SIZES) {
       }, id);
       expect(problems, id).toEqual([]);
     }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    expect(await tooWide(page)).toBeLessThanOrEqual(0);
   });
 }
 
@@ -271,12 +306,17 @@ test('turning the phone keeps the same depth', async ({ page }) => {
   await open(page);
   await goTo(page, 'tails');
   const { width, height } = page.viewportSize()!;
-  await page.setViewportSize({ width: Math.max(height, 610), height: Math.max(width, 380) });
-  await page.waitForTimeout(400);
-  await expect(page.locator('#tails h2')).toBeInViewport();
-  await page.setViewportSize({ width, height });
-  await page.waitForTimeout(400);
-  await expect(page.locator('#tails h2')).toBeInViewport();
+  const turn = async (steps: [number, number][]) => {
+    for (const [w, h] of steps) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(150); }
+    await page.waitForTimeout(300);
+    await expect(page.locator('#tails h2'), JSON.stringify(steps)).toBeInViewport();
+  };
+  const [wide, low] = [Math.max(height, 610), Math.max(width, 380)];
+  await turn([[wide, low]]);
+  await turn([[width, height]]);
+  // Some phones report the new height before the new width.
+  await turn([[width, low], [wide, low]]);
+  await turn([[wide, height], [width, height]]);
 });
 
 test('on a short screen each depth is an ordinary block, and the games work', async ({ page }) => {
@@ -288,7 +328,7 @@ test('on a short screen each depth is an ordinary block, and the games work', as
   await page.locator('#pad').scrollIntoViewIfNeeded();
   await page.locator('#blow').click();
   await expect(page.locator('#eaten')).toContainText('Gulp!');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  expect(await tooWide(page)).toBeLessThanOrEqual(0);
 });
 
 test('with less motion nothing moves by itself, and every activity still works', async ({ page }) => {
@@ -304,6 +344,7 @@ test('with less motion nothing moves by itself, and every activity still works',
     expect(await shot(id) === before, id).toBe(true);
   }
   expect(await page.locator('#sea').getAttribute('data-frames')).toBeNull();
+  expect(await tooWide(page), 'nothing sticks out sideways').toBeLessThanOrEqual(0);
   await setPull(page, 100);
   await expect(page.locator('#count')).toHaveText('Almost 11 children, nose to tail!');
   await page.locator('#blow').click();

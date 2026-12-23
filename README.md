@@ -2,14 +2,15 @@
 
 **Visit the site: https://ficcc.github.io/humpbacks-australia/**
 
-A free website that shows where humpback whales are being seen around Australia, follows real satellite-tagged journeys to Antarctica, and gives every recognised or tagged whale a page of its own. Every fact links to its source.
+A free website that shows where humpback whales are being seen around Australia, follows real satellite-tagged journeys to Antarctic waters, lets children aged 7 to 12 play their way down through the sea, and gives every recognised or tagged whale a page of its own. Every fact links to its source.
 
 ## What it shows
 
 - **One whale's journey**: a real path from Queensland to Antarctic waters, October 2010 to January 2011.
-- **The living map**: sightings from iNaturalist and Happywhale, day by day. Past satellite tracks and the government's important areas can be switched on.
-- **Whale profiles**: `whale.html#tag=98129` for a satellite-tagged whale, `whale.html#id=46009` for one recognised from photos.
-- **Research and sources**: what is known, how sure it is, and where it comes from.
+- **The dive**: scroll down from the surface through five depths. Measure a whale with a rope, count your breaths, catch krill in a ring of bubbles, match a tail and hear a real song. Each depth says how we know.
+- **The living map** (`map.html`): sightings from iNaturalist and Happywhale, day by day. Past satellite tracks and the government's important areas can be switched on.
+- **Meet the whales** (`whales.html`) and their profiles: `whale.html#tag=98129` for a satellite-tagged whale, `whale.html#id=46009` for one recognised from photos.
+- **Research and sources** (`research.html`): what is known, how sure it is, and where it comes from.
 
 ## What it does not show
 
@@ -46,7 +47,9 @@ GitHub can pause scheduled workflows in a repository with no activity for 60 day
 | `site/` | The website |
 | `shared/` | Types, dates, places and geometry used by both |
 
-To change a fact, edit `content/facts.json`, open the source, and update `checked`.
+To change a fact, edit `content/facts.json`, open the source, and update `checked`. The children's facts are in `content/dive.json`, and their short wording is in `site/index.html`.
+
+Visitors who ask their device for less motion get the same words and activities on a still page. Nothing is collected from anyone, and no sound plays until it is asked for.
 
 ## Privacy
 

@@ -3,7 +3,7 @@ import { WATER_FROM } from '../journey.ts';
 import { clamp, ease, fitCanvas, mix } from './canvas.ts';
 import { mountBreath } from './breath.ts';
 import { mountDoors } from './doors.ts';
-import { drawWhale, NOSE, type Pose } from './drawn-whale.ts';
+import { drawWhale, FRONT, SPAN, type Pose } from './drawn-whale.ts';
 import { mountLunch } from './lunch.ts';
 import { mountSize } from './size.ts';
 import { mountSong } from './song.ts';
@@ -27,6 +27,7 @@ export function mountDive(calm: boolean): void {
   const trip = byId('trip');
   const sections = [...dive.querySelectorAll<HTMLElement>('.depth')];
   const last = sections.length;
+  const restOf = (i: number) => (i === last - 1 ? REST_LAST : REST);
   const isDeep = () => dive.classList.contains('deep');
   mountWhys();
   mountDoors();
@@ -44,14 +45,16 @@ export function mountDive(calm: boolean): void {
   let poses: Pose[] = [];
   let paper = fitCanvas(sea, SHARPEST);
   let deep = isDeep();
+  /** A whale that fills its box from end to end. */
   const poseOf = (spot: HTMLElement, view: DOMRect): Pose => {
     const box = spot.getBoundingClientRect();
     const angle = Number(spot.dataset.tilt ?? 0);
-    const length = box.width / 1.02;
-    return { x: box.right - view.left - NOSE * length * Math.cos(angle), y: box.top - view.top + box.height / 2, length, angle };
+    const length = box.width / SPAN;
+    return { x: box.right - view.left - FRONT * length * Math.cos(angle), y: box.top - view.top + box.height / 2, length, angle };
   };
   function measure(): void {
     deep = isDeep();
+    size = sizeNow();
     const top = (node: HTMLElement) => node.getBoundingClientRect().top + scrollY;
     stops = sections.map((s) => ({ top: top(s), height: s.offsetHeight }));
     rise = { from: trip.hidden ? stops[0]!.top - 1 : top(trip) + (trip.offsetHeight - byId('stage').offsetHeight) * WATER_FROM };
@@ -97,12 +100,17 @@ export function mountDive(calm: boolean): void {
   }
 
   let showing: (string | null)[] = [];
-  let width = innerWidth;
-  /** Where the visitor was before the layout last changed under them. */
+  /** The screen that was last measured. The sea fills it, and unlike the window it ignores a phone's address bar. */
+  let size = '';
+  const sizeNow = () => `${innerWidth} ${sea.offsetHeight}`;
+  /** Where the visitor was in that layout. */
   let settled = 0;
   function follow(): void {
+    // A turning phone can scroll before it says that it has turned.
+    if (sizeNow() !== size) return;
     const target = depthAt(scrollY, stops, rise);
-    if (innerWidth === width) settled = target;
+    // Ordinary blocks share the screen, so count the one a third of the way down it.
+    settled = deep ? target : depthAt(scrollY + innerHeight / 3, stops, rise);
     const at = activeStop(target, last);
     const on = deep ? sections.map((_, i) => i === at) : sections.map((s) => { const b = s.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; });
     sections.forEach((s, i) => s.classList.toggle('off', deep && !on[i]));
@@ -131,22 +139,23 @@ export function mountDive(calm: boolean): void {
       if (spot.closest('#up')) drawLeap(ctx, { w, h, level: h * 0.72, time: 0, leap: 0.85, x: w * 0.6, length: Math.min(w * 0.5, h * 0.95) });
       else {
         const pose = poseOf(spot, spot.getBoundingClientRect());
-        drawWhale(ctx, { ...pose, length: pose.length * 0.9, x: w * 0.56 }, 1);
+        // A tilted one needs a little room. A level one is there to be measured.
+        drawWhale(ctx, pose.angle ? { ...pose, length: pose.length * 0.95, x: w * 0.56 } : pose, 1);
       }
     }
   }
 
   function layout(): void {
     const kept = { u: settled, wasDeep: deep };
-    width = innerWidth;
     measure();
     dive.classList.toggle('painted', deep);
     drawStills();
     // Turning a phone changes every height, so go back to the same scene.
     if (kept.u >= 1) {
       const i = Math.min(last, Math.floor(kept.u)) - 1;
-      const f = kept.wasDeep === deep ? kept.u - i - 1 : 0;
-      scrollTo({ top: stops[i]!.top + f * stops[i]!.height, behavior: 'instant' });
+      const { top, height } = stops[i]!;
+      if (kept.wasDeep !== deep) scrollTo({ top: deep ? top + height * restOf(i) : top, behavior: 'instant' });
+      else scrollTo({ top: top + (kept.u - i - 1) * height - (deep ? 0 : innerHeight / 3), behavior: 'instant' });
     }
     follow();
   }
@@ -156,7 +165,7 @@ export function mountDive(calm: boolean): void {
     const i = sections.findIndex((s) => s.contains(e.target as Node));
     if (!deep || i < 0 || i === activeStop(depthAt(scrollY, stops, rise), last)) return;
     const { top, height } = stops[i]!;
-    requestAnimationFrame(() => scrollTo({ top: top + height * (i === last - 1 ? REST_LAST : REST), behavior: 'instant' }));
+    requestAnimationFrame(() => scrollTo({ top: top + height * restOf(i), behavior: 'instant' }));
   });
 
   measure();
@@ -167,7 +176,7 @@ export function mountDive(calm: boolean): void {
   document.addEventListener('visibilitychange', follow);
   // main.ts chooses the layout on the same event, and was listening first.
   addEventListener('resize', () => {
-    if (innerWidth !== width) layout(); else if (deep) { measure(); follow(); }
+    if (deep !== isDeep() || sizeNow() !== size) layout();
   });
   void document.fonts.ready.then(() => { measure(); drawStills(); follow(); });
   dive.dataset.ready = 'true';

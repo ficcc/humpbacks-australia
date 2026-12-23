@@ -71,7 +71,7 @@ button[aria-pressed="true"] { background: var(--coral); border-color: var(--cora
 #legend:empty { display: none; }
 #legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin: 0 6px -2px 0; }
 #layers { grid-area: layers; align-self: start; }
-.buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 #zoom { grid-area: zoom; align-self: start; display: grid; gap: 8px; }
 #zoom button { width: 48px; padding: 0; font-size: 22px; }
 #time { grid-area: time; margin: 0 calc(-1 * var(--edge)) -16px; padding: 8px var(--edge) 16px; border-radius: 0; }

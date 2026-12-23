@@ -14,6 +14,9 @@ const BELOW = [0.012, 0.034, 0.06, 0.088, 0.112, 0.122, 0.112, 0.092, 0.068, 0.0
 const BUMPS: Point[] = [[0.025, -0.012], [0.05, -0.022], [0.08, -0.028], [0.11, -0.034], [0.145, -0.04], [0.04, -0.002], [0.075, -0.008], [0.11, -0.012], [0.15, -0.018], [0.03, 0.032], [0.055, 0.044]];
 /** Where the nose is, ahead of the middle, in body lengths. */
 export const NOSE = 0.46;
+/** What can be seen of it: from the chin, ahead of the middle, to the tips of the tail, in body lengths. */
+export const FRONT = 0.446;
+export const SPAN = 1.088;
 
 function reach(profile: number[], s: number): number {
   const i = Math.max(1, ALONG.findIndex((at) => s <= at));
