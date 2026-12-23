@@ -24,6 +24,7 @@ export async function onDay(page: Page, day: string, opts: { lastSuccess?: strin
 export async function openMap(page: Page): Promise<void> {
   await page.goto('/map.html');
   await expect(page.locator('#map')).toHaveAttribute('data-ready', 'true');
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
 }
 
 export const marks = async (page: Page, kind: string): Promise<number> => Number(await page.locator('#map').getAttribute(`data-${kind}`));
