@@ -278,6 +278,8 @@ export function mountLiveMap(): void {
     await Promise.all([gotLand, choose('last12')]);
     map.reset();
     map.paint();
+    // Panels change size when the lettering arrives.
+    void document.fonts.ready.then(() => map.refit());
   }
 
   void start();

@@ -63,6 +63,15 @@ test('important areas say when they were mapped', async ({ page }) => {
   await expect(page.locator('#legend')).toContainText('Mapped in 2012–2013');
 });
 
+test('the first view fits the panels, even when the lettering loads late', async ({ page }) => {
+  await page.route('**/*.woff2', async (route) => { await new Promise((done) => { setTimeout(done, 1200); }); await route.continue(); });
+  await openMap(page);
+  const scale = async () => (JSON.parse((await page.locator('#map').getAttribute('data-camera'))!) as { scale: number }).scale;
+  const first = await scale();
+  await page.getByRole('button', { name: 'Reset the map' }).click();
+  expect(first).toBeCloseTo(await scale());
+});
+
 test('zoom buttons and arrow keys work without a mouse', async ({ page }) => {
   await openMap(page);
   const camera = async () => JSON.parse((await page.locator('#map').getAttribute('data-camera'))!) as { scale: number; x: number };
@@ -75,8 +84,7 @@ test('zoom buttons and arrow keys work without a mouse', async ({ page }) => {
   await page.keyboard.press('ArrowRight');
   expect((await camera()).x).toBeLessThan(x);
   await page.getByRole('button', { name: 'Reset the map' }).click();
-  // Within 0.05: when the lettering loads late, the first view is 0.2% larger than the one after a reset.
-  expect((await camera()).scale).toBeCloseTo(start.scale, 1);
+  await expect.poll(async () => Math.abs((await camera()).scale - start.scale)).toBeLessThan(0.05);
 });
 
 test('a plain wheel scrolls the page; Ctrl and wheel zooms the map', async ({ page, isMobile }) => {

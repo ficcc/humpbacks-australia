@@ -5,6 +5,7 @@ import { PARTS, type Part } from '../../../content/schema.ts';
 import { clamp } from './curve.ts';
 import type { Scene3D } from './explore.ts';
 import { makeModel, type Hold } from './model.ts';
+import { STACKED } from './screen.ts';
 
 /** turn, tilt and distance of the camera, and the point it looks at. */
 export type View = [turn: number, tilt: number, distance: number, x: number, y: number, z: number];
@@ -23,9 +24,18 @@ const LOOKS: Record<Part, { turn: number; tilt: number; far: number; faces: [num
 /** The parts that have a twin on the whale's other side. */
 const TWINS = new Set<Part>(['bumps', 'mouth', 'eye', 'throat']);
 const REST: Hold = { open: 0, arch: 0, wave: 0, swim: 0.5 };
-const WIDE_PX = 760;
-/** A picture that takes longer than this is made less sharp. */
-const SLOW_MS = 40;
+const WHOLE_TURN = 2 * Math.PI;
+/** Screens up to this wide get the whale with fewer points. */
+const SMALL_PX = 760;
+/** Room for a dot and its name at the right edge. */
+const EDGE_PX = 60;
+/** Below this share of an upright stage are the row of names and the hint. */
+const FLOOR = 0.85;
+
+/** The part of the stage that words cover, as shares of its size: up to `right` when they are beside the whale. Otherwise from `top` to `bottom`: a card below the whale, or the introduction above it. */
+export interface Covered { right: number; top: number; bottom: number }
+/** A picture that takes longer than this, a little under 30 a second, is made less sharp. */
+const SLOW_MS = 35;
 const SHARPNESS = [1.75, 1, 0.75];
 /** A device without a graphics card draws at most every second screen, so the rest of the page stays quick. */
 const WEAK_MS = 30;
@@ -53,7 +63,7 @@ const bubblePicture = () => roundPicture((g) => {
 });
 
 /** Draws the whale on a canvas that already has a WebGL context. */
-export function mountScene(canvas: HTMLCanvasElement, context: WebGL2RenderingContext, { calm, weak = false, onLost }: { calm: boolean; weak?: boolean; onLost: () => void }): Scene3D & { pose(view: View, open: 0 | 1): void } {
+export function mountScene(canvas: HTMLCanvasElement, context: WebGL2RenderingContext, { calm, weak = false, covered = () => ({ right: 0, top: 1, bottom: 0 }), onLost }: { calm: boolean; weak?: boolean; covered?: () => Covered; onLost: () => void }): Scene3D & { pose(view: View, open: 0 | 1): void } {
   const renderer = new WebGLRenderer({ canvas, context, alpha: true });
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
@@ -64,7 +74,7 @@ export function mountScene(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
   light('#ffffff', 2.5, 3, 9, 5);
   light('#7fe0ec', 1.3, -6, 1, -6);
   const lamp = light('#dff6fa', 0.75, 0, 0, 9);
-  const model = makeModel(innerWidth > WIDE_PX && !weak ? 1 : 0.6);
+  const model = makeModel(innerWidth > SMALL_PX && !weak ? 1 : 0.6);
   scene.add(model.group);
 
   /* Drifting specks, krill and bubbles. */
@@ -101,8 +111,12 @@ export function mountScene(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
   const seen = new Map(PARTS.map((p) => [p, { x: 0, y: 0, shown: false }]));
 
   let [width, height] = [1, 1];
+  let words: Covered = { right: 0, top: 1, bottom: 0 };
+  let resized = true;
   let sharp = weak ? SHARPNESS.length - 1 : 0;
   function fit(): void {
+    resized = false;
+    words = covered();
     [width, height] = [canvas.clientWidth || 1, canvas.clientHeight || 1];
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, SHARPNESS[sharp]!));
     renderer.setSize(width, height, false);
@@ -112,17 +126,20 @@ export function mountScene(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
   /** Where the camera should be. */
   function aim(): NonNullable<typeof eye> {
     if (fixed) { const [turn, tilt, far, x, y, z] = fixed; return { turn, tilt, far, x, y, z, right: 0, down: 0 }; }
-    const big = innerWidth > WIDE_PX;
+    const stacked = STACKED.matches;
+    /** The share of the width that is left for the whale. */
+    const free = 1 - words.right;
     if (part) {
       const look = LOOKS[part];
       const at = model.spotOf(part);
       return {
-        turn: look.turn + spun.turn, tilt: clamp(look.tilt + spun.tilt, -1.35, 1.35), far: look.far * (big ? 1 : Math.max(1, (0.95 * height) / width)),
-        x: at.x * 0.82, y: at.y * 0.7, z: at.z * 0.35, right: big ? -0.17 : 0, down: big ? 0 : 0.17,
+        turn: look.turn + spun.turn, tilt: clamp(look.tilt + spun.tilt, -1.35, 1.35), far: look.far * Math.max(1, stacked ? (0.95 * height) / width : (1.25 * height) / (width * free)),
+        x: at.x * 0.82, y: at.y * 0.7, z: at.z * 0.35, right: stacked ? 0 : -words.right / 2, down: stacked ? 0.47 - words.top / 2 : 0,
       };
     }
-    const room = Math.max(1, ((big ? 1.42 : 1.18) * height) / width);
-    return { turn: 0.42 + spun.turn + Math.sin(idle * 0.35) * 0.16, tilt: clamp(0.1 + spun.tilt, -1.35, 1.35), far: (big ? 19 : 19.5) * room, x: -0.2, y: -0.35, z: 0, right: big ? -0.16 : 0, down: big ? 0 : -0.09 };
+    const edge = EDGE_PX / width;
+    const room = Math.max(1, ((stacked ? 1.18 : 1.05 / (free - edge)) * height) / width);
+    return { turn: 0.42 + spun.turn + Math.sin(idle * 0.35) * 0.16, tilt: clamp(0.1 + spun.tilt, -1.35, 1.35), far: (stacked ? 19.5 : 19) * room, x: -0.2, y: -0.35, z: 0, right: stacked ? 0 : (edge - words.right) / 2, down: stacked ? 0.5 - (words.bottom + FLOOR) / 2 : 0 };
   }
 
   function blow(dt: number): void {
@@ -145,6 +162,8 @@ export function mountScene(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
   }
 
   function draw(dt: number): void {
+    // A canvas is wiped when its size changes, so that is only done right before drawing on it.
+    if (resized) fit();
     /** How far to move towards a goal in this frame. Nothing glides for someone who asked for less motion. */
     const step = (speed: number) => (calm || fixed ? 1 : 1 - Math.exp(-dt * speed));
     if (!calm) clock += dt;
@@ -213,7 +232,7 @@ export function mountScene(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
     took += gap;
     pictures++;
     if (took < 1000) return;
-    if (took / pictures > SLOW_MS && sharp < SHARPNESS.length - 1) { sharp++; fit(); }
+    if (took / pictures > SLOW_MS && sharp < SHARPNESS.length - 1) { sharp++; resized = true; }
     took = pictures = 0;
   }
   function wake(): void {
@@ -222,7 +241,7 @@ export function mountScene(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
     if (!run && running) { cancelAnimationFrame(running); running = 0; }
   }
   const watch = new IntersectionObserver(([entry]) => { visible = entry!.isIntersecting; wake(); });
-  const measure = new ResizeObserver(() => { fit(); wake(); });
+  const measure = new ResizeObserver(() => { resized = true; wake(); });
   document.addEventListener('visibilitychange', wake);
   const lost = (e: Event) => { e.preventDefault(); onLost(); };
   canvas.addEventListener('webglcontextlost', lost);
@@ -241,7 +260,10 @@ export function mountScene(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
     look(to: Part | null) {
       rest();
       part = to;
+      words = covered();
       spun = { turn: 0, tilt: 0 };
+      // Whatever turns were spun, go the short way round.
+      if (eye) eye.turn -= Math.round((eye.turn - aim().turn) / WHOLE_TURN) * WHOLE_TURN;
       wake();
     },
     act(what: Part) {
@@ -282,7 +304,6 @@ export function mountScene(canvas: HTMLCanvasElement, context: WebGL2RenderingCo
       renderer.dispose();
     },
   };
-  fit();
   watch.observe(canvas);
   measure.observe(canvas);
   return api;

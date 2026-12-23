@@ -62,13 +62,13 @@ export function mountExplore(calm: boolean): Explore {
   const count = el('p', { class: 'small' });
   const controls = el('div', { class: 'controls' }, el('div', { class: 'row' }, act, next, whole), count);
 
-  /** On a phone the row of names does the same job as the dots, so a keyboard or a screen reader meets each part once. */
-  const phone = matchMedia('(max-width: 760px)');
+  /** On smaller screens the row of names does the same job as the dots, so a keyboard or a screen reader meets each part once. */
+  const named = matchMedia('(max-width: 1199px)');
   const tidy = () => {
-    if (phone.matches) dotBox.setAttribute('aria-hidden', 'true'); else dotBox.removeAttribute('aria-hidden');
-    for (const dot of dots.values()) dot.tabIndex = phone.matches ? -1 : 0;
+    if (named.matches) dotBox.setAttribute('aria-hidden', 'true'); else dotBox.removeAttribute('aria-hidden');
+    for (const dot of dots.values()) dot.tabIndex = named.matches ? -1 : 0;
   };
-  phone.addEventListener('change', tidy);
+  named.addEventListener('change', tidy);
   tidy();
 
   function choose(part: Part | null): void {
@@ -84,8 +84,8 @@ export function mountExplore(calm: boolean): Explore {
       dots.get(p)!.classList.toggle('on', p === part);
       chips.get(p)!.setAttribute('aria-pressed', String(p === part));
     }
-    scene?.look(part);
     if (!part) {
+      scene?.look(null);
       controls.remove();
       const back = [opener, from && dots.get(from), from && chips.get(from)].find((b) => b && b.getClientRects().length > 0 && getComputedStyle(b).visibility !== 'hidden');
       if (back) back.focus({ preventScroll: true });
@@ -98,6 +98,8 @@ export function mountExplore(calm: boolean): Explore {
     act.textContent = item.dataset.act ?? '';
     act.hidden = !scene || !item.dataset.act;
     item.querySelector('.why')!.before(controls);
+    // Now that the card has its size.
+    scene?.look(part);
     const chip = chips.get(part)!;
     row.scrollTo({ left: chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior: calm ? 'instant' : 'smooth' });
     const title = item.querySelector('h2')!;

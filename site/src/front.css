@@ -52,14 +52,8 @@ main :is(h1, h2, h3) { line-height: 1.06; letter-spacing: -.01em; }
 #curious ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
 #curious a { display: inline-block; padding: 9px 0; font-size: 21px; }
 
-@media (min-width: 761px) and (max-height: 700px) { #intro h1 { font-size: 44px; } }
 @media (max-width: 760px) {
   main { font-size: 17px; }
-  #whale-stage { height: calc(100vh - 64px); height: calc(100svh - 64px); min-height: 480px; }
-  #intro { inset: 56px var(--edge) auto; width: auto; translate: none; gap: 8px; }
-  #intro h1 { font-size: 38px; }
-  #intro p { max-width: 34ch; }
-  #intro .go { display: none; }
   #games > h2 { padding-bottom: 14px; }
   #game-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   #game-cards li, #game-cards li:nth-last-child(5):first-child + li { grid-column: span 1; }
@@ -91,8 +85,9 @@ main :is(h1, h2, h3) { line-height: 1.06; letter-spacing: -.01em; }
 #dots button { position: absolute; left: 0; top: 0; width: 48px; height: 48px; margin: -24px 0 0 -24px; padding: 0; display: grid; place-items: center; border: 0; background: none; pointer-events: auto; touch-action: pan-y pinch-zoom; user-select: none; transition: opacity .3s; }
 #dots i { width: 22px; height: 22px; border-radius: 50%; border: 3px solid #fff; background: var(--coral); }
 #dots span { position: absolute; left: 42px; top: 50%; translate: 0 -50%; padding: 3px 10px; border-radius: 6px; background: rgb(4 22 28 / .8); color: var(--text); font-size: 17px; white-space: nowrap; }
-/* The eye is so close to the mouth that its name goes on the other side. */
-#dots button:nth-child(4) span { left: auto; right: 42px; }
+/* On the head the dots are close together, so their names go different ways. */
+#dots button:is(:nth-child(1), :nth-child(4)) span { left: auto; right: 42px; }
+#dots button:nth-child(2) span { left: 50%; top: -8px; translate: -50% -50%; }
 #dots button:hover span { background: var(--coral); color: var(--deep); }
 #dots .found i { background: #fff; }
 #dots .back, .near #dots .on { visibility: hidden; opacity: 0; }
@@ -110,7 +105,7 @@ main :is(h1, h2, h3) { line-height: 1.06; letter-spacing: -.01em; }
 [data-whale="flat"] #chips, [data-whale="still"] #chips { display: flex; }
 @keyframes appear { from { visibility: hidden; opacity: 0; } }
 
-@media (min-width: 761px) { [data-whale="still"] #chips { animation: appear .3s 1.5s backwards; } }
+@media (min-width: 1200px) { [data-whale="still"] #chips { animation: appear .3s 1.5s backwards; } }
 @media (prefers-reduced-motion: no-preference) {
   #dots i { animation: call 2.2s infinite; }
   #dots .found i { animation: none; }
@@ -119,14 +114,43 @@ main :is(h1, h2, h3) { line-height: 1.06; letter-spacing: -.01em; }
   @keyframes sway { 50% { transform: translateX(10px); } }
 }
 @media (max-width: 760px) {
-  .exploring #parts li.on { inset: auto var(--edge) 78px; translate: none; width: auto; max-height: min(66%, 400px); gap: 10px; padding: 16px 18px; }
   .exploring #parts h2 { font-size: 28px; }
   .controls :is(.go, .soft) { min-height: 48px; padding: 10px 14px; font-size: 17px; }
   .row { gap: 8px; }
-  #chips { display: flex; inset: auto 0 12px; }
-  #dots span { display: none; }
   #dots i { width: 20px; height: 20px; }
+}
+/* Too narrow for names on the whale: they are in a row below it. */
+@media (max-width: 1199px) {
+  #dots span { display: none; }
+  #chips { display: flex; }
+  #hint { bottom: 76px; }
+  .exploring #parts li.on { top: calc(50% - 16px); max-height: calc(100% - 150px); }
+}
+/* Upright: words above the whale, the open card below it. front/screen.ts has the same rule. */
+@media (max-width: 1100px) and (orientation: portrait) {
+  #whale-stage { height: calc(100vh - 64px); height: calc(100svh - 64px); min-height: 480px; }
+  #intro { inset: 56px var(--edge) auto; width: auto; translate: none; gap: 8px; }
+  #intro h1 { font-size: clamp(38px, 7vw, 60px); }
+  #intro p { max-width: 34ch; }
+  #chips { inset: auto 0 12px; }
   #hint { inset: auto 0 72px; justify-content: center; }
+  .exploring #parts li.on { inset: auto var(--edge) 78px; margin: 0 auto; translate: none; width: auto; max-width: 560px; max-height: min(58%, 400px); gap: 10px; padding: 16px 18px; }
+}
+@media (max-width: 760px) and (orientation: portrait) { #intro .go { display: none; } }
+@media (max-height: 680px) and (orientation: portrait) { #intro h1 { font-size: 30px; } #intro #invite { display: none; } }
+/* A phone held sideways: everything smaller, so the whale and the words fit on the screen together. */
+@media (max-height: 700px) and (orientation: landscape) { #intro h1 { font-size: 44px; } }
+@media (max-height: 560px) and (orientation: landscape) {
+  #whale-stage { height: calc(100vh - 40px); height: calc(100svh - 40px); min-height: 300px; }
+  #intro { top: 62px; translate: none; width: 40vw; gap: 8px; font-size: 16px; line-height: 1.35; }
+  #intro h1 { font-size: 28px; }
+  #intro .go { min-height: 44px; padding: 8px 16px; font-size: 17px; }
+  #intro #invite, #hint { display: none; }
+  #chips { inset: auto 0 8px; }
+  .exploring #parts li.on { top: 60px; bottom: 62px; translate: none; width: 44vw; max-height: none; gap: 8px; padding: 12px 16px; font-size: 16px; align-content: start; }
+  .exploring #parts h2 { font-size: 24px; }
+  .controls { gap: 6px; }
+  .controls :is(.go, .soft) { min-height: 44px; padding: 8px 12px; font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   #whale-stage *, #parts * { transition: none !important; }

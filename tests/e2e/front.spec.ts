@@ -79,7 +79,7 @@ const stray = (page: Page) => page.evaluate(() => {
   if (document.documentElement.scrollWidth > innerWidth) found.push('the page scrolls sideways');
   return found;
 });
-for (const [width, height] of [[320, 568], [375, 812], [812, 375], [768, 1024], [1366, 768]] as const) {
+for (const [width, height] of [[320, 568], [375, 812], [812, 375], [667, 375], [768, 1024], [1024, 768], [1366, 768]] as const) {
   test(`at ${width} by ${height} nothing on the front page overlaps, sticks out or wraps in the menu`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'sizes are set here');
     await page.setViewportSize({ width, height });
@@ -255,6 +255,42 @@ test('a drag that starts on a dot spins the whale and does not open the part', a
   await expect(card(page)).toHaveCount(1);
 });
 
+test('a tap that wobbles a little still opens the part', async ({ page, isMobile }) => {
+  await openWhale(page);
+  const dot = (await dots(page)).find((d) => d.name === 'Throat grooves')!;
+  const wobble = [1, 2, 3, 3, 2, 4, 5, 4, 3, 3];
+  if (isMobile) {
+    const phone = await page.context().newCDPSession(page);
+    const at = (d: number) => [{ x: dot.x + d, y: dot.y + d / 2 }];
+    await phone.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
+    for (const d of wobble) await phone.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(d) });
+    await phone.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  } else {
+    await page.mouse.move(dot.x, dot.y);
+    await page.mouse.down();
+    for (const d of wobble) await page.mouse.move(dot.x + d, dot.y + d / 2);
+    await page.mouse.up();
+  }
+  await expect(card(page).getByRole('heading')).toHaveText('Throat grooves');
+});
+
+test('after many spins, a part is reached by the short way round', async ({ page, isMobile }) => {
+  await openWhale(page);
+  for (let i = 0; i < 4; i++) await drag(page, isMobile, await openWater(page), -240, 0);
+  await expect.poll(() => number(page, 'yaw')).toBeGreaterThan(6);
+  await page.waitForTimeout(500);
+  const turned = await page.evaluate(async () => {
+    const yaw = () => Number((document.querySelector('#whale-sea') as HTMLElement).dataset.yaw);
+    (document.querySelectorAll('#dots button')[2] as HTMLElement).click();
+    await new Promise((r) => { setTimeout(r, 100); });
+    let last = yaw();
+    let sum = 0;
+    for (let i = 0; i < 40; i++) { await new Promise((r) => { setTimeout(r, 50); }); const now = yaw(); sum += Math.abs(now - last); last = now; }
+    return sum;
+  });
+  expect(turned).toBeLessThan(Math.PI + 0.3);
+});
+
 test('by keyboard the dots open and the arrows spin the whale', async ({ page, isMobile }) => {
   test.skip(isMobile, 'needs a keyboard');
   await openWhale(page);
@@ -269,33 +305,48 @@ test('by keyboard the dots open and the arrows spin the whale', async ({ page, i
   await expect(page.locator('#dots button').nth(3)).toBeFocused();
 });
 
-test('on the first view the dots are clear of the words and of each other', async ({ page }) => {
-  await openWhale(page);
-  const seen = (await dots(page)).filter((d) => d.shown);
-  const words = await page.locator('#intro > *').evaluateAll((all) => all.filter((e) => e.getClientRects().length).map((e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; }));
-  for (const [i, d] of seen.entries()) {
-    for (const w of words) expect(d.x + 14 < w.l || d.x - 14 > w.r || d.y + 14 < w.t || d.y - 14 > w.b, `${d.name} is on the words`).toBe(true);
-    for (const e of seen.slice(i + 1)) expect(Math.hypot(d.x - e.x, d.y - e.y), `${d.name} and ${e.name}`).toBeGreaterThan(24);
-  }
+/** Dots and names that lie on words, on each other, or off the screen. */
+const crowded = (page: Page) => page.evaluate(() => {
+  const shown = (el: Element) => el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible';
+  const touch = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  const words = [...document.querySelectorAll('#menu a, #intro > *, #chips, #hint')].filter(shown);
+  const all = [...document.querySelectorAll('#dots button')].filter(shown).map((dot) => ({ name: dot.textContent!, marks: [...dot.querySelectorAll('i, span')].filter(shown).map((m) => ({ kind: m.tagName === 'I' ? 'dot' : 'name', box: m.getBoundingClientRect() })) }));
+  return all.flatMap(({ name, marks }) => marks.flatMap(({ kind, box }) => [
+    ...(box.left < 0 || box.right > innerWidth ? [`${name} ${kind} is off the screen`] : []),
+    ...words.filter((w) => touch(box, w.getBoundingClientRect())).map((w) => `${name} ${kind} is on "${w.textContent!.trim().slice(0, 20)}"`),
+    ...all.filter((o) => o.name !== name).flatMap((o) => o.marks.filter((m) => touch(box, m.box)).map((m) => `${name} ${kind} is on the ${o.name} ${m.kind}`)),
+  ]));
 });
-
-test('on the first view no name covers another name or dot', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'on a phone the names are in the row below');
-  for (const [width, height] of [[1280, 800], [1366, 768], [1920, 1000]] as const) {
+for (const [width, height] of [[320, 568], [360, 640], [375, 812], [375, 667], [768, 1024], [820, 1180], [1024, 768], [1180, 820], [812, 375], [667, 375], [1280, 800], [1366, 768], [1920, 1000]] as const) {
+  test(`at ${width} by ${height} the dots stay clear of the words, each other and the edge while the whale sways`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'sizes are set here');
+    test.slow();
     await page.setViewportSize({ width, height });
     await openWhale(page);
-    await page.waitForTimeout(500);
-    const clash = await page.evaluate(() => {
-      const box = (e: Element) => e.getBoundingClientRect();
-      const seen = [...document.querySelectorAll('#dots button')].filter((b) => getComputedStyle(b).visibility === 'visible');
-      return seen.flatMap((a) => seen.filter((b) => b !== a).flatMap((b) => {
-        const [name, others] = [box(a.querySelector('span')!), [box(b.querySelector('span')!), box(b.querySelector('i')!)]];
-        return others.some((o) => name.left < o.right && o.left < name.right && name.top < o.bottom && o.top < name.bottom) ? [`${a.textContent} on ${b.textContent}`] : [];
-      }));
-    });
-    expect(clash, `${width}`).toEqual([]);
-  }
-});
+    const found = new Set<string>();
+    // It sways one way for four and a half seconds, then the other way for nine.
+    for (let i = 0; i < 30; i++) { for (const c of await crowded(page)) found.add(c); await page.waitForTimeout(470); }
+    expect([...found]).toEqual([]);
+  });
+}
+
+for (const [width, height] of [[768, 1024], [1024, 768], [812, 375], [667, 375], [320, 568]] as const) {
+  test(`at ${width} by ${height} an open card fits, and the part is beside or above it`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'sizes are set here');
+    test.slow();
+    await page.setViewportSize({ width, height });
+    await openWhale(page);
+    await page.evaluate(() => { (document.querySelector('#dots button') as HTMLElement).click(); });
+    for (const [i, name] of NAMES.entries()) {
+      await expect(card(page).getByRole('heading')).toHaveText(name);
+      const { left, top, right, bottom, low } = await card(page).evaluate((el) => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, low: document.querySelector('#menu a')!.getBoundingClientRect().bottom }; });
+      expect(left >= 0 && right <= width && top >= low && bottom <= height, `${name}: ${[left, top, right, bottom].map(Math.round).join(' ')}`).toBe(true);
+      await expect(card(page).getByRole('heading')).toBeInViewport({ ratio: 1 });
+      await expect.poll(async () => { const d = (await dots(page))[i]!; return d.x > 0 && d.x < width && d.y > 0 && (d.x > right || d.y < top); }, { message: name, timeout: 10_000 }).toBe(true);
+      await page.getByRole('button', { name: 'Next part' }).click();
+    }
+  });
+}
 
 /** The words that are too hard to read against what is really drawn behind them. */
 async function faint(page: Page, blank: Page): Promise<string[]> {
