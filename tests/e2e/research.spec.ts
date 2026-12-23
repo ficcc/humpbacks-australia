@@ -22,6 +22,20 @@ test('facts say what kind of source they are, and when they were checked', async
   await expect(facts.first()).toContainText(/Checked \d+ December 2026/);
 });
 
+test('what we found ourselves is kept apart from the studies', async ({ page }) => {
+  await page.goto('/research.html');
+  const ours = page.locator('#ours');
+  await expect(ours.getByRole('heading', { name: 'What we found ourselves' })).toBeVisible();
+  await expect(ours.getByRole('heading', { level: 3 })).toHaveText(['Whales at Hervey Bay may keep their own calendar', 'The trip south from Hervey Bay']);
+  await expect(ours).toContainText('Our own sums. Not checked by other scientists yet.');
+  await expect(ours).toContainText('15 days');
+  await expect(ours).toContainText('23 days');
+  await expect(ours).toContainText('we could not see a clear difference');
+  await expect(ours.getByRole('link')).toHaveAttribute('href', 'forecast.html#found');
+  await expect(ours).not.toContainText('Peer-reviewed');
+  await expect(page.locator('.fact', { hasText: 'Peer-reviewed study' }).first()).not.toContainText('Our own sums');
+});
+
 test('the sources say how fresh the data is and what was changed', async ({ page }) => {
   await page.goto('/research.html#sources');
   const sources = page.locator('#sources');

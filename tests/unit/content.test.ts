@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { exactDay, todayInSydney } from '../../shared/dates.ts';
 import { FIRST_LOCK, PLACE_IDS, weekOf, WEEKS, type Locked } from '../../shared/forecast.ts';
-import { DEPTHS, LABELS, PARTS, TOPICS, TRAVEL_STEPS, type DataSource, type DiveContent, type Fact, type Sourced, type TravelContent, type WhaleContent } from '../../content/schema.ts';
+import { DEPTHS, LABELS, OUR_OWN, PARTS, TOPICS, TRAVEL_STEPS, type DataSource, type DiveContent, type Fact, type Findings, type Sourced, type TravelContent, type WhaleContent } from '../../content/schema.ts';
 
 const read = <T>(name: string) => JSON.parse(readFileSync(`content/${name}.json`, 'utf8')) as T;
 const facts = read<Fact[]>('facts');
@@ -127,6 +127,16 @@ test('the locked forecasts are sound, before the first one and after', () => {
     expect(Object.keys(f.counts)).toEqual(PLACE_IDS);
     for (const row of Object.values(f.counts)) { expect(row).toHaveLength(WEEKS); for (const n of row) expect([0, 1, 2, 3]).toContain(n); }
   }
+});
+
+test('the saved findings have only sums and a date', () => {
+  const found = read<Findings>('findings');
+  expect(exactDay(found.date)).toBe(found.date);
+  expect(Object.keys(found)).toEqual(['date', 'calendar', 'trips']);
+  for (const f of [...Object.values(found.calendar), ...Object.values(found.trips)]) for (const n of Object.values(f)) expect(typeof n).toBe('number');
+  // What the page says rests on these. If new data changes them, the words need another look.
+  expect(found.calendar['hervey-bay'].same).toBeLessThan(found.calendar['hervey-bay'].others * 0.75);
+  expect(LABELS as readonly string[]).not.toContain(OUR_OWN);
 });
 
 test('the song page asks for the facts of every step, and only those', () => {

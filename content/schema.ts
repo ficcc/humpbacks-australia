@@ -61,3 +61,22 @@ export type WhaleContent = Record<Part, Sourced>;
 export const TRAVEL_STEPS = ['first', 'south', 'back', 'mystery', 'mix'] as const;
 export type TravelStep = (typeof TRAVEL_STEPS)[number];
 export type TravelContent = Record<TravelStep, Sourced>;
+
+/** Our own sums from one day's reports. Not a study, so kept apart from the facts. */
+export interface CalendarFinding {
+  whales: number;
+  /** Two of one whale's years at a place, with none seen between. */
+  pairs: number;
+  /** Days between a whale's first days in two of its years, in the middle case. */
+  same: number;
+  /** The same, for different whales. */
+  others: number;
+}
+export interface TripFinding { trips: number; days: number; /** Half the trips took from this long... */ low: number; /** ...to this long. */ high: number }
+export interface Findings {
+  /** The day the data was collected. */
+  date: string;
+  calendar: Record<'hervey-bay' | 'gold-coast', CalendarFinding>;
+  trips: Record<'gold-coast' | 'sydney' | 'eden', TripFinding>;
+}
+export const OUR_OWN = 'Our own sums';

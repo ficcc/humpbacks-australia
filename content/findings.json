@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-23",
+  "calendar": {
+    "hervey-bay": {
+      "whales": 659,
+      "pairs": 978,
+      "same": 15,
+      "others": 22.5
+    },
+    "gold-coast": {
+      "whales": 229,
+      "pairs": 266,
+      "same": 27.5,
+      "others": 32
+    }
+  },
+  "trips": {
+    "gold-coast": {
+      "trips": 29,
+      "days": 7,
+      "low": 6,
+      "high": 9
+    },
+    "sydney": {
+      "trips": 17,
+      "days": 17,
+      "low": 14,
+      "high": 19
+    },
+    "eden": {
+      "trips": 14,
+      "days": 24,
+      "low": 22,
+      "high": 32
+    }
+  }
+}

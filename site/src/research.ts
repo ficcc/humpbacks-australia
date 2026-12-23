@@ -1,6 +1,7 @@
 import facts from '../../content/facts.json' with { type: 'json' };
+import findings from '../../content/findings.json' with { type: 'json' };
 import sources from '../../content/sources.json' with { type: 'json' };
-import { TOPICS, type DataSource, type Fact } from '../../content/schema.ts';
+import { OUR_OWN, TOPICS, type DataSource, type Fact } from '../../content/schema.ts';
 import type { Source, Status } from '../../shared/types.ts';
 import { loadIndex } from './data.ts';
 import { byId, el } from './dom.ts';
@@ -28,10 +29,32 @@ function addFresh(id: string, status: Status): void {
   if (fresh) byId(`source-${id}`).querySelector('p')!.after(el('p', {}, `${number(fresh.count)} records${fresh.whales ? ` and ${number(fresh.whales)} recognised whales` : ''}. Newest report ${longDay(fresh.newestRecord)}. Last updated ${longDay(fresh.lastSuccess)}. Last checked ${longDay(fresh.lastChecked)}.`));
 }
 
+const days = (n: number) => `${Math.round(n)} days`;
+
+/** Kept apart from the studies, so nobody mixes them up. */
+function mountOurs(): void {
+  const { date, calendar, trips } = findings;
+  const own = calendar['hervey-bay'];
+  const item = (title: string, ...words: string[]) => el('article', { class: 'fact' },
+    el('div', {}, el('p', { class: 'small' }, OUR_OWN), el('h3', {}, title)), el('div', {}, ...words.map((w) => el('p', {}, w))));
+  byId('ours').append(
+    el('h2', {}, 'What we found ourselves'),
+    el('p', {}, `${OUR_OWN}. Not checked by other scientists yet. Worked out on ${longDay(date)} from reports on iNaturalist and Happywhale.`),
+    item('Whales at Hervey Bay may keep their own calendar',
+      `The same whale was first seen about ${days(own.same)} apart from one of its years to the next. Different whales were about ${days(own.others)} apart. This is from ${number(own.whales)} whales.`,
+      `Around the Gold Coast and Byron Bay, with ${number(calendar['gold-coast'].whales)} whales, we could not see a clear difference.`),
+    item('The trip south from Hervey Bay',
+      `Some whales were seen again further south in the same season: about ${days(trips['gold-coast'].days)} later near the Gold Coast and Byron Bay, ${days(trips.sydney.days)} near Sydney and ${days(trips.eden.days)} near Eden.`,
+      `That is only ${trips['gold-coast'].trips}, ${trips.sydney.trips} and ${trips.eden.trips} trips.`),
+    el('p', {}, el('a', { href: 'forecast.html#found' }, 'How we worked this out')));
+}
+
 export function mountResearch(): void {
   byId('research').append(
     el('h1', {}, 'What the research says, and how sure it is'),
     ...(facts as Fact[]).map(factItem));
+
+  mountOurs();
 
   const list = el('div', {}, ...(sources as DataSource[]).map((s) => sourceItem(s)));
   byId('sources').append(

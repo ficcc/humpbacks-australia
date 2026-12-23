@@ -54,6 +54,9 @@ export function weekDays(year: number, week: number): { from: string; to: string
   return { from, to: addDays(from, 6) };
 }
 
+/** For well placed reports only. */
+export const isNear = (at: Pick<Sighting, 'lat' | 'lon'>, place: PlaceId): boolean => kmBetween(at.lon, at.lat, PLACES[place].lon, PLACES[place].lat) <= NEAR_KM;
+
 export function countWeeks(sightings: Sighting[], today: string): Weeks {
   const weeks = eachPlace(() => Object.fromEntries(yearsFrom(FIRST_YEAR, Number(today.slice(0, 4))).map((y) => [String(y), eachWeek(() => 0)])) as Record<string, number[]>);
   for (const s of sightings) {
@@ -61,7 +64,7 @@ export function countWeeks(sightings: Sighting[], today: string): Weeks {
     if (week === null || isVague(s)) continue;
     for (const place of PLACE_IDS) {
       const row = weeks[place][s.date.slice(0, 4)];
-      if (row && kmBetween(s.lon, s.lat, PLACES[place].lon, PLACES[place].lat) <= NEAR_KM) row[week]!++;
+      if (row && isNear(s, place)) row[week]!++;
     }
   }
   return weeks;

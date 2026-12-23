@@ -110,8 +110,8 @@ th { position: sticky; top: 0; background: var(--deep); }
 section.band:empty { display: none; }
 
 #whales, #research { padding-top: clamp(24px, 4vw, 48px); }
-#sources { padding-top: clamp(56px, 9vw, 112px); }
-.band > h1, #sources > h2 { font-size: clamp(32px, 4.2vw, 54px); max-width: 20ch; }
+#ours, #sources { padding-top: clamp(56px, 9vw, 112px); }
+.band > h1, #ours > h2, #sources > h2 { font-size: clamp(32px, 4.2vw, 54px); max-width: 20ch; }
 #whales > h2 { font-size: clamp(24px, 2.4vw, 32px); margin-top: 40px; }
 .band > p { max-width: 64ch; margin-top: 10px; }
 .cards { list-style: none; padding: 0; margin: 20px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
