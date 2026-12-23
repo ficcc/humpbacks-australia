@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { onDay } from './helpers.ts';
+import { onDay, openWhale } from './helpers.ts';
 
 const PARTS = ['blowholes', 'bumps', 'mouth', 'eye', 'throat', 'flippers', 'hump', 'tail'] as const;
 const GAMES = ['size', 'breath', 'lunch', 'tails', 'song'] as const;
@@ -156,11 +156,6 @@ test('by keyboard a part opens with Enter and closes with Escape, and focus goes
   await expect(page.locator('#chips button').first()).toBeFocused();
 });
 
-async function open3D(page: Page): Promise<void> {
-  await page.goto('/index.html');
-  await expect(page.locator('#meet')).toHaveAttribute('data-whale', 'ready', { timeout: 15_000 });
-  await expect(page.locator('#whale-sea')).toHaveAttribute('data-frames', /[1-9]/);
-}
 /** Where the dots are now. They ride on a whale that moves. */
 const dots = (page: Page) => page.locator('#dots button').evaluateAll((all) => all.map((b) => {
   const r = b.getBoundingClientRect();
@@ -172,7 +167,7 @@ test('the whale is there in 3D, with glowing dots to tap', async ({ page }) => {
   const problems: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
   page.on('pageerror', (e) => problems.push(e.message));
-  await open3D(page);
+  await openWhale(page);
   await expect(page.locator('#invite')).toHaveText('Tap a glowing dot to find out what each part does.');
   await expect(page.locator('#hint')).toBeVisible();
   const shown = (await dots(page)).filter((d) => d.shown);
@@ -186,7 +181,7 @@ test('the whale is there in 3D, with glowing dots to tap', async ({ page }) => {
 test('every part comes into view, and does something when asked', async ({ page, isMobile }) => {
   // Eight parts one after another, beside other tests that also draw in 3D without a graphics card.
   test.slow();
-  await open3D(page);
+  await openWhale(page);
   await page.evaluate(() => { (document.querySelector('#dots button') as HTMLElement).click(); });
   for (const [i, name] of NAMES.entries()) {
     await expect(card(page).getByRole('heading')).toHaveText(name);
@@ -203,7 +198,7 @@ test('every part comes into view, and does something when asked', async ({ page,
 });
 
 test('quick taps: the last one wins, and nothing from the others happens late', async ({ page }) => {
-  await open3D(page);
+  await openWhale(page);
   for (const part of [2, 7]) await page.evaluate((i) => { (document.querySelectorAll('#dots button')[i] as HTMLElement).click(); }, part);
   await expect(card(page).getByRole('heading')).toHaveText('Tail');
   await page.waitForTimeout(1500);
@@ -233,7 +228,7 @@ const openWater = (page: Page) => page.evaluate((): [number, number] => {
 });
 
 test('dragging sideways spins the whale, and on a phone dragging up scrolls the page', async ({ page, isMobile }) => {
-  await open3D(page);
+  await openWhale(page);
   const was = await number(page, 'yaw');
   await drag(page, isMobile, await openWater(page), -160, 0);
   await expect.poll(async () => Math.abs((await number(page, 'yaw')) - was)).toBeGreaterThan(0.7);
@@ -248,7 +243,7 @@ test('dragging sideways spins the whale, and on a phone dragging up scrolls the 
 });
 
 test('a drag that starts on a dot spins the whale and does not open the part', async ({ page, isMobile }) => {
-  await open3D(page);
+  await openWhale(page);
   const dot = (await dots(page)).find((d) => d.name === 'Throat grooves')!;
   const was = await number(page, 'yaw');
   await drag(page, isMobile, [dot.x, dot.y], -160, 0);
@@ -262,7 +257,7 @@ test('a drag that starts on a dot spins the whale and does not open the part', a
 
 test('by keyboard the dots open and the arrows spin the whale', async ({ page, isMobile }) => {
   test.skip(isMobile, 'needs a keyboard');
-  await open3D(page);
+  await openWhale(page);
   await page.locator('#whale-sea').focus();
   const was = await number(page, 'yaw');
   for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
@@ -275,7 +270,7 @@ test('by keyboard the dots open and the arrows spin the whale', async ({ page, i
 });
 
 test('on the first view the dots are clear of the words and of each other', async ({ page }) => {
-  await open3D(page);
+  await openWhale(page);
   const seen = (await dots(page)).filter((d) => d.shown);
   const words = await page.locator('#intro > *').evaluateAll((all) => all.filter((e) => e.getClientRects().length).map((e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; }));
   for (const [i, d] of seen.entries()) {
@@ -288,7 +283,7 @@ test('on the first view no name covers another name or dot', async ({ page, isMo
   test.skip(isMobile, 'on a phone the names are in the row below');
   for (const [width, height] of [[1280, 800], [1366, 768], [1920, 1000]] as const) {
     await page.setViewportSize({ width, height });
-    await open3D(page);
+    await openWhale(page);
     await page.waitForTimeout(500);
     const clash = await page.evaluate(() => {
       const box = (e: Element) => e.getBoundingClientRect();
@@ -302,8 +297,60 @@ test('on the first view no name covers another name or dot', async ({ page, isMo
   }
 });
 
+/** The words that are too hard to read against what is really drawn behind them. */
+async function faint(page: Page, blank: Page): Promise<string[]> {
+  const words = await page.evaluate(() => [...document.querySelectorAll('#menu a, #intro > *, #hint, #chips button, #parts li.on :is(h2, p, button, summary), #dots span')].flatMap((el) => {
+    if (el.closest('details:not([open])') && !el.closest('summary')) return [];
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const { left, top, right, bottom } = range.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    if (style.visibility !== 'visible' || right - left < 4 || left < 0 || top < 0 || right > innerWidth || bottom > innerHeight) return [];
+    return [{ name: el.textContent!.trim().slice(0, 30), left, top, right, bottom, colour: style.color.match(/[\d.]+/g)!.map(Number), need: parseFloat(style.fontSize) >= 24 ? 3 : 4.5 }];
+  }));
+  const hide = await page.addStyleTag({ content: '#whale-stage *, #parts * { color: transparent !important; text-decoration: none !important; transition: none !important; }' });
+  const shot = (await page.screenshot()).toString('base64');
+  await hide.evaluate((el) => { (el as Element).remove(); });
+  return blank.evaluate(async ({ words, shot, wide }) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${shot}`;
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = [img.width, img.height];
+    const g = canvas.getContext('2d', { willReadFrequently: true })!;
+    g.drawImage(img, 0, 0);
+    const k = img.width / wide;
+    const light = (rgb: ArrayLike<number>) => { let sum = 0; for (let i = 0; i < 3; i++) { const v = rgb[i]! / 255; sum += [0.2126, 0.7152, 0.0722][i]! * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); } return sum; };
+    return words.flatMap((w) => {
+      const own = light(w.colour);
+      const { data } = g.getImageData(w.left * k, w.top * k, Math.max(1, (w.right - w.left) * k), Math.max(1, (w.bottom - w.top) * k));
+      const all: number[] = [];
+      for (let i = 0; i < data.length; i += 16) { const back = light(data.subarray(i, i + 3)); all.push((Math.max(own, back) + 0.05) / (Math.min(own, back) + 0.05)); }
+      // A few stray bubbles do not hide a word.
+      const low = all.sort((a, b) => a - b)[Math.floor(all.length * 0.02)]!;
+      return low < w.need ? [`${w.name}: ${low.toFixed(2)}`] : [];
+    });
+  }, { words, shot, wide: page.viewportSize()!.width });
+}
+
+test('every word can be read against the whale that is really behind it', async ({ page, context }) => {
+  test.slow();
+  const blank = await context.newPage();
+  await page.bringToFront();
+  await openWhale(page);
+  await page.waitForTimeout(600);
+  expect(await faint(page, blank), 'first view').toEqual([]);
+  await page.evaluate(() => { (document.querySelector('#dots button') as HTMLElement).click(); });
+  for (const name of NAMES) {
+    await expect(card(page).getByRole('heading')).toHaveText(name);
+    await page.waitForTimeout(1800);
+    expect.soft(await faint(page, blank), name).toEqual([]);
+    await page.getByRole('button', { name: 'Next part' }).click();
+  }
+});
+
 test('the whale rests when it is out of sight', async ({ page }) => {
-  await open3D(page);
+  await openWhale(page);
   await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
   await page.waitForTimeout(300);
   const rested = await number(page, 'frames');
@@ -321,7 +368,7 @@ test('if the 3D code cannot be loaded the page goes on without it', async ({ pag
 });
 
 test('if the 3D is lost midway, the picture comes back and the card stays', async ({ page }) => {
-  await open3D(page);
+  await openWhale(page);
   await page.evaluate(() => { (document.querySelectorAll('#dots button')[1] as HTMLElement).click(); });
   await page.evaluate(() => { (document.querySelector('#whale-sea') as HTMLCanvasElement).getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext(); });
   await expect(page.locator('#meet')).toHaveAttribute('data-whale', 'flat');
@@ -335,7 +382,7 @@ test('if the 3D is lost midway, the picture comes back and the card stays', asyn
 
 test('with less motion nothing moves by itself, and an action shows its result at once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await open3D(page);
+  await openWhale(page);
   await page.waitForTimeout(300);
   const shot = async () => (await page.screenshot()).toString('base64');
   const before = await shot();

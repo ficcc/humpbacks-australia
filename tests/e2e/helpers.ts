@@ -43,3 +43,10 @@ export async function clickMap(page: Page, lon: number, lat: number): Promise<vo
   }, [lon, lat]);
   await page.locator('#map').click({ position: at });
 }
+
+/** Opens the front page and waits for the 3D whale. */
+export async function openWhale(page: Page): Promise<void> {
+  await page.goto('/index.html');
+  await expect(page.locator('#meet')).toHaveAttribute('data-whale', 'ready', { timeout: 15_000 });
+  await expect(page.locator('#whale-sea')).toHaveAttribute('data-frames', /[1-9]/);
+}

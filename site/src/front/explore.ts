@@ -44,6 +44,8 @@ export function mountExplore(calm: boolean): Explore {
     return b;
   };
   const dots = new Map(PARTS.map((part) => [part, button(part, el('i'), el('span', {}, nameOf(part)))]));
+  // Its written name is not always shown.
+  for (const [part, dot] of dots) dot.setAttribute('aria-label', nameOf(part));
   const chips = new Map(PARTS.map((part) => [part, button(part, nameOf(part))]));
   const row = el('div', { id: 'chips', role: 'group', 'aria-label': 'Parts of the whale' }, ...chips.values());
   const dotBox = el('div', { id: 'dots', role: 'group', 'aria-label': 'Parts of the whale' }, ...dots.values());

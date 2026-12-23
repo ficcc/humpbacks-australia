@@ -1,5 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
+const SPEED = '**/speed.spec.ts';
+
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
@@ -17,7 +19,9 @@ export default defineConfig({
     url: 'http://localhost:4173', reuseExistingServer: false, timeout: 60_000,
   },
   projects: [
-    { name: 'computer', use: { viewport: { width: 1280, height: 800 } } },
-    { name: 'phone', use: { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true } },
+    { name: 'computer', testIgnore: SPEED, use: { viewport: { width: 1280, height: 800 } } },
+    { name: 'phone', testIgnore: SPEED, use: { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true } },
+    // Timed alone, once everything else has finished.
+    { name: 'speed', testMatch: SPEED, dependencies: ['computer', 'phone'], workers: 1, use: { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true } },
   ],
 });

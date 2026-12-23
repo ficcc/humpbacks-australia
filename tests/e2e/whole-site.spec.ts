@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { goToDay, marks, onDay, openMap } from './helpers.ts';
+import { goToDay, marks, onDay, openMap, openWhale } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => { await onDay(page, '2026-12-31'); });
 const serious = async (page: Page) => (await new AxeBuilder({ page }).analyze()).violations
@@ -24,6 +24,11 @@ test('a whole visit asks no other site for anything, and stores nothing', async 
   page.on('pageerror', (e) => problems.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !(m.text().includes('404') && m.location().url.includes('/data/'))) problems.push(`${m.text()} ${m.location().url}`); });
   const stored = () => page.evaluate(() => localStorage.length + sessionStorage.length);
+  await openWhale(page);
+  await page.evaluate(() => { (document.querySelector('#dots button') as HTMLElement).click(); });
+  await page.getByRole('button', { name: 'Next part' }).click();
+  await walk(page);
+  expect(await stored()).toBe(0);
   await page.goto('/journey.html');
   await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
   await walk(page);
@@ -48,6 +53,22 @@ test('a whole visit asks no other site for anything, and stores nothing', async 
   expect(problems).toEqual([]);
   expect(await context.cookies()).toEqual([]);
   expect(await stored()).toBe(0);
+});
+
+test('no serious accessibility problems on the front page, with any part open', async ({ page }) => {
+  test.slow();
+  await openWhale(page);
+  // The checker cannot see a drawn whale. front.spec.ts measures its real pixels behind the words instead.
+  const drawn = async () => (await serious(page)).filter((v) => !v.startsWith('color-contrast'));
+  expect(await drawn()).toEqual([]);
+  await page.evaluate(() => { (document.querySelector('#dots button') as HTMLElement).click(); });
+  for (let i = 0; i < 8; i++) {
+    const card = page.locator('#parts li.on');
+    await card.locator('summary').click();
+    await page.waitForTimeout(350);
+    expect(await drawn(), (await card.locator('h2').textContent())!).toEqual([]);
+    await page.getByRole('button', { name: 'Next part' }).click();
+  }
 });
 
 test('no serious accessibility problems in the opening, or at any depth', async ({ page }) => {
@@ -97,6 +118,20 @@ for (const hash of ['#id=46009', '#tag=98129', '#id=1']) {
 
 test('the whole visit works from the keyboard', async ({ page, isMobile }) => {
   test.skip(isMobile, 'needs a keyboard');
+  await openWhale(page);
+  await page.locator('#dots button').nth(2).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#parts li.on h2')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#act')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await page.locator('#game-cards a').first().focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('#size-title')).toBeInViewport();
+  await page.locator('#all-games').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#games > h2')).toBeInViewport();
   await page.goto('/journey.html');
   await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
   await page.keyboard.press('Tab');
@@ -115,21 +150,4 @@ test('the whole visit works from the keyboard', async ({ page, isMobile }) => {
   await page.locator('a[href="whale.html#id=46009"]').first().focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Whale 46009');
-});
-
-test('on a slow phone the opening is ready within three seconds and loads only what it needs', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'measured on the phone size');
-  const asked: string[] = [];
-  page.on('request', (r) => asked.push(new URL(r.url()).pathname));
-  const phone = await page.context().newCDPSession(page);
-  await phone.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (0.75 * 1024 * 1024) / 8 });
-  await phone.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  const start = performance.now();
-  await page.goto('/journey.html', { waitUntil: 'commit' });
-  await expect(page.locator('#path')).toHaveAttribute('data-story', 'ready', { timeout: 10_000 });
-  const seconds = (performance.now() - start) / 1000;
-  console.log(`opening ready in ${seconds.toFixed(2)} s`);
-  expect(seconds).toBeLessThan(3);
-  expect(asked.filter((p) => /\/data\/|areas-|tracks-|\.mp3/.test(p))).toEqual([]);
-  expect(asked.some((p) => p.includes('opening-track'))).toBe(true);
 });

@@ -16,7 +16,7 @@ main :is(h1, h2, h3) { line-height: 1.06; letter-spacing: -.01em; }
 #whale-sea:focus-visible { outline-offset: -6px; }
 [data-whale="ready"] #whale-sea { opacity: 1; }
 [data-whale="ready"] #whale-still img { opacity: 0; transition: opacity .4s; }
-#whale-stage #menu { position: absolute; z-index: 4; inset: 0 0 auto; }
+#whale-stage #menu { position: absolute; z-index: 4; inset: 0 0 auto; background: linear-gradient(rgb(4 22 28 / .5), rgb(4 22 28 / .3) 60%, transparent); }
 #intro { position: absolute; z-index: 3; left: var(--edge); top: 50%; translate: 0 -54%; width: min(410px, 34vw); display: grid; gap: 16px; justify-items: start; pointer-events: none; }
 #intro > * { pointer-events: auto; }
 #intro h1 { font-size: clamp(40px, 5vw, 72px); }
