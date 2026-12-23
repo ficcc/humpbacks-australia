@@ -5,6 +5,7 @@ import './styles.css';
 import './song.css';
 import { loadLayer } from './data.ts';
 import { byId, el, say } from './dom.ts';
+import { makeMixer } from './song/mixer.ts';
 import { pieceButton, piecePicture, piecesOf, soundUrl } from './song/pieces.ts';
 import { makePlayer, type PieceId, type Place } from './song/player.ts';
 import { mountSeaMap } from './song/sea-map.ts';
@@ -117,7 +118,7 @@ function start(): void {
     places = new Map();
     rows = new Map();
     picks = null;
-    for (const old of song.querySelectorAll('.songs, .picks')) old.remove();
+    for (const old of song.querySelectorAll('.songs, .picks, #mixer')) old.remove();
     for (const s of song.querySelectorAll('.step')) s.classList.toggle('on', s === box);
     song.dataset.step = step.id;
     say(byId('progress'), `${index + 1} of ${STEPS.length}`);
@@ -132,6 +133,7 @@ function start(): void {
       picks = answers(step, box);
       ask.append(picks);
     }
+    if (step.id === 'mix') box.querySelector('.why')!.before(makeMixer(singing, line));
     // The answer and the way on come right after the question, before the small print.
     box.querySelector('.why')!.before(byId('onward'));
     onward.hidden = Boolean(step.ask) || index === STEPS.length - 1;

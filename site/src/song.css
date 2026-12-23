@@ -65,6 +65,12 @@ button.bit:hover { background: rgb(255 255 255 / .16); }
 #song .why { margin-top: 0; }
 #song .why > div { width: auto; }
 
+/* ---- Mixing ---- */
+#mixer { display: grid; gap: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; }
+#line .none { display: grid; place-items: center; font-size: 19px; }
+#mixer button:disabled { opacity: .55; cursor: default; }
+
 /* ---- The places on the map ---- */
 #places { position: absolute; inset: 0; pointer-events: none; }
 .place { --r: 32px; position: absolute; left: 0; top: 0; width: 130px; margin: calc(-1 * var(--r)) 0 0 -65px; display: grid; justify-items: center; gap: 6px; padding: 0; border: 0; background: none; pointer-events: auto; }
@@ -118,4 +124,8 @@ button.bit:hover { background: rgb(255 255 255 / .16); }
   .pick { padding: 10px; font-size: 16.5px; }
   .pick .bits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pick .bit { height: 30px; }
+  #tray { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #tray .bit { height: 48px; }
+  #line { gap: 4px; }
+  #line .bit { height: 52px; }
 }

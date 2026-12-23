@@ -389,3 +389,96 @@ test('no serious accessibility problems at any step', async ({ page }) => {
     expect(found.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`), step).toEqual([]);
   }
 });
+
+const tray = (page: Page) => page.locator('#tray button');
+const line = (page: Page) => page.locator('#line button');
+const playMine = (page: Page) => page.locator('#play-mine');
+
+test('mixing: tapping a piece adds it and plays some of it, and six fill the song', async ({ page }) => {
+  await openSong(page);
+  await goTo(page, 'mix');
+  await expect(tray(page)).toHaveCount(12);
+  await expect(playMine(page)).toBeDisabled();
+  await tray(page).nth(0).click();
+  await expect(line(page)).toHaveCount(1);
+  await expect(tray(page).nth(0)).toHaveClass(/now/);
+  // Six seconds and more long, but only a taste of it is played.
+  await expect(sounding(page)).toHaveCount(0, { timeout: 5000 });
+  for (const i of [6, 1, 7, 2, 8]) await tray(page).nth(i).click();
+  await expect(line(page)).toHaveCount(6);
+  await expect(page.locator('#line .caledonia')).toHaveCount(3);
+  await tray(page).nth(3).click();
+  await expect(line(page)).toHaveCount(6);
+  await expect(page.locator('#say')).toHaveText('Your song is full. Tap a piece in it to take it out.');
+  await line(page).nth(5).click();
+  await expect(line(page)).toHaveCount(5);
+  await expect(page.locator('#say')).toBeHidden();
+  await page.getByRole('button', { name: 'Start again' }).click();
+  await expect(line(page)).toHaveCount(0);
+  await expect(playMine(page)).toBeDisabled();
+});
+
+test('mixing: the song plays each piece in turn, and can be stopped', async ({ page }) => {
+  test.slow();
+  await openSong(page);
+  await goTo(page, 'mix');
+  await tray(page).nth(0).click();
+  await playMine(page).click();
+  await expect(playMine(page)).toHaveText('Stop');
+  await expect(line(page).nth(0)).toHaveClass(/now/);
+  await playMine(page).click();
+  await expect(playMine(page)).toHaveText('Play my song');
+  await expect(sounding(page)).toHaveCount(0);
+  await tray(page).nth(7).click();
+  await playMine(page).click();
+  await expect(line(page).nth(0)).toHaveClass(/now/);
+  await expect(line(page).nth(1)).toHaveClass(/now/, { timeout: 7000 });
+  await expect(playMine(page)).toHaveText('Play my song', { timeout: 7000 });
+});
+
+test('mixing: taking a piece out while it plays stops the sound', async ({ page }) => {
+  await openSong(page);
+  await goTo(page, 'mix');
+  for (const i of [0, 6]) await tray(page).nth(i).click();
+  await playMine(page).click();
+  await expect(sounding(page)).toHaveCount(1);
+  await line(page).nth(0).click();
+  await expect(sounding(page)).toHaveCount(0);
+  await expect(playMine(page)).toHaveText('Play my song');
+  await expect(line(page)).toHaveCount(1);
+});
+
+test('mixing: all of it by keyboard, without losing your place', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'needs a keyboard');
+  await openSong(page);
+  await goTo(page, 'mix');
+  await tray(page).nth(0).focus();
+  await page.keyboard.press('Enter');
+  await expect(tray(page).nth(0)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await playMine(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(playMine(page)).toBeFocused();
+  await expect(playMine(page)).toHaveText('Stop');
+  await line(page).nth(0).focus();
+  await page.keyboard.press('Enter');
+  await expect(line(page)).toHaveCount(1);
+  await expect(line(page).nth(0)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(line(page)).toHaveCount(0);
+  await expect(tray(page).nth(0)).toBeFocused();
+});
+
+test('mixing: a place on the map can be played too, and Go back and Next start a new mix', async ({ page }) => {
+  await openSong(page);
+  await goTo(page, 'mix');
+  await tray(page).nth(0).click();
+  await place(page, 'Queensland').click();
+  await expect(place(page, 'Stop: Queensland')).toBeVisible();
+  await expect(tray(page).nth(0)).not.toHaveClass(/now/);
+  await page.locator('#back').click();
+  await next(page).click();
+  await expect(line(page)).toHaveCount(0);
+  await expect(page.locator('#mixer')).toHaveCount(1);
+});
