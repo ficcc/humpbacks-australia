@@ -281,17 +281,23 @@ test('after many spins, a part is reached by the short way round', async ({ page
     for (let i = 0; i < 30; i++) sea.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
   });
   await expect.poll(() => number(page, 'yaw')).toBeGreaterThan(6);
-  await page.waitForTimeout(500);
-  const turned = await page.evaluate(async () => {
-    const yaw = () => Number((document.querySelector('#whale-sea') as HTMLElement).dataset.yaw);
-    (document.querySelectorAll('#dots button')[2] as HTMLElement).click();
-    await new Promise((r) => { setTimeout(r, 100); });
-    let last = yaw();
+  // Adds up every turn as it is drawn, so it does not matter how slowly that goes.
+  await page.evaluate(() => {
+    const sea = document.querySelector<HTMLElement>('#whale-sea')!;
+    let last: number | null = null;
     let sum = 0;
-    for (let i = 0; i < 40; i++) { await new Promise((r) => { setTimeout(r, 50); }); const now = yaw(); sum += Math.abs(now - last); last = now; }
-    return sum;
+    new MutationObserver(() => {
+      const now = Number(sea.dataset.yaw);
+      sum += Math.abs(now - (last ?? now));
+      last = now;
+      sea.dataset.turned = String(sum);
+    }).observe(sea, { attributeFilter: ['data-yaw'] });
+    (document.querySelectorAll('#dots button')[2] as HTMLElement).click();
   });
-  expect(turned).toBeLessThan(Math.PI + 0.3);
+  let turned: number | null = null;
+  await expect.poll(async () => { const was = turned; const said = await page.locator('#whale-sea').getAttribute('data-turned'); turned = said === null ? null : Number(said); return turned !== null && was !== null && turned - was < 0.02; }, { intervals: [700], timeout: 15_000 }).toBe(true);
+  // Thirty presses are 7.5 radians, a little more than one whole turn from where the mouth is seen best.
+  expect(turned).toBeLessThan(1.5);
 });
 
 test('by keyboard the dots open and the arrows spin the whale', async ({ page, isMobile }) => {

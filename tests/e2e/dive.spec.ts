@@ -9,11 +9,17 @@ async function goTo(page: Page, id: string, f = id === 'up' ? 0.55 : 0.2): Promi
     scrollTo({ top: s.getBoundingClientRect().top + scrollY + (f as number) * s.offsetHeight, behavior: 'instant' });
   }, [id, f] as const);
   await expect(page.locator(`#${id}`)).not.toHaveClass(/off/);
-  await page.waitForTimeout(450);
+  // The words slide in. However slow the computer, wait until they have stopped.
+  await page.evaluate(async () => {
+    for (let i = 0; i < 2; i++) await new Promise((r) => { requestAnimationFrame(r); });
+    await Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => null)));
+  });
 }
 async function open(page: Page): Promise<void> {
   await page.goto('/journey.html');
   await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
+  // Words move a little when their lettering arrives.
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
 }
 /** How far the page sticks out past the screen. A phone zooms out to fit, so innerWidth would hide it. */
 const tooWide = (page: Page) => page.evaluate((w) => document.documentElement.scrollWidth - w, page.viewportSize()!.width);
@@ -421,9 +427,8 @@ test('with less motion nothing moves by itself, and every activity still works',
   const shot = async () => (await page.screenshot()).toString('base64');
   for (const id of ['#size .spot', '#lunch .view', '#song .view', '#up .view']) {
     await page.locator(id).scrollIntoViewIfNeeded();
-    const before = await shot();
-    await page.waitForTimeout(300);
-    expect((await shot()) === before, id).toBe(true);
+    // A slow computer may still be painting. Once it has, two pictures in a row are the same, which nothing moving could be.
+    await expect.poll(async () => { const before = await shot(); await page.waitForTimeout(300); return (await shot()) === before; }, { message: id }).toBe(true);
   }
   expect(await page.locator('#sea').getAttribute('data-frames')).toBeNull();
   expect(await tooWide(page), 'nothing sticks out sideways').toBeLessThanOrEqual(0);

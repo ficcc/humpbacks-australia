@@ -6,8 +6,9 @@ export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
   workers: 4,
-  timeout: 20_000,
-  expect: { timeout: 5_000 },
+  // GitHub's computers have no graphics card, so they get longer to draw the 3D whale.
+  timeout: process.env.CI ? 40_000 : 20_000,
+  expect: { timeout: process.env.CI ? 10_000 : 5_000 },
   reporter: [['dot']],
   use: {
     baseURL: 'http://localhost:4173', timezoneId: 'Australia/Sydney', locale: 'en-AU',
