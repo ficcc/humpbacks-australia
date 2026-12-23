@@ -10,6 +10,10 @@ test('links to parts of the old single page lead to their new pages', () => {
   expect(newHome('#source-inat')).toBe('research.html#source-inat');
 });
 
+test('links to parts of the journey and the dive lead to their own page', () => {
+  for (const id of ['dive', 'size', 'breath', 'lunch', 'tails', 'song', 'up']) expect(newHome(`#${id}`)).toBe(`journey.html#${id}`);
+});
+
 test('everything else stays where it is', () => {
-  for (const hash of ['', '#', '#dive', '#size', '#fact', '#mapped', '#fact-"><img src=x>', '#fact-//evil.example']) expect(newHome(hash), hash).toBeNull();
+  for (const hash of ['', '#', '#fact', '#mapped', '#games', '#parts', '#sized', '#fact-"><img src=x>', '#fact-//evil.example']) expect(newHome(hash), hash).toBeNull();
 });

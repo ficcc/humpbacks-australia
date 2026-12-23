@@ -12,7 +12,7 @@ async function goTo(page: Page, id: string, f = id === 'up' ? 0.55 : 0.2): Promi
   await page.waitForTimeout(450);
 }
 async function open(page: Page): Promise<void> {
-  await page.goto('/index.html');
+  await page.goto('/journey.html');
   await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
 }
 /** How far the page sticks out past the screen. A phone zooms out to fit, so innerWidth would hide it. */
@@ -268,7 +268,7 @@ test('coming back from another window does not lose your place', async ({ page }
 
 test('if the games cannot be loaded, the words stay and the page says so', async ({ page }) => {
   await page.route('**/assets/dive-*.js', (route) => route.abort());
-  await page.goto('/index.html');
+  await page.goto('/journey.html');
   await expect(page.locator('#broken')).toHaveText('The games did not load. Reload the page to play.');
   for (const id of ['#lungs', '#pull', '#sing', '#blow']) await expect(page.locator(id)).toBeHidden();
   for (const id of DEPTHS) await expect(page.locator(`#${id} h2`)).toBeVisible();
@@ -296,7 +296,7 @@ test('the doors say what is happening now, and open', async ({ page, baseURL }) 
     if (name === 'Live map') await expect(door).toContainText('East coast whales are probably swimming south.A general pattern from research, not live tracking.');
     await door.click();
     await expect(page).toHaveURL(`${baseURL}/${path}`);
-    await page.goto('/index.html');
+    await page.goto('/journey.html');
     await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
   }
 });
@@ -319,7 +319,7 @@ for (const [width, height] of SIZES) {
         const found: string[] = [];
         const section = document.getElementById(id)!;
         const seen = (el: Element) => { const s = getComputedStyle(el); return el.getClientRects().length > 0 && s.visibility !== 'hidden'; };
-        const parts = [...section.querySelectorAll('h2, .say > p, summary, button, #pull, #pad, #target, #count, .do > p, #seen > p, #doors > a, #menu')].filter(seen).filter((el) => el.textContent !== '' || !el.matches('p'));
+        const parts = [...section.querySelectorAll('h2, .say > p, summary, button, #pull, #pad, #target, #count, .do > p, #seen > p, #doors > a, #menu'), document.getElementById('all-games')!].filter(seen).filter((el) => el.textContent !== '' || !el.matches('p'));
         const box = (el: Element) => { const b = el.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
         const name = (el: Element) => el.id || `${el.tagName} ${el.textContent!.slice(0, 20)}`;
         for (const [i, a] of parts.entries()) {
@@ -417,12 +417,13 @@ test('with less motion nothing moves by itself, and every activity still works',
   await open(page);
   await expect(page.locator('#dive')).not.toHaveClass(/deep/);
   await page.locator('#lunch').scrollIntoViewIfNeeded();
-  const shot = async (id: string) => (await page.locator(id).screenshot()).toString('base64');
+  // The whole screen, because a picture of one tall part resizes the window, and the button that stays put moves.
+  const shot = async () => (await page.screenshot()).toString('base64');
   for (const id of ['#size .spot', '#lunch .view', '#song .view', '#up .view']) {
     await page.locator(id).scrollIntoViewIfNeeded();
-    const before = await shot(id);
+    const before = await shot();
     await page.waitForTimeout(300);
-    expect(await shot(id) === before, id).toBe(true);
+    expect((await shot()) === before, id).toBe(true);
   }
   expect(await page.locator('#sea').getAttribute('data-frames')).toBeNull();
   expect(await tooWide(page), 'nothing sticks out sideways').toBeLessThanOrEqual(0);
@@ -453,7 +454,7 @@ test('the sea rests when it is out of sight', async ({ page }) => {
 
 test('by keyboard, every control that gets focus is on show', async ({ page, isMobile }) => {
   test.skip(isMobile, 'needs a keyboard');
-  await page.goto('/index.html#dive');
+  await page.goto('/journey.html#dive');
   await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
   await page.locator('#size summary').focus();
   const visited = new Set<string>();
@@ -476,7 +477,7 @@ test('by keyboard, every control that gets focus is on show', async ({ page, isM
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('the words of every depth and the way to the other pages are still there', async ({ page }) => {
-    await page.goto('/index.html');
+    await page.goto('/journey.html');
     for (const id of DEPTHS) await expect(page.locator(`#${id} h2`)).toBeVisible();
     await expect(page.locator('#doors a')).toHaveCount(3);
     for (const id of ['#sing', '#pull', '#lungs', '#blow', '#seen', '#picks', '[data-unit=car]']) await expect(page.locator(id), id).toBeHidden();

@@ -24,7 +24,7 @@ test('a whole visit asks no other site for anything, and stores nothing', async 
   page.on('pageerror', (e) => problems.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !(m.text().includes('404') && m.location().url.includes('/data/'))) problems.push(`${m.text()} ${m.location().url}`); });
   const stored = () => page.evaluate(() => localStorage.length + sessionStorage.length);
-  await page.goto('/index.html');
+  await page.goto('/journey.html');
   await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
   await walk(page);
   await toDepth(page, 'song');
@@ -51,7 +51,7 @@ test('a whole visit asks no other site for anything, and stores nothing', async 
 });
 
 test('no serious accessibility problems in the opening, or at any depth', async ({ page }) => {
-  await page.goto('/index.html');
+  await page.goto('/journey.html');
   await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
   await page.waitForTimeout(500);
   // The checker cannot see a drawn sea. dive.spec.ts measures its real pixels behind every word instead.
@@ -62,7 +62,7 @@ test('no serious accessibility problems in the opening, or at any depth', async 
 
 test('no serious accessibility problems, contrast included, with less motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/index.html');
+  await page.goto('/journey.html');
   await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
   for (const summary of await page.locator('.why summary').all()) await summary.click();
   expect(await serious(page)).toEqual([]);
@@ -97,10 +97,10 @@ for (const hash of ['#id=46009', '#tag=98129', '#id=1']) {
 
 test('the whole visit works from the keyboard', async ({ page, isMobile }) => {
   test.skip(isMobile, 'needs a keyboard');
-  await page.goto('/index.html');
+  await page.goto('/journey.html');
   await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
   await page.keyboard.press('Tab');
-  await expect(page.locator('#skip').getByRole('link').first()).toBeFocused();
+  await expect(page.locator('#all-games')).toBeFocused();
   await page.locator('#doors').getByRole('link', { name: 'Live map' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#map')).toHaveAttribute('data-ready', 'true');
@@ -109,7 +109,7 @@ test('the whole visit works from the keyboard', async ({ page, isMobile }) => {
     await page.keyboard.press('Tab');
     visited.push(await page.evaluate(() => document.activeElement?.id || document.activeElement?.textContent || ''));
   }
-  for (const id of ['The dive', 'Meet the whales', 'Research', 'show-tracks', 'show-areas', 'show-list', 'zoom-in', 'day', 'play', 'year']) expect(visited).toContain(id);
+  for (const id of ['Games', 'Meet the whales', 'Research', 'show-tracks', 'show-areas', 'show-list', 'zoom-in', 'day', 'play', 'year']) expect(visited).toContain(id);
   await page.locator('#menu').getByRole('link', { name: 'Meet the whales' }).focus();
   await page.keyboard.press('Enter');
   await page.locator('a[href="whale.html#id=46009"]').first().focus();
@@ -125,7 +125,7 @@ test('on a slow phone the opening is ready within three seconds and loads only w
   await phone.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (0.75 * 1024 * 1024) / 8 });
   await phone.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   const start = performance.now();
-  await page.goto('/index.html', { waitUntil: 'commit' });
+  await page.goto('/journey.html', { waitUntil: 'commit' });
   await expect(page.locator('#path')).toHaveAttribute('data-story', 'ready', { timeout: 10_000 });
   const seconds = (performance.now() - start) / 1000;
   console.log(`opening ready in ${seconds.toFixed(2)} s`);

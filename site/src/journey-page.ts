@@ -2,7 +2,6 @@ import './fonts.ts';
 import './styles.css';
 import './dive.css';
 import { byId, el } from './dom.ts';
-import { newHome } from './links.ts';
 import { mountStory } from './story.ts';
 
 /** Shorter screens, and visitors who prefer less motion, get each depth as an ordinary block. */
@@ -38,9 +37,4 @@ function start(): void {
     });
 }
 
-const moved = newHome(location.hash);
-if (moved) location.replace(moved); else start();
-addEventListener('hashchange', () => {
-  const to = newHome(location.hash);
-  if (to) location.replace(to);
-});
+start();

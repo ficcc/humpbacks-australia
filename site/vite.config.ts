@@ -13,6 +13,6 @@ export default defineConfig(({ mode }) => ({
     outDir: here('../dist'),
     emptyOutDir: true,
     assetsInlineLimit: 0,
-    rollupOptions: { input: ['index', 'map', 'whales', 'whale', 'research'].map((page) => here(`${page}.html`)) },
+    rollupOptions: { input: ['index', 'journey', 'map', 'whales', 'whale', 'research'].map((page) => here(`${page}.html`)) },
   },
 }));

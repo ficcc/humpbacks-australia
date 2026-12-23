@@ -4,97 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Humpback whales around Australia</title>
-<meta name="description" content="Follow a real humpback whale from Queensland to Antarctic waters, then dive in: find out how big whales are, how they catch lunch and what they sing. Free, sourced and updated daily.">
+<meta name="description" content="Meet a 3D humpback whale and find out what each part does, play games about how whales live, and follow a real whale to Antarctic waters. Free, sourced and updated daily.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#04161c">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
-<script type="module" src="./src/main.ts"></script>
+<script type="module" src="./src/front.ts"></script>
 </head>
 <body>
+<nav id="menu" aria-label="Main"><a href="index.html#games">Games</a> <a href="map.html">Live map</a> <a href="whales.html">Meet the whales</a> <a href="research.html">Research</a></nav>
 <main>
-  <section id="trip" aria-label="One whale’s journey">
-    <div id="stage" class="light">
-      <canvas id="path" aria-hidden="true"></canvas>
-      <div id="journey">
-        <div id="story" class="panel">
-          <h1 id="story-title">This whale left Queensland in October 2010.</h1>
-          <p id="story-text">Scientists tagged it off the Sunshine Coast. Scroll to go with it.</p>
-        </div>
-        <p id="origin" class="panel">A past journey, October 2010 to January 2011. Satellite tag 98129, Australian Antarctic Program and SCAR.</p>
-        <div id="skip"><a class="button" href="map.html">Skip to the map</a><a class="button" href="#dive">Skip to the dive</a></div>
-      </div>
-    </div>
-  </section>
-  <canvas id="sea" aria-hidden="true"></canvas>
-  <div id="dive">
-    <section id="size" class="depth" aria-labelledby="size-title"><div class="view">
-      <div class="say">
-        <h2 id="size-title">How big is a humpback?</h2>
-        <p>Pull the orange handle from the whale’s nose to its tail.</p>
-        <p id="broken" hidden>The games did not load. Reload the page to play.</p>
-        <div data-why="size"></div>
-      </div>
-      <div class="spot"></div>
-      <div id="rope" class="needs-js"><canvas id="units" aria-hidden="true"></canvas><input id="pull" type="range" min="0" max="100" value="0" aria-label="Pull from nose to tail"></div>
-      <div class="do needs-js">
-        <div class="buttons" role="group" aria-label="Measure with"><button type="button" data-unit="child" aria-pressed="true">Children</button><button type="button" data-unit="car" aria-pressed="false">Cars</button><button type="button" data-unit="bus" aria-pressed="false">Buses</button></div>
-        <p id="count" class="result" role="status"></p>
-      </div>
-    </div></section>
-    <section id="breath" class="depth" aria-labelledby="breath-title"><div class="view">
-      <div class="say">
-        <h2 id="breath-title">One breath lasts and lasts.</h2>
-        <p>Breathe normally. Tap the circle each time you breathe in.</p>
-        <div data-why="breath"></div>
-      </div>
-      <div class="spot" data-tilt="0.2"></div>
-      <div class="do needs-js"><button id="lungs" type="button">Breathe in</button><p id="breaths" class="result" role="status"></p></div>
-    </div></section>
-    <section id="lunch" class="depth" aria-labelledby="lunch-title"><div class="view">
-      <canvas id="krill" aria-hidden="true"></canvas>
-      <div class="say">
-        <h2 id="lunch-title">Catch lunch with bubbles.</h2>
-        <p>Krill are like tiny shrimps. Draw a ring of bubbles around them, and the whale will do the rest.</p>
-        <div data-why="lunch"></div>
-      </div>
-      <div id="pad"></div>
-      <div class="do needs-js"><p id="eaten" class="result" role="status"></p><div class="buttons"><button id="blow" type="button">Blow the ring for me</button><button id="more-krill" type="button" hidden>More krill</button></div></div>
-    </div></section>
-    <section id="tails" class="depth" aria-labelledby="tails-title"><div class="view">
-      <div class="say">
-        <h2 id="tails-title">Every tail is different.</h2>
-        <p>Scientists know whales by the pattern under the tail. Find the same whale.</p>
-        <div data-why="tails"></div>
-      </div>
-      <div id="seen" class="needs-js"><p class="small">Say you saw this tail (a drawing) at Hervey Bay.</p><div id="target"></div><p id="verdict" class="result" role="status"></p><button id="next-tail" type="button" hidden>Next tail</button></div>
-      <div id="picks" class="needs-js" role="group" aria-label="Which tail is the same whale?"></div>
-    </div></section>
-    <section id="song" class="depth" aria-labelledby="song-title"><div class="view">
-      <div class="say">
-        <h2 id="song-title">Down here, you listen.</h2>
-        <p>Scientists think only the males sing. One song can last from a few minutes to over twenty, and he can repeat it for hours.</p>
-        <div data-why="song"></div>
-      </div>
-      <div class="spot" data-tilt="0.42"></div>
-      <div class="do">
-        <button id="sing" class="needs-js" type="button">Play the song</button>
-        <canvas id="trace" aria-hidden="true"></canvas>
-        <p id="song-problem" class="warn" role="status" hidden></p>
-        <p class="small">Parts of a real humpback song, recorded near Antarctica in 2010 by <a href="research.html#source-song">Stimpert and others, CC BY 2.5</a>.</p>
-      </div>
-    </div></section>
-    <section id="up" class="depth" aria-labelledby="up-title"><div class="view">
-      <nav id="menu" aria-label="Main"><a href="index.html#dive">The dive</a> <a href="map.html">Live map</a> <a href="whales.html">Meet the whales</a> <a href="research.html">Research</a></nav>
-      <div class="say"><h2 id="up-title">Back up for air. Where next?</h2></div>
-      <div class="spot" data-tilt="-0.95"></div>
-      <nav id="doors" class="do" aria-label="Where next">
-        <a href="map.html"><svg viewBox="0 0 200 110" aria-hidden="true"><path fill="#1d6a74" d="M58 70 64 48 84 40 96 26 110 24 112 34 122 38 128 22 136 40 150 60 148 82 134 94 118 84 96 78 74 86 62 84Z"/><path fill="#1d6a74" d="M134 99h10l-3 8h-5Z"/><g fill="#ffb087"><circle cx="150" cy="62" r="6"/><circle cx="145" cy="82" r="4"/><circle cx="58" cy="62" r="4"/><circle cx="142" cy="46" r="3"/></g></svg><strong>Live map</strong><span id="door-now">See where people are spotting whales.</span><small id="door-note"></small></a>
-        <a href="whales.html"><span id="door-tail"></span><strong>Meet the whales</strong><span>Follow one whale’s real life story.</span></a>
-        <a href="research.html"><svg viewBox="0 0 200 110" aria-hidden="true"><path d="M100 34C84 22 62 20 40 26v62c22-6 44-4 60 8 16-12 38-14 60-8V26c-22-6-44-4-60 8Z" fill="#1d6a74"/><path d="M100 34v62M54 44c12-2 24-1 34 4M54 60c12-2 24-1 34 4M112 48c10-5 22-6 34-4M112 64c10-5 22-6 34-4" fill="none" stroke="#ffb087" stroke-width="4" stroke-linecap="round"/></svg><strong>What scientists know</strong><span>And how sure they are.</span></a>
-      </nav>
-    </div></section>
-  </div>
+  <h1>Meet the humpback whale.</h1>
+  <section id="games"><h2>Play and find out</h2></section>
+  <p><a href="journey.html">Start the journey</a></p>
 </main>
-<noscript><style>.needs-js, #trace, #krill, #units, #pad { display: none !important; }</style></noscript>
 </body>
 </html>

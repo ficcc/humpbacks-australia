@@ -181,7 +181,7 @@ export function mountDive(calm: boolean): void {
   follow();
   addEventListener('scroll', follow, { passive: true });
   document.addEventListener('visibilitychange', follow);
-  // main.ts chooses the layout on the same event, and was listening first.
+  // journey-page.ts chooses the layout on the same event, and was listening first.
   addEventListener('resize', () => {
     if (deep !== isDeep() || sizeNow() !== size) layout();
   });

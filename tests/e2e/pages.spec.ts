@@ -3,7 +3,7 @@ import { onDay } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => { await onDay(page, '2026-12-31'); });
 
-for (const [hash, path] of [['#map', '/map.html'], ['#whales', '/whales.html'], ['#research', '/research.html'], ['#sources', '/research.html#sources'], ['#fact-andrews-goff-2023', '/research.html#fact-andrews-goff-2023']] as const) {
+for (const [hash, path] of [['#map', '/map.html'], ['#whales', '/whales.html'], ['#research', '/research.html'], ['#sources', '/research.html#sources'], ['#dive', '/journey.html#dive'], ['#song', '/journey.html#song'], ['#fact-andrews-goff-2023', '/research.html#fact-andrews-goff-2023']] as const) {
   test(`the old link ${hash} still works, and Back does not bounce`, async ({ page, baseURL }) => {
     await page.goto('/whale.html#id=46009');
     await page.evaluate((to) => { location.href = `index.html${to}`; }, hash);
@@ -16,15 +16,24 @@ for (const [hash, path] of [['#map', '/map.html'], ['#whales', '/whales.html'], 
 
 test('every page has one main heading, its own title and the same menu', async ({ page }) => {
   const titles = new Set<string>();
-  for (const path of ['map.html', 'whales.html', 'research.html', 'whale.html#id=46009']) {
+  for (const path of ['index.html', 'map.html', 'whales.html', 'research.html', 'whale.html#id=46009']) {
     await page.goto(`/${path}`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-    await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveText(['The dive', 'Live map', 'Meet the whales', 'Research']);
-    await expect(page.locator('#menu [aria-current]')).toHaveCount(path.startsWith('whale.html') ? 0 : 1);
+    await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveText(['Games', 'Live map', 'Meet the whales', 'Research']);
+    await expect(page.locator('#menu [aria-current]')).toHaveCount(/^(index|whale)\.html/.test(path) ? 0 : 1);
     titles.add(await page.title());
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
-  expect(titles.size).toBe(4);
+  expect(titles.size).toBe(5);
+});
+
+test('Games, on any page, opens the front page at the games', async ({ page, baseURL }) => {
+  for (const path of ['map.html', 'research.html', 'whale.html#id=46009']) {
+    await page.goto(`/${path}`);
+    await page.locator('#menu').getByRole('link', { name: 'Games' }).click();
+    await expect(page).toHaveURL(`${baseURL}/index.html#games`);
+    await expect(page.locator('#games h2').first()).toBeInViewport();
+  }
 });
 
 test('the whole map, with its time slider, fits on the first screen', async ({ page }) => {

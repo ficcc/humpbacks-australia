@@ -67,7 +67,7 @@ test('every depth of the dive has a sourced fact', () => {
 });
 
 test('the page asks for the facts of every depth, and only those', () => {
-  const asked = [...readFileSync('site/index.html', 'utf8').matchAll(/data-why="([^"]*)"/g)].map((m) => m[1]!);
+  const asked = [...readFileSync('site/journey.html', 'utf8').matchAll(/data-why="([^"]*)"/g)].map((m) => m[1]!);
   expect(asked).toEqual([...DEPTHS]);
 });
 
