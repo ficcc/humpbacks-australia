@@ -24,7 +24,7 @@ for (const [i, id] of GAMES.entries()) {
   test(`the ${id} card opens its game, and Back returns to the card`, async ({ page }) => {
     await page.goto('/index.html');
     const cards = page.locator('#game-cards a');
-    await expect(cards).toHaveCount(GAMES.length);
+    await expect(cards).toHaveCount(GAMES.length + 1);
     await expect(cards.nth(i)).toHaveAttribute('href', `journey.html#${id}`);
     await cards.nth(i).click();
     await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
@@ -33,6 +33,17 @@ for (const [i, id] of GAMES.entries()) {
     await expect(cards.nth(i)).toBeInViewport();
   });
 }
+
+test('the sixth card opens the travelling song, and the dive has a way there too', async ({ page, baseURL }) => {
+  await page.goto('/index.html');
+  await page.locator('#game-cards a').nth(5).click();
+  await expect(page).toHaveURL(`${baseURL}/song.html`);
+  await expect(page.locator('#song')).toHaveAttribute('data-step', 'first');
+  await page.goto('/journey.html#song');
+  await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
+  await page.getByRole('link', { name: 'Follow a song across the sea' }).click();
+  await expect(page).toHaveURL(`${baseURL}/song.html`);
+});
 
 test('the journey can be started from its beginning', async ({ page, baseURL }) => {
   await page.goto('/index.html');
@@ -50,7 +61,7 @@ test('curious people can get to the map, the whales and the research', async ({ 
   await expect(more).toContainText('A general pattern from research, not live tracking.');
 });
 
-test('five cards leave no gap', async ({ page }) => {
+test('six cards leave no gap', async ({ page }) => {
   await page.goto('/index.html');
   const rows = await page.locator('#game-cards a').evaluateAll((cards) => {
     const byTop = new Map<number, number>();
@@ -501,7 +512,7 @@ test.describe('without JavaScript', () => {
       await expect(page.locator(`[data-part="${part}"] p`).first()).toBeVisible();
     }
     await expect(page.locator('#whale-still img')).toBeVisible();
-    await expect(page.locator('#game-cards a')).toHaveCount(5);
+    await expect(page.locator('#game-cards a')).toHaveCount(6);
     await expect(page.locator('button:visible')).toHaveCount(0);
   });
 });

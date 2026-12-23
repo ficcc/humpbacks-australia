@@ -9,6 +9,7 @@ A free website that shows where humpback whales are being seen around Australia,
 - **The front page**: a humpback in 3D to spin around. Tap a part to see what it does and how we know. Below it are the games. Devices without 3D get a picture and the same words.
 - **One whale's journey** (`journey.html`): a real path from Queensland to Antarctic waters, October 2010 to January 2011.
 - **The dive** (on the same page): scroll down from the surface through five depths. Measure a whale with a rope, count your breaths, catch krill in a ring of bubbles, match a tail and hear a real song. Each depth says how we know.
+- **The travelling song** (`song.html`): listen to real recordings from Queensland, near Antarctica and New Caledonia, work out whose song it is, then mix your own from real pieces.
 - **The living map** (`map.html`): sightings from iNaturalist and Happywhale, day by day. Past satellite tracks and the government's important areas can be switched on.
 - **Meet the whales** (`whales.html`) and their profiles: `whale.html#tag=98129` for a satellite-tagged whale, `whale.html#id=46009` for one recognised from photos.
 - **Research and sources** (`research.html`): what is known, how sure it is, and where it comes from.
@@ -48,7 +49,7 @@ GitHub can pause scheduled workflows in a repository with no activity for 60 day
 | `site/` | The website |
 | `shared/` | Types, dates, places and geometry used by both |
 
-To change a fact, edit `content/facts.json`, open the source, and update `checked`. The children's facts are in `content/dive.json` and `content/whale.json`, and their short wording is in `site/journey.html` and `site/index.html`. If the whale's shape changes, take its pictures again with `npx tsx scripts/card-pictures.ts`.
+To change a fact, edit `content/facts.json`, open the source, and update `checked`. The children's facts are in `content/dive.json`, `content/whale.json` and `content/travel.json`, and their short wording is in `site/journey.html`, `site/index.html` and `site/song.html`. If the whale's shape changes, take its pictures again with `npx tsx scripts/card-pictures.ts`. The pieces of the travelling song were cut once from four published recordings, with `layers/song_pieces.py`; the daily job never does this.
 
 Visitors who ask their device for less motion get the same words and activities on a still page. Nothing is collected from anyone, and no sound plays until it is asked for.
 

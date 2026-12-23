@@ -96,10 +96,10 @@ test('numbers we chose for the drawings are owned as ours', () => {
 test('the front page’s pictures are small, and no two are the same', () => {
   const folder = 'site/src/front/cards';
   const pictures = readdirSync(folder);
-  expect(pictures.toSorted()).toEqual(['breath', 'journey', 'lunch', 'size', 'song', 'tails', 'whale-computer', 'whale-phone'].map((n) => `${n}.jpg`));
+  expect(pictures.toSorted()).toEqual(['breath', 'journey', 'lunch', 'size', 'song', 'tails', 'travel', 'whale-computer', 'whale-phone'].map((n) => `${n}.jpg`));
   const sizes = pictures.map((name) => statSync(`${folder}/${name}`).size);
   for (const [i, size] of sizes.entries()) expect(size, pictures[i]).toBeLessThan(45_000);
-  expect(sizes.reduce((a, b) => a + b)).toBeLessThan(220_000);
+  expect(sizes.reduce((a, b) => a + b)).toBeLessThan(250_000);
   expect(new Set(pictures.map((name) => readFileSync(`${folder}/${name}`, 'base64'))).size).toBe(pictures.length);
 });
 

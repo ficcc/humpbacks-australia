@@ -72,6 +72,7 @@
 /* Song */
 #song .do { display: grid; gap: 12px; justify-items: start; width: min(440px, 100%); }
 .deep #song .do { width: min(440px, 100% - 2 * var(--edge)); }
+#song .two { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 #trace { width: 100%; height: 56px; }
 
 /* Surface */

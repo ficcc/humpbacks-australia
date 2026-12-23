@@ -36,6 +36,11 @@ test('a whole visit asks no other site for anything, and stores nothing', async 
   await page.locator('#sing').click();
   await page.waitForTimeout(500);
   expect(await stored()).toBe(0);
+  await page.goto('/song.html');
+  await page.locator('#places button').first().click();
+  await expect(page.locator('.bit.now')).toHaveCount(1);
+  await page.waitForTimeout(300);
+  expect(await stored()).toBe(0);
   await openMap(page);
   await page.locator('#show-tracks').click();
   await page.locator('#show-areas').click();
