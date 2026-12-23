@@ -3,17 +3,18 @@ import { seasons } from '../../shared/forecast.ts';
 import './fonts.ts';
 import './styles.css';
 import './forecast.css';
-import { loadIndex, loadWeeks } from './data.ts';
+import { loadIndex, loadLocked, loadWeeks } from './data.ts';
 import { byId, el } from './dom.ts';
 import { mountGame, mountScores } from './forecast/game.ts';
 
 async function start(): Promise<void> {
-  const [weeks, { status }] = await Promise.all([loadWeeks(), loadIndex()]);
-  const { settled } = seasons(todayInSydney(new Date()), status);
+  const [weeks, { status }, locked] = await Promise.all([loadWeeks(), loadIndex(), loadLocked()]);
+  const today = todayInSydney(new Date());
+  const world = { weeks, locked, status, today, seasons: seasons(today, status) };
   byId('trouble').hidden = true;
   byId('play').hidden = false;
-  mountGame({ weeks, settled });
-  mountScores({ weeks, settled });
+  mountGame(world);
+  mountScores(world);
   byId('game').dataset.ready = 'true';
 }
 

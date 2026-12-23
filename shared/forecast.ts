@@ -15,7 +15,7 @@ const NEAR_KM = 80;
 const LOOK_BACK = 3;
 const LEARN_FROM = 5;
 /** People upload photos late, so a week is only counted this long after it ends. */
-const WAIT_DAYS = 60;
+export const WAIT_DAYS = 60;
 
 export const PLACES = {
   'hervey-bay': { name: 'Hervey Bay', lat: -25, lon: 153 },

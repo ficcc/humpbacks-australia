@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import type { Findings } from '../../content/schema.ts';
-import type { Weeks } from '../../shared/forecast.ts';
+import { forecast, type Weeks } from '../../shared/forecast.ts';
 import { onDay } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => { await onDay(page, '2026-12-24'); });
@@ -303,5 +303,208 @@ for (const [width, height] of [[1920, 1080], [1366, 768], [768, 1024], [812, 375
     }
     await show(page).click();
     expect(await stray(page), 'with the answer').toEqual([]);
+  });
+}
+
+/* ---- The season nobody knows yet ---- */
+const fixture = JSON.parse(readFileSync('tests/fixtures/public/data/weeks.json', 'utf8')) as Weeks;
+const locked2027 = () => ({ 2027: { locked: '2027-05-01', ...forecast(fixture, 2027) } });
+const moreButtons = (page: Page) => page.getByRole('group', { name: 'Choose a season' }).getByRole('button');
+const ask2027 = (page: Page) => season(page, /^2027/).click();
+
+test('before the season, it gives chances and says it is a first version', async ({ page }) => {
+  await openGame(page);
+  await expect(moreButtons(page)).toHaveText(['2023', '2024', '2025', '2027: not yet!']);
+  await ask2027(page);
+  await expect(page.locator('#ask')).toHaveText('Nobody knows this one yet. When will people report humpbacks near Hervey Bay in 2027? Move the two flags to the first and last week.');
+  await setFlags(page, 8, 22);
+  await page.getByRole('button', { name: 'Show our forecast' }).click();
+  await expect(page.locator('#verdict')).toHaveText('We say yes to 15 of the 30 weeks.');
+  await expect(page.locator('#outcome')).toContainText('You and the forecast agree on all 30 weeks.');
+  await expect(page.locator('#outcome')).toContainText('This is a first version. It may still change until 1 May, when we lock it.');
+  const key = page.locator('#key li');
+  await expect(key).toHaveCount(4);
+  await expect(key.first()).toHaveText('All of the last three seasons had a report: another comes almost every time.');
+  await expect(key.nth(1)).toHaveText('Two did: about 8 times in 10.');
+  await expect(key.nth(2)).toHaveText('One did: about 1 time in 10.');
+  await expect(page.locator('#bars li').nth(8)).toHaveText('26 June: a report comes almost every time. We say yes.');
+  await expect(page.locator('#my-weeks')).toHaveCount(0);
+  // Brighter means more likely.
+  const bright = await page.locator('#said i').evaluateAll((all) => all.map((i) => Number(getComputedStyle(i).opacity)));
+  expect(bright[8]!).toBeGreaterThan(bright[0]! + 0.5);
+});
+
+test('after 1 May, a locked forecast says so, and one that is not still says it may change', async ({ page }) => {
+  await onDay(page, '2027-05-02', { published: '2027-04-20', locked: locked2027() });
+  await openGame(page);
+  await expect(moreButtons(page)).toHaveText(['2023', '2024', '2025', '2026', '2027: now!']);
+  await ask2027(page);
+  await page.getByRole('button', { name: 'Show what we know so far' }).click();
+  await expect(page.locator('#said-title')).toHaveText('Our forecast, locked on 1 May 2027. Brighter means more likely.');
+  await expect(page.locator('#verdict')).toHaveText('No weeks are counted yet.');
+  await expect(page.locator('#outcome')).toContainText('A week counts 60 days after it ends, so late reports can come in.');
+
+  await onDay(page, '2027-05-02', { published: '2027-04-20' });
+  await openGame(page);
+  await ask2027(page);
+  await page.getByRole('button', { name: 'Show what we know so far' }).click();
+  await expect(page.locator('#outcome')).toContainText('This is a first version. It may still change until we lock it.');
+  await expect(page.locator('#said-title')).not.toContainText('locked on');
+  await expect(page.locator('#my-weeks')).toHaveCount(0);
+});
+
+test('during the season, reports show at once but weeks are scored later, hits and misses alike', async ({ page }) => {
+  const so = async (day: string, published: string) => {
+    await onDay(page, day, { published, locked: locked2027() });
+    await openGame(page);
+    await ask2027(page);
+    await setFlags(page, 9, 23);
+    await page.getByRole('button', { name: 'Show what we know so far' }).click();
+  };
+  await so('2027-08-01', '2027-07-31');
+  await expect(page.locator('#bars li.some')).toHaveCount(5);
+  await expect(page.locator('#outcome')).toContainText('4 of the 30 weeks are counted');
+  expect(await scores(page)).toEqual([4, 4]);
+  // Week 8 is one we get wrong and week 9 one we get right. Each counts 60 days after it ends.
+  await so('2027-08-31', '2027-08-31');
+  expect(await scores(page)).toEqual([8, 8]);
+  await so('2027-09-01', '2027-09-01');
+  expect(await scores(page)).toEqual([9, 8]);
+  await expect(page.locator('#verdict')).toHaveText('You are ahead so far!');
+  await so('2027-09-08', '2027-09-08');
+  expect(await scores(page)).toEqual([10, 9]);
+  await expect(page.locator('#bars li').nth(8)).toHaveText('26 June: no reports. We said yes.');
+  await expect(page.locator('#bars li').nth(10)).toHaveText(/^10 July: \d reports? so far, not counted yet\. We said yes\.$/);
+});
+
+test('while a source is behind, it says which one', async ({ page }) => {
+  await onDay(page, '2027-10-01', { published: '2027-07-31', locked: locked2027() });
+  await openGame(page);
+  await ask2027(page);
+  await page.getByRole('button', { name: 'Show what we know so far' }).click();
+  await expect(page.locator('#outcome')).toContainText('4 of the 30 weeks are counted');
+  await expect(page.locator('#outcome')).toContainText('We are waiting for newer reports from Happywhale.');
+  await onDay(page, '2027-10-01', { published: '2027-09-30', lastSuccess: '2027-06-30', locked: locked2027() });
+  await openGame(page);
+  await ask2027(page);
+  await page.getByRole('button', { name: 'Show what we know so far' }).click();
+  await expect(page.locator('#outcome')).toContainText('We are waiting for newer reports from iNaturalist.');
+});
+
+test('from 27 November the season that is over is still being counted, and the next can be guessed', async ({ page }) => {
+  await onDay(page, '2027-11-27', { published: '2027-11-20', locked: locked2027() });
+  await openGame(page);
+  await expect(moreButtons(page)).toHaveText(['2023', '2024', '2025', '2026', '2027: still counting', '2028: not yet!']);
+  await ask2027(page);
+  await expect(page.locator('#ask')).toContainText('This season is over, but late reports are still coming in.');
+  await season(page, /^2028/).click();
+  await page.getByRole('button', { name: 'Show our forecast' }).click();
+  await expect(page.locator('#outcome')).toContainText('This is a first version.');
+});
+
+test('once it is settled, the season is a normal round, scored with the forecast we locked', async ({ page }) => {
+  const locked = locked2027();
+  // As if every older report had changed since: the locked forecast says no to every week.
+  locked[2027].counts['hervey-bay'] = Array<number>(30).fill(0);
+  await onDay(page, '2028-02-01', { published: '2028-02-01', locked });
+  await openGame(page);
+  await expect(moreButtons(page)).toHaveText(['2023', '2024', '2025', '2026', '2027', '2028: not yet!']);
+  await season(page, '2027').click();
+  await setFlags(page, 9, 23);
+  await show(page).click();
+  await expect(page.locator('#said-title')).toHaveText('Our forecast, locked on 1 May 2027');
+  expect(await scores(page)).toEqual([30, 15]);
+  await onDay(page, '2028-02-01', { published: '2028-02-01' });
+  await openGame(page);
+  await season(page, '2027').click();
+  await show(page).click();
+  await expect(page.locator('#said-title')).toHaveText('Our forecast, worked out afterwards from seasons before 2027. It was not locked in time.');
+});
+
+/* ---- A kept guess ---- */
+const link = '#guess=2027.eden.12.25';
+test('Keep my guess copies a link that brings it back, and nothing is stored or sent', async ({ page, context, baseURL }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: baseURL! });
+  const asked: string[] = [];
+  page.on('request', (r) => asked.push(`${r.url()} ${JSON.stringify(r.headers())} ${r.postData() ?? ''}`));
+  await openGame(page);
+  await expect(page.getByRole('button', { name: 'Keep my guess' })).toBeHidden();
+  await ask2027(page);
+  await place(page, 'Eden').click();
+  await setFlags(page, 12, 25);
+  await page.getByRole('button', { name: 'Keep my guess' }).click();
+  await expect(page.locator('#kept')).toContainText('Link copied.');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${baseURL}/forecast.html${link}`);
+  expect(page.url()).toBe(`${baseURL}/forecast.html${link}`);
+  await page.reload();
+  await expect(page.locator('#game')).toHaveAttribute('data-open', 'true');
+  await expect(page.locator('#ask')).toHaveText('This is the guess you kept for Eden in 2027.');
+  await expect(flag(page, 'First')).toHaveAttribute('aria-valuenow', '12');
+  await expect(flag(page, 'Last')).toHaveAttribute('aria-valuenow', '25');
+  await expect(page.locator('#verdict')).toContainText('We say yes to');
+  expect(asked.filter((a) => a.includes('guess'))).toEqual([]);
+  expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
+  expect(await context.cookies()).toEqual([]);
+  // A new guess is not the one in the address.
+  await flag(page, 'First').focus();
+  await page.keyboard.press('ArrowLeft');
+  expect(page.url()).toBe(`${baseURL}/forecast.html`);
+  await expect(page.locator('#ask')).toContainText('When will people report humpbacks near Eden in 2027?');
+});
+
+test('when copying is refused, the link is shown, ready to copy', async ({ page, baseURL }) => {
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('no')) } }); });
+  await openGame(page);
+  await ask2027(page);
+  await page.getByRole('button', { name: 'Keep my guess' }).click();
+  const box = page.getByRole('textbox', { name: 'Link to your guess' });
+  await expect(box).toHaveValue(`${baseURL}/forecast.html#guess=2027.hervey-bay.10.19`);
+  await expect(box).toBeFocused();
+  expect(await box.evaluate((i: HTMLInputElement) => i.value.slice(i.selectionStart!, i.selectionEnd!))).toBe(await box.inputValue());
+});
+
+test('a kept guess opens in its season, before, during and after', async ({ page }) => {
+  for (const [day, published, words] of [['2027-01-10', '2027-01-05', 'We say yes to'], ['2027-09-08', '2027-09-08', 'so far'], ['2027-12-10', '2027-12-08', 'so far'], ['2028-02-01', '2028-02-01', 'forecast']] as const) {
+    await onDay(page, day, { published, locked: day < '2027-05-01' ? {} : locked2027() });
+    await page.goto('/index.html');
+    await openGame(page, link);
+    await expect(page.locator('#game')).toHaveAttribute('data-open', 'true');
+    await expect(page.locator('#ask'), day).toHaveText('This is the guess you kept for Eden in 2027.');
+    await expect(page.locator('#verdict'), day).toContainText(words);
+  }
+});
+
+test('a broken link, or one for a season not on offer, opens the normal game', async ({ page }) => {
+  for (const hash of ['#guess=2027.eden.25.12', '#guess=2027.atlantis.1.2', '#guess=2031.eden.12.25', '#guess=2026.eden.12.25', '#guess=', '#%E0%A4%A']) {
+    await page.goto('/index.html');
+    await openGame(page, hash);
+    await isOpen(page, false);
+    await expect(page.locator('#ask'), hash).toContainText('near Hervey Bay in 2024?');
+  }
+});
+
+test('pasting a kept link into a page that is already open works', async ({ page }) => {
+  await openGame(page);
+  await page.evaluate((to) => { location.hash = to; }, link);
+  await expect(page.locator('#ask')).toHaveText('This is the guess you kept for Eden in 2027.');
+  await isOpen(page, true);
+});
+
+for (const [width, height] of [[1366, 768], [812, 375], [375, 812], [320, 568]] as const) {
+  test(`at ${width} by ${height} the coming season fits too`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'sizes are set here');
+    await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('no')) } }); });
+    await page.setViewportSize({ width, height });
+    await openGame(page);
+    await ask2027(page);
+    expect(await stray(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Show our forecast' }).click();
+    await page.getByRole('button', { name: 'Keep my guess' }).click();
+    expect(await stray(page)).toEqual([]);
+    await onDay(page, '2027-11-27', { published: '2027-11-20', locked: locked2027() });
+    await openGame(page);
+    await ask2027(page);
+    await page.getByRole('button', { name: 'Show what we know so far' }).click();
+    expect(await stray(page)).toEqual([]);
   });
 }

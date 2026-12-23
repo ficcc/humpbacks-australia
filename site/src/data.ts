@@ -1,4 +1,4 @@
-import type { Weeks } from '../../shared/forecast.ts';
+import type { Locked, Weeks } from '../../shared/forecast.ts';
 import type { Area, DataIndex, Encounter, Ring, Sighting, Track } from '../../shared/types.ts';
 
 const LAYERS = {
@@ -29,6 +29,8 @@ export const loadLayer = <K extends keyof Layers>(name: K): Promise<Layers[K]> =
 export const loadIndex = (): Promise<DataIndex> => getOnce('./data/index.json');
 /** How many well placed reports each forecast place had, by week. */
 export const loadWeeks = (): Promise<Weeks> => getOnce('./data/weeks.json');
+/** The forecasts fixed before their season began. */
+export const loadLocked = (): Promise<Locked> => getOnce(new URL('../../content/forecasts.json', import.meta.url).href);
 export const loadYear = (year: number): Promise<Sighting[]> => getOnce(`./data/sightings/${year}.json`);
 
 /** One recognised whale's history, or null when there is no such whale in the data. */

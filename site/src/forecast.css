@@ -27,7 +27,7 @@
 #seasons button[aria-pressed="true"] { background: var(--text); border-color: var(--text); }
 #moves { scroll-margin-bottom: 16px; }
 #moves button:disabled { opacity: 1; cursor: pointer; }
-#again { min-height: 54px; border-radius: 10px; font-size: 18px; }
+:is(#again, #keep) { min-height: 54px; border-radius: 10px; font-size: 18px; }
 #trouble { display: grid; gap: 12px; justify-items: start; }
 /* Only shown if the script never comes. */
 @media (scripting: enabled) { #no-game { animation: appear 1ms 3s backwards; } }
@@ -52,9 +52,17 @@
 #said i { height: 26px; border-radius: 4px; background: rgb(127 224 236 / .16); }
 #said i.yes { background: var(--aqua); }
 
-#answer { display: grid; gap: 16px; }
+#bars li.early { opacity: .55; }
+#key { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 17px; line-height: 1.35; }
+#key li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; }
+#key i { height: 16px; margin-top: 4px; border-radius: 4px; background: var(--aqua); }
+#kept { display: grid; gap: 10px; max-width: 58ch; }
+#kept:empty { display: none; }
+#kept input { width: 100%; }
+
+#answer { display: grid; scroll-margin-top: 12px; gap: 16px; }
 #verdict { font-size: clamp(27px, 2.8vw, 38px); outline-offset: 6px; }
-#more { display: grid; gap: 12px; }
+#outcome { display: grid; gap: 12px; }
 .tally { display: flex; flex-wrap: wrap; align-items: end; gap: 4px 28px; color: var(--quiet); }
 .tally p { line-height: 1.25; }
 .tally b { display: block; font: 400 48px/1 var(--serif); }
