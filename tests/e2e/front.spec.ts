@@ -24,7 +24,7 @@ for (const [i, id] of GAMES.entries()) {
   test(`the ${id} card opens its game, and Back returns to the card`, async ({ page }) => {
     await page.goto('/index.html');
     const cards = page.locator('#game-cards a');
-    await expect(cards).toHaveCount(GAMES.length + 1);
+    await expect(cards).toHaveCount(GAMES.length + 2);
     await expect(cards.nth(i)).toHaveAttribute('href', `journey.html#${id}`);
     await cards.nth(i).click();
     await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
@@ -61,8 +61,10 @@ test('curious people can get to the map, the whales and the research', async ({ 
   await expect(more).toContainText('A general pattern from research, not live tracking.');
 });
 
-test('six cards leave no gap', async ({ page }) => {
+test('seven cards leave no gap, and the last leads to the forecast', async ({ page }) => {
   await page.goto('/index.html');
+  await expect(page.locator('#game-cards a')).toHaveCount(7);
+  await expect(page.locator('#game-cards a').last()).toHaveAttribute('href', 'forecast.html');
   const rows = await page.locator('#game-cards a').evaluateAll((cards) => {
     const byTop = new Map<number, number>();
     for (const card of cards) { const b = card.getBoundingClientRect(); byTop.set(Math.round(b.top), Math.max(byTop.get(Math.round(b.top)) ?? 0, b.right)); }
@@ -511,7 +513,7 @@ test.describe('without JavaScript', () => {
       await expect(page.locator(`[data-part="${part}"] p`).first()).toBeVisible();
     }
     await expect(page.locator('#whale-still img')).toBeVisible();
-    await expect(page.locator('#game-cards a')).toHaveCount(6);
+    await expect(page.locator('#game-cards a')).toHaveCount(7);
     await expect(page.locator('button:visible')).toHaveCount(0);
   });
 });

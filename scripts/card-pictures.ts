@@ -12,6 +12,7 @@ const CARDS: Record<string, { view: View; open?: 1; bubbles?: true }> = {
   lunch: { view: [1.05, 0.02, 9.6, 4.1, -0.4, 0], open: 1 },
   tails: { view: [-1.1, -0.95, 7, -4.6, 0.1, 0.1] },
   song: { view: [0.6, -0.3, 12.5, 0.7, -0.5, 0] },
+  forecast: { view: [0.35, 0.1, 13, 0.4, 0.2, 0] },
   travel: { view: [2.5, 0.45, 15.5, 0, -0.2, 0] },
 };
 const only = process.argv.slice(2);

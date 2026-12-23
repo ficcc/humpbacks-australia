@@ -41,6 +41,14 @@ test('a whole visit asks no other site for anything, and stores nothing', async 
   await expect(page.locator('.bit.now')).toHaveCount(1);
   await page.waitForTimeout(300);
   expect(await stored()).toBe(0);
+  await page.goto('/forecast.html');
+  await page.getByRole('button', { name: 'Show what happened' }).click();
+  await page.getByRole('button', { name: /^2027/ }).click();
+  await page.getByRole('button', { name: 'Show our forecast' }).click();
+  await page.getByRole('button', { name: 'Keep my guess' }).click();
+  await expect(page).toHaveURL(/#guess=2027/);
+  await walk(page);
+  expect(await stored()).toBe(0);
   await openMap(page);
   await page.locator('#show-tracks').click();
   await page.locator('#show-areas').click();
@@ -102,6 +110,21 @@ for (const path of ['/whales.html', '/research.html']) {
     expect(await serious(page)).toEqual([]);
   });
 }
+
+test('no serious accessibility problems on the forecast, before and after an answer, and for the coming season', async ({ page }) => {
+  await page.goto('/forecast.html');
+  await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true');
+  for (const summary of await page.locator('.why summary').all()) await summary.click();
+  expect(await serious(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Show what happened' }).click();
+  await expect(page.getByRole('button', { name: 'Next place' })).toBeEnabled();
+  await page.waitForTimeout(500);
+  expect(await serious(page)).toEqual([]);
+  await page.getByRole('button', { name: /^2027/ }).click();
+  await page.getByRole('button', { name: 'Show our forecast' }).click();
+  await expect(page.getByRole('button', { name: 'Next place' })).toBeEnabled();
+  expect(await serious(page)).toEqual([]);
+});
 
 test('no serious accessibility problems on the map, its card and its list', async ({ page }) => {
   await openMap(page);

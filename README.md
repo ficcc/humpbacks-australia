@@ -10,6 +10,7 @@ A free website that shows where humpback whales are being seen around Australia,
 - **One whale's journey** (`journey.html`): a real path from Queensland to Antarctic waters, October 2010 to January 2011.
 - **The dive** (on the same page): scroll down from the surface through five depths. Measure a whale with a rope, count your breaths, catch krill in a ring of bubbles, match a tail and hear a real song. Each depth says how we know.
 - **The travelling song** (`song.html`): listen to real recordings from Queensland, near Antarctica and New Caledonia, work out whose song it is, then mix your own from real pieces.
+- **Beat the forecast** (`forecast.html`): guess when people report humpbacks near five places, then see our own forecast and what really happened. Each season’s forecast is locked on 1 May and marked in public. Below it are two things we found in the reports ourselves.
 - **The living map** (`map.html`): sightings from iNaturalist and Happywhale, day by day. Past satellite tracks and the government's important areas can be switched on.
 - **Meet the whales** (`whales.html`) and their profiles: `whale.html#tag=98129` for a satellite-tagged whale, `whale.html#id=46009` for one recognised from photos.
 - **Research and sources** (`research.html`): what is known, how sure it is, and where it comes from.
@@ -36,6 +37,8 @@ Checks: `npm run typecheck`, `npm test`, `npm run e2e` (browser tests) and `npm 
 ## How it updates
 
 A GitHub workflow runs once a day. It collects new records, tests them, replaces the `data` branch, and publishes the site. If a source cannot be reached, or suddenly sends far fewer records, the last good copy stays up, the page says how old it is, and the run is marked as failed so the owner is told.
+
+The same run counts well placed reports by week for the forecast page. The first good run from 1 May each year also saves that season’s forecast in `content/forecasts.json`. Never edit that file: it is what makes the forecast fair. The sums are in `shared/forecast.ts`. Our own findings were worked out once with `npx tsx scripts/findings.ts <data folder>`. If you run it again, update the words in `site/forecast.html` too.
 
 GitHub can pause scheduled workflows in a repository with no activity for 60 days. If the page says its data is old, open the Actions tab and switch the workflow back on.
 

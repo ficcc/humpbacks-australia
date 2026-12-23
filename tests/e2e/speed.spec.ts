@@ -42,6 +42,16 @@ test('the opening of the journey is ready within three seconds and loads only wh
   expect(asked.some((p) => p.includes('opening-track'))).toBe(true);
 });
 
+test('the forecast page is ready within three seconds, and never loads the reports themselves', async ({ page }) => {
+  const { asked, seconds } = await slowPhone(page);
+  await page.goto('/forecast.html', { waitUntil: 'commit' });
+  await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true', { timeout: 10_000 });
+  const ready = seconds();
+  console.log(`forecast page ready in ${ready.toFixed(2)} s`);
+  expect(ready).toBeLessThan(3);
+  expect(asked.filter((p) => /\/(sightings|whales)\/|areas-|tracks-|land-|\.mp3/.test(p))).toEqual([]);
+});
+
 test('the song page is ready within three seconds, and asks for no sound', async ({ page }) => {
   const { asked, seconds } = await slowPhone(page);
   await page.goto('/song.html', { waitUntil: 'commit' });
