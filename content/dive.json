@@ -1,0 +1,89 @@
+{
+  "size": {
+    "facts": [
+      {
+        "id": "dive-size",
+        "text": "Humpbacks grow to about 15 metres long and about 40 tonnes in weight.",
+        "authors": "Australian Antarctic Program",
+        "title": "Humpback whales",
+        "url": "https://www.antarctica.gov.au/about-antarctica/animals/whales/humpback-whale/",
+        "where": "Opening section",
+        "label": "Government or official data",
+        "checked": "2026-12-23"
+      }
+    ],
+    "ours": "We chose the sizes to compare: a child 1.4 m tall, a car 4.5 m long and a bus 12.5 m long."
+  },
+  "breath": {
+    "facts": [
+      {
+        "id": "dive-breath",
+        "text": "A humpback can stay under for around 10 to 15 minutes on a typical dive.",
+        "authors": "Queensland Government",
+        "title": "Whales",
+        "url": "https://www.qld.gov.au/environment/plants-animals/animals/discovering-wildlife/marine-mammals/whales",
+        "where": "Humpback whale section",
+        "label": "Government or official data",
+        "checked": "2026-12-23"
+      }
+    ],
+    "ours": "We count your breaths over a dive of 12 minutes."
+  },
+  "lunch": {
+    "facts": [
+      {
+        "id": "dive-bubbles",
+        "text": "In 2020, humpbacks were seen making bubble nets off east Australia for the first time. A whale blows bubbles while it swims in a tight circle, and the net closes around its food.",
+        "authors": "Pirotta and others",
+        "year": 2022,
+        "title": "Humpback Whales Have Super Feeding Events in Australian Waters",
+        "url": "https://kids.frontiersin.org/articles/10.3389/frym.2022.713720",
+        "where": "Catching Dinner in A Net Made of Bubbles. Written for children by the scientists",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-23"
+      },
+      {
+        "id": "dive-krill",
+        "text": "Krill are small animals like shrimps. Off Eden, in New South Wales, whales that found krill near the surface spent most of their time feeding.",
+        "authors": "Owen and others",
+        "year": 2015,
+        "title": "Effect of prey type on the fine-scale feeding behaviour of migrating east Australian humpback whales",
+        "url": "https://doi.org/10.3354/meps11551",
+        "where": "Abstract",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-23"
+      }
+    ]
+  },
+  "tails": {
+    "facts": [
+      {
+        "id": "dive-tails",
+        "text": "The colours, shape and scars of a humpback’s tail are unique to each whale. Scientists use them like fingerprints.",
+        "authors": "NOAA Fisheries",
+        "title": "Humpback Whale",
+        "url": "https://www.fisheries.noaa.gov/species/humpback-whale",
+        "where": "Appearance",
+        "label": "Government or official data",
+        "checked": "2026-12-23"
+      }
+    ],
+    "ours": "These tails are our drawings, not real whales."
+  },
+  "song": {
+    "facts": [
+      {
+        "id": "dive-song",
+        "text": "Songs last from a few minutes to over twenty minutes, and are repeated for hours. Scientists believe only the males sing.",
+        "authors": "Stimpert and others",
+        "year": 2012,
+        "title": "Humpback Whale Song and Foraging Behavior on an Antarctic Feeding Ground",
+        "url": "https://doi.org/10.1371/journal.pone.0051214",
+        "where": "Introduction",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-23"
+      }
+    ],
+    "ours": "The recording is parts of one humpback’s song, from the same study. It was made near Antarctica in 2010, not in Australia."
+  }
+}

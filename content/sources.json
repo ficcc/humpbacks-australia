@@ -43,5 +43,14 @@
     "licence": "Public domain",
     "licenceUrl": "https://www.naturalearthdata.com/about/terms-of-use/",
     "url": "https://www.naturalearthdata.com"
+  },
+  {
+    "id": "song",
+    "name": "Humpback song recording",
+    "use": "The song in the dive. It is parts of one humpback’s song, picked by the scientists, recorded near the Antarctic Peninsula in May 2010. They made the low notes stronger. We converted the file to MP3 and made it a little quieter.",
+    "credit": "Stimpert A, Peavey L, Friedlaender A, Nowacek D (2012). Humpback Whale Song and Foraging Behavior on an Antarctic Feeding Ground, Acoustic File S1. PLOS ONE. https://doi.org/10.1371/journal.pone.0051214",
+    "licence": "CC BY 2.5",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.5/",
+    "url": "https://commons.wikimedia.org/wiki/File:Humpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga"
   }
 ]

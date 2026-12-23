@@ -29,3 +29,24 @@ export interface DataSource {
   licenceUrl: string;
   url: string;
 }
+
+/** The depths of the dive that teach something, from the top down. */
+export const DEPTHS = ['size', 'breath', 'lunch', 'tails', 'song'] as const;
+export type Depth = (typeof DEPTHS)[number];
+
+export interface DiveFact {
+  id: string;
+  /** What the source tells us, in words a child can read. */
+  text: string;
+  authors: string;
+  /** Left out for web pages with no date. */
+  year?: number;
+  title: string;
+  url: string;
+  where: string;
+  label: (typeof LABELS)[number];
+  checked: string;
+}
+
+/** `ours` owns up to numbers and drawings that are ours, not a scientist's. */
+export type DiveContent = Record<Depth, { facts: DiveFact[]; ours?: string }>;

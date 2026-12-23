@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { exactDay, todayInSydney } from '../../shared/dates.ts';
-import { LABELS, TOPICS, type DataSource, type Fact } from '../../content/schema.ts';
+import { DEPTHS, LABELS, TOPICS, type DataSource, type DiveContent, type Fact } from '../../content/schema.ts';
 
 const read = <T>(name: string) => JSON.parse(readFileSync(`content/${name}.json`, 'utf8')) as T;
 const facts = read<Fact[]>('facts');
@@ -34,7 +34,7 @@ test('every "right now" statement has its fact', () => {
 });
 
 test('every data source has a credit, a licence and links', () => {
-  expect(sources.map((s) => s.id)).toEqual(expect.arrayContaining(['inat', 'happywhale', 'tracks', 'areas', 'land']));
+  expect(sources.map((s) => s.id)).toEqual(expect.arrayContaining(['inat', 'happywhale', 'tracks', 'areas', 'land', 'song']));
   for (const s of sources) {
     expect(s.credit, s.id).toMatch(/\S/);
     expect(s.licence, s.id).toMatch(/\S/);
@@ -46,4 +46,34 @@ test('datasets are credited to the people who made them, as their own citations 
   const credit = (id: string) => sources.find((s) => s.id === id)!.credit;
   for (const name of ['Ropert-Coudert', 'Reisinger', 'Hindell', '2020', 'Standardized Data from the Retrospective Analysis of Antarctic Tracking Data Project']) expect(credit('tracks')).toContain(name);
   for (const sea of ['South Pacific Ocean', 'Indian Ocean', 'Southern Ocean']) expect(credit('happywhale')).toContain(`Humpback whale in ${sea}`);
+});
+
+test('every depth of the dive has a sourced fact', () => {
+  const dive = read<DiveContent>('dive');
+  expect(Object.keys(dive).sort()).toEqual([...DEPTHS].sort());
+  const ids = Object.values(dive).flatMap(({ facts: list }) => list.map((f) => f.id));
+  expect(new Set(ids).size).toBe(ids.length);
+  for (const depth of DEPTHS) {
+    expect(dive[depth].facts.length, depth).toBeGreaterThan(0);
+    for (const f of dive[depth].facts) {
+      for (const key of ['id', 'text', 'authors', 'title', 'where'] as const) expect(f[key], `${f.id} ${key}`).toMatch(/\S/);
+      expect(f.url, f.id).toMatch(/^https:\/\//);
+      expect(LABELS).toContain(f.label);
+      if (f.year !== undefined) expect(f.year).toBeGreaterThan(1950);
+      expect(exactDay(f.checked), f.id).toBe(f.checked);
+      expect(f.checked <= todayInSydney(new Date()), `${f.id} checked in the future`).toBe(true);
+    }
+  }
+});
+
+test('the page asks for the facts of every depth, and only those', () => {
+  const asked = [...readFileSync('site/index.html', 'utf8').matchAll(/data-why="([^"]*)"/g)].map((m) => m[1]!);
+  expect(asked).toEqual([...DEPTHS]);
+});
+
+test('numbers we chose for the drawings are owned as ours', () => {
+  const dive = read<DiveContent>('dive');
+  for (const n of ['1.4 m', '4.5 m', '12.5 m']) expect(dive.size.ours).toContain(n);
+  expect(dive.breath.ours).toContain('12 minutes');
+  expect(dive.tails.ours).toContain('drawings');
 });
