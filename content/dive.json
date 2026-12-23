@@ -5,9 +5,9 @@
         "id": "dive-size",
         "text": "Humpbacks grow to about 15 metres long and about 40 tonnes in weight.",
         "authors": "Australian Antarctic Program",
-        "title": "Humpback whales",
+        "title": "Humpback whale",
         "url": "https://www.antarctica.gov.au/about-antarctica/animals/whales/humpback-whale/",
-        "where": "Opening section",
+        "where": "Physical description and related species",
         "label": "Government or official data",
         "checked": "2026-12-23"
       }
@@ -20,7 +20,7 @@
         "id": "dive-breath",
         "text": "A humpback can stay under for around 10 to 15 minutes on a typical dive.",
         "authors": "Queensland Government",
-        "title": "Whales",
+        "title": "Whales (Humpback)",
         "url": "https://www.qld.gov.au/environment/plants-animals/animals/discovering-wildlife/marine-mammals/whales",
         "where": "Humpback whale section",
         "label": "Government or official data",
@@ -59,7 +59,7 @@
     "facts": [
       {
         "id": "dive-tails",
-        "text": "The colours, shape and scars of a humpback’s tail are unique to each whale. Scientists use them like fingerprints.",
+        "text": "The colour pattern under a humpback’s tail, together with its shape and any scars, is different for every whale. Scientists use it like a fingerprint.",
         "authors": "NOAA Fisheries",
         "title": "Humpback Whale",
         "url": "https://www.fisheries.noaa.gov/species/humpback-whale",
@@ -84,6 +84,6 @@
         "checked": "2026-12-23"
       }
     ],
-    "ours": "The recording is parts of one humpback’s song, from the same study. It was made near Antarctica in 2010, not in Australia."
+    "ours": "The recording is parts of real humpback song, from the same study. It was made near Antarctica in 2010, not in Australia."
   }
 }
