@@ -13,6 +13,10 @@ export default defineConfig(({ mode }) => ({
     outDir: here('../dist'),
     emptyOutDir: true,
     assetsInlineLimit: 0,
-    rollupOptions: { input: ['index', 'journey', 'map', 'whales', 'whale', 'research'].map((page) => here(`${page}.html`)) },
+    rollupOptions: {
+      input: ['index', 'journey', 'map', 'whales', 'whale', 'research'].map((page) => here(`${page}.html`)),
+      // Keeps the licence notice of the 3D library.
+      output: { comments: { legal: true } },
+    },
   },
 }));

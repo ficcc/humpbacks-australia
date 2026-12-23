@@ -360,6 +360,12 @@ test('the whale rests when it is out of sight', async ({ page }) => {
   await expect.poll(() => number(page, 'frames')).toBeGreaterThan(rested);
 });
 
+test('the 3D code still says who wrote it, as its licence asks', async ({ page }) => {
+  const code = page.waitForResponse('**/assets/scene-*.js');
+  await page.goto('/index.html');
+  expect(await (await code).text()).toMatch(/Copyright.{0,40}Three\.js Authors/i);
+});
+
 test('if the 3D code cannot be loaded the page goes on without it', async ({ page }) => {
   await page.route('**/assets/scene-*.js', (route) => route.abort());
   await page.goto('/index.html');
