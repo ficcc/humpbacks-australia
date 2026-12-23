@@ -505,3 +505,15 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('button:visible')).toHaveCount(0);
   });
 });
+
+test('the dots are on the whale from the moment they appear', async ({ page }) => {
+  await page.addInitScript(() => {
+    new MutationObserver((_, me) => {
+      if (document.querySelector<HTMLElement>('#meet')?.dataset.whale !== 'ready') return;
+      me.disconnect();
+      document.documentElement.dataset.first = [...document.querySelectorAll<HTMLElement>('#dots button')].filter((d) => !d.style.transform).length.toString();
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-whale'] });
+  });
+  await openWhale(page);
+  await expect(page.locator('html')).toHaveAttribute('data-first', '0');
+});

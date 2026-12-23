@@ -139,8 +139,8 @@ export function mountExplore(calm: boolean): Explore {
     choose,
     attach(got) {
       scene = got;
-      scene.onFrame = place;
-      show('ready');
+      // The dots are shown once the first picture says where they go.
+      scene.onFrame = () => { place(); show('ready'); scene!.onFrame = place; };
       if (now) { scene.look(now); act.hidden = !items.get(now)!.dataset.act; }
     },
     detach() {
