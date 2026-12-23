@@ -7,7 +7,7 @@ const TO = 'site/src/front/cards';
 /** Turn, tilt and distance of the camera, then the point it looks at. */
 const CARDS: Record<string, { view: View; open?: 1; bubbles?: true }> = {
   size: { view: [0.06, 0.04, 17, -0.2, -0.5, 0] },
-  breath: { view: [0.9, 0.42, 12.5, 1.8, 1.9, 0], bubbles: true },
+  breath: { view: [0.9, 0.42, 14, 1.7, 1.2, 0], bubbles: true },
   lunch: { view: [1.05, 0.02, 9.6, 4.1, -0.4, 0], open: 1 },
   tails: { view: [-1.1, -0.95, 7, -4.6, 0.1, 0.1] },
   song: { view: [0.6, -0.3, 12.5, 0.7, -0.5, 0] },
