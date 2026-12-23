@@ -34,6 +34,7 @@ export function makeMixer(singing: Singing, line: HTMLElement): HTMLElement {
       const longer = add(mine, id!);
       say(line, longer === mine ? FULL : '');
       change(longer);
+      if (!line.hidden) line.scrollIntoView({ block: 'nearest' });
       singing.play({ key: 'taste', ids: [id!], tiles: [tile], most: TASTE });
     });
     return tile;

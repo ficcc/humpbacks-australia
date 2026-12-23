@@ -15,6 +15,8 @@ import { mountWhys } from './why.ts';
 
 const PLAY = 'M7 4v16l13-8z';
 const STOP = 'M6 6h12v12H6z';
+/** A second tap this soon after Next or an answer was meant for what was there before. */
+const SETTLE_MS = 500;
 function icon(): { svg: SVGElement; shape: SVGElement } {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   const shape = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -38,6 +40,7 @@ function start(): void {
   loadLayer('land').then(map.land, () => {});
 
   let now = 0;
+  let changed = -SETTLE_MS;
   let places = new Map<Place, { button: HTMLButtonElement; shape: SVGElement }>();
   let rows = new Map<Place, { title: HTMLElement; tiles: HTMLButtonElement[] }>();
   let picks: HTMLElement | null = null;
@@ -61,7 +64,10 @@ function start(): void {
     const { name, when } = SONGS[place];
     const { svg, shape } = icon();
     const button = el('button', { type: 'button', class: 'place', 'data-place': place }, el('i', {}, svg), el('span', {}, name, el('br'), when));
-    button.addEventListener('click', () => { singing.toggle(wholeSong(place)); listened(place); });
+    button.addEventListener('click', () => {
+      if (singing.playing()?.place === place) singing.stop();
+      else { singing.play(wholeSong(place)); listened(place); }
+    });
     places.set(place, { button, shape });
     return button;
   }
@@ -71,7 +77,9 @@ function start(): void {
     const tiles: HTMLButtonElement[] = [];
     const bits = piecesOf(place).map((id, i) => {
       if (!id) return el('span', { class: 'bit none' });
-      const tile = pieceButton(id, `Piece ${i + 1} of the song from ${name}, ${when}`);
+      const label = `Piece ${i + 1} of the song from ${name}, ${when}`;
+      const tile = pieceButton(id, label);
+      tile.dataset.label = label;
       tile.addEventListener('click', () => { singing.toggle({ key: id, place, ids: [id], tiles: [tile] }); listened(place); });
       tiles.push(tile);
       return tile;
@@ -87,7 +95,10 @@ function start(): void {
         : el('button', { type: 'button', class: 'pick' }, el('span', {}, `${SONGS[choice.song].name}, ${SONGS[choice.song].when}`),
           el('span', { class: 'bits' }, ...piecesOf(choice.song).map((id) => piecePicture(id!))));
       button.addEventListener('click', () => {
+        if (picks!.dataset.solved) return;
         if (i !== right) { button.classList.add('no'); say(line, hint); return; }
+        picks!.dataset.solved = 'true';
+        changed = performance.now();
         for (const [j, b] of buttons.entries()) { b.classList.toggle('yes', j === right); b.classList.toggle('no', j !== right); }
         say(line, box.querySelector('.answer')!.textContent!);
         colour(step);
@@ -112,6 +123,7 @@ function start(): void {
   function show(index: number, moved = true): void {
     singing.stop();
     now = index;
+    changed = performance.now();
     const step = STEPS[index]!;
     const box = section(step);
     heard.clear();
@@ -148,14 +160,15 @@ function start(): void {
   }
   /** Every button says what tapping it will do now. */
   function agree(): void {
-    const key = singing.playing()?.key;
+    const act = singing.playing();
     for (const [place, { button, shape }] of places) {
-      const on = key === place;
+      const on = act?.place === place;
       shape.setAttribute('d', on ? STOP : PLAY);
       button.classList.toggle('on', on);
       button.classList.toggle('found', heard.has(place));
       button.setAttribute('aria-label', `${on ? 'Stop' : 'Listen'}: ${SONGS[place].name}, ${SONGS[place].when}`);
     }
+    for (const { tiles } of rows.values()) for (const t of tiles) t.setAttribute('aria-label', `${act?.key === t.dataset.id ? 'Stop: ' : ''}${t.dataset.label!}`);
   }
   function settle(): void {
     for (const [place, { button }] of places) {
@@ -166,6 +179,7 @@ function start(): void {
 
   singing.onChange((state) => {
     say(problem, state === 'failed' ? 'That sound could not be played. Check your connection, then try again.' : '');
+    if (state === 'failed') bringUp(problem);
     const place = singing.playing()?.place;
     if (place) heard.add(place);
     agree();
@@ -176,8 +190,9 @@ function start(): void {
     const place = singing.playing()?.place;
     if (place && places.has(place)) map.ring(place, loud);
   };
-  onward.addEventListener('click', () => { show(now + 1); });
-  back.addEventListener('click', () => { show(now - 1); });
+  const go = (by: 1 | -1) => { if (performance.now() - changed >= SETTLE_MS) show(now + by); };
+  onward.addEventListener('click', () => { go(1); });
+  back.addEventListener('click', () => { go(-1); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) singing.stop(); });
   addEventListener('pagehide', () => { singing.stop(); });
   show(0, false);

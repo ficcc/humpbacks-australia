@@ -56,7 +56,7 @@ button.bit:hover { background: rgb(255 255 255 / .16); }
 #onward { display: flex; flex-wrap: wrap; gap: 12px; }
 #onward > p { flex: 1 0 100%; }
 #onward:not(:has(> :not([hidden]))) { display: none; }
-#next { scroll-margin-bottom: 16px; }
+#next, #say, #problem { scroll-margin-bottom: 16px; }
 .picks { scroll-margin-bottom: 16px; }
 #next, .go { min-height: 54px; padding: 13px 28px; border-radius: 10px; border-color: var(--coral); background: var(--coral); color: var(--deep); font-size: 20px; }
 :is(#next, .go):hover { background: #ffc6a8; }
@@ -114,6 +114,11 @@ button.bit:hover { background: rgb(255 255 255 / .16); }
   .place { --r: 29px; }
   .bit { height: 60px; }
 }
+/* On a short phone the mix and its pieces need the whole screen, so the map scrolls away. */
+@media (max-width: 560px) and (max-height: 700px) and (orientation: portrait) {
+  html:has(#song.playing[data-step="mix"]) { scroll-padding-top: 8px; }
+  #song.playing[data-step="mix"] #stage { position: relative; }
+}
 @media (max-width: 560px) {
   #song { font-size: 17.5px; }
   #panel { gap: 14px; }
@@ -127,5 +132,8 @@ button.bit:hover { background: rgb(255 255 255 / .16); }
   #tray { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   #tray .bit { height: 48px; }
   #line { gap: 4px; }
+  .row { gap: 8px; }
+  .row button { padding-inline: 18px; font-size: 18px; }
+  .row .soft { padding-inline: 14px; }
   #line .bit { height: 52px; }
 }

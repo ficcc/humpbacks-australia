@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { onDay } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => { await onDay(page, '2026-12-31'); });
@@ -17,6 +17,12 @@ async function openSong(page: Page): Promise<void> {
 const place = (page: Page, name: string) => page.locator('#places').getByRole('button', { name });
 const pieces = (page: Page) => page.locator('.step.on .song button.bit');
 const next = (page: Page) => page.locator('#next');
+/** Next and Go back ignore a tap that comes right after the page changed. */
+const PAUSE = 600;
+async function goOn(page: Page, button: '#next' | '#back' = '#next'): Promise<void> {
+  await page.waitForTimeout(PAUSE);
+  await page.locator(button).click();
+}
 const sounding = (page: Page) => page.locator('.bit.now');
 /** How much of a piece has been drawn as it plays, 0 to 100. */
 const drawn = async (page: Page) => Number.parseFloat(await sounding(page).first().evaluate((b: HTMLElement) => b.style.getPropertyValue('--p')).catch(() => '0')) || 0;
@@ -31,7 +37,7 @@ async function goTo(page: Page, to: Step): Promise<void> {
     await expect(page.locator('#song')).toHaveAttribute('data-step', step);
     for (const name of LISTEN[step]) await place(page, name).click();
     if (RIGHT[step]) await pick(page, RIGHT[step]).click();
-    await next(page).click();
+    await goOn(page);
   }
   await expect(page.locator('#song')).toHaveAttribute('data-step', to);
 }
@@ -61,8 +67,15 @@ test('a single piece can be played, and stopped', async ({ page }) => {
   const third = pieces(page).nth(2);
   await third.click();
   await expect(third).toHaveClass(/now/);
+  await expect(third).toHaveAccessibleName(/^Stop: piece 3/i);
   await expect.poll(() => drawn(page)).toBeGreaterThan(2);
   await third.click();
+  await expect(sounding(page)).toHaveCount(0);
+  await expect(third).toHaveAccessibleName(/^Piece 3/);
+  // The place it comes from can stop it too.
+  await third.click();
+  await expect(sounding(page)).toHaveCount(1);
+  await place(page, 'Stop: Queensland').click();
   await expect(sounding(page)).toHaveCount(0);
 });
 
@@ -74,6 +87,7 @@ test('only the last thing tapped sounds', async ({ page }) => {
   await expect(place(page, 'Stop: New Caledonia')).toBeVisible();
   await pieces(page).nth(1).click();
   await expect(place(page, 'Listen: New Caledonia')).toBeVisible();
+  await expect(place(page, 'Stop: Queensland')).toBeVisible();
   await expect(sounding(page)).toHaveCount(1);
   await expect(pieces(page).nth(1)).toHaveClass(/now/);
 });
@@ -116,7 +130,7 @@ async function goToNext(page: Page, step: Step): Promise<void> {
   if (!before) return;
   for (const name of LISTEN[before]) await place(page, name).click();
   if (RIGHT[before]) await pick(page, RIGHT[before]).click();
-  await next(page).click();
+  await goOn(page);
   await expect(page.locator('#song')).toHaveAttribute('data-step', step);
 }
 
@@ -199,7 +213,7 @@ test('with less motion the map does not fly and nothing pulses', async ({ page }
   await openSong(page);
   for (const name of LISTEN.first) await place(page, name).click();
   await pick(page, RIGHT.first!).click();
-  await next(page).click();
+  await goOn(page);
   expect(await page.locator('#chart').getAttribute('data-still')).toBe('true');
   await place(page, 'Near Antarctica').click();
   await expect(sounding(page)).toHaveCount(1);
@@ -271,14 +285,14 @@ test('the whole story, with a wrong answer at every question', async ({ page }) 
     await expect(coloured('queensland')).toHaveCount({ first: 6, south: 4, back: 6 }[step]);
     await expect(coloured('caledonia')).toHaveCount(step === 'first' ? 6 : 0);
     await expect(page.locator('.step.on .song').first()).toContainText('the Queensland song');
-    await next(page).click();
+    await goOn(page);
   }
   await expect(page.getByText('Nobody knows for sure.')).toBeVisible();
   await expect(page.locator('#places button')).toHaveCount(3);
-  await next(page).click();
+  await goOn(page);
   await expect(page.locator('.step.on h2')).toHaveText('Mix your own whale song.');
   await expect(next(page)).toBeHidden();
-  await page.locator('#back').click();
+  await goOn(page, '#back');
   await expect(page.locator('#song')).toHaveAttribute('data-step', 'mystery');
 });
 
@@ -297,6 +311,57 @@ test('the question, and then its answer and the way on, come into view by themse
   }
 });
 
+for (const [width, height] of [[375, 667], [390, 664], [812, 375], [667, 375]] as const) {
+  test(`at ${width} by ${height} a double tap never skips a step or an answer`, async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'needs a finger');
+    await page.setViewportSize({ width, height });
+    await openSong(page);
+    /** Two taps on the same spot of the screen, wherever the page moves in between. */
+    const twice = async (what: Locator) => {
+      await page.waitForTimeout(PAUSE);
+      const b = (await what.boundingBox())!;
+      const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
+      await page.touchscreen.tap(x, y);
+      await page.waitForTimeout(200);
+      await page.touchscreen.tap(x, y);
+      await page.waitForTimeout(PAUSE);
+    };
+    for (const [i, step] of STEPS.slice(0, -1).entries()) {
+      // The second tap on Next may have started a piece already.
+      for (const name of LISTEN[step]) if (await page.locator('.step.on .picks').isHidden()) await place(page, name).click();
+      if (RIGHT[step]) await twice(pick(page, RIGHT[step]));
+      await expect(page.locator('#song')).toHaveAttribute('data-step', step);
+      await expect(next(page)).toBeVisible();
+      await twice(next(page));
+      await expect(page.locator('#song')).toHaveAttribute('data-step', STEPS[i + 1]!);
+    }
+  });
+}
+
+test('a wrong answer after the right one does not take the answer away', async ({ page }) => {
+  await openSong(page);
+  for (const name of LISTEN.first) await place(page, name).click();
+  await pick(page, RIGHT.first!).click();
+  const answer = (await page.locator('#say').textContent())!;
+  expect(answer).toContain('Different');
+  await pick(page, /^The same|^Same/).click();
+  await expect(page.locator('#say')).toHaveText(answer);
+});
+
+test('on the smallest phone the mix can be seen while adding to it', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'needs a finger');
+  await page.setViewportSize({ width: 320, height: 568 });
+  await openSong(page);
+  await goTo(page, 'mix');
+  await page.locator('#line').evaluate((e) => { e.scrollIntoView({ block: 'start' }); });
+  for (let i = 0; i < 7; i++) await tray(page).nth(11).tap();
+  await expect(page.locator('#say')).toBeInViewport({ ratio: 1 });
+  await expect(line(page)).toHaveCount(6);
+  for (const what of [line(page).first(), playMine(page)]) {
+    expect(await what.evaluate((e) => { const b = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(b.x + b.width / 2, b.y + 4)); })).toBe(true);
+  }
+});
+
 test('playing one piece of a song counts as listening to it', async ({ page }) => {
   await openSong(page);
   await pieces(page).nth(0).click();
@@ -311,7 +376,7 @@ test('the sound stops on Next, on Go back, when the tab is hidden and when the p
   await expect(sounding(page)).toHaveCount(0);
   await place(page, 'Near Antarctica').click();
   await expect(sounding(page)).toHaveCount(1);
-  await page.locator('#back').click();
+  await goOn(page, '#back');
   await expect(sounding(page)).toHaveCount(0);
   for (const leave of ['visibilitychange', 'pagehide']) {
     await place(page, 'Listen: Queensland').click();
@@ -334,6 +399,7 @@ test('the whole story by keyboard', async ({ page, isMobile }) => {
     if (step !== 'first') await expect(page.locator('.step.on h2')).toBeFocused();
     for (const name of LISTEN[step]) { await place(page, name).focus(); await page.keyboard.press('Enter'); }
     if (RIGHT[step]) { await pick(page, RIGHT[step]).focus(); await page.keyboard.press('Enter'); }
+    await page.waitForTimeout(PAUSE);
     await next(page).focus();
     await page.keyboard.press('Enter');
   }
@@ -364,6 +430,7 @@ test('a piece that cannot be loaded says so, and the same button tries again', a
   await openSong(page);
   await place(page, 'Queensland').click();
   await expect(page.locator('#problem')).toHaveText('That sound could not be played. Check your connection, then try again.');
+  await expect(page.locator('#problem')).toBeInViewport({ ratio: 1 });
   await expect(sounding(page)).toHaveCount(0);
   await page.unroute('**/*.mp3');
   await place(page, 'Listen: Queensland').click();
@@ -477,8 +544,8 @@ test('mixing: a place on the map can be played too, and Go back and Next start a
   await place(page, 'Queensland').click();
   await expect(place(page, 'Stop: Queensland')).toBeVisible();
   await expect(tray(page).nth(0)).not.toHaveClass(/now/);
-  await page.locator('#back').click();
-  await next(page).click();
+  await goOn(page, '#back');
+  await goOn(page);
   await expect(line(page)).toHaveCount(0);
   await expect(page.locator('#mixer')).toHaveCount(1);
 });
