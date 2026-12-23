@@ -42,8 +42,8 @@
 #dive:not(.deep) #size :is(.spot, #rope) { width: auto; margin-inline: 8px; }
 #units { display: block; width: 100%; aspect-ratio: 1 / .22; pointer-events: none; }
 #dive #pull { width: calc(100% + 44px); height: 48px; margin: -20px -22px 0; direction: rtl; touch-action: pan-y; }
-#pull::-webkit-slider-runnable-track { height: 5px; border-radius: 3px; background: #fff; }
-#pull::-moz-range-track { height: 5px; border-radius: 3px; background: #fff; }
+#pull::-webkit-slider-runnable-track { height: 5px; background: linear-gradient(#fff, #fff) center / calc(100% - 44px) 100% no-repeat; }
+#pull::-moz-range-track { height: 5px; background: linear-gradient(#fff, #fff) center / calc(100% - 44px) 100% no-repeat; }
 #pull::-webkit-slider-thumb { width: 44px; height: 44px; margin-top: -20px; background: var(--coral) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M18 15l-7 7 7 7M26 15l7 7-7 7' fill='none' stroke='%2304161c' stroke-width='3.5'/%3E%3C/svg%3E"); }
 #pull::-moz-range-thumb { width: 44px; height: 44px; background: var(--coral) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M18 15l-7 7 7 7M26 15l7 7-7 7' fill='none' stroke='%2304161c' stroke-width='3.5'/%3E%3C/svg%3E"); }
 #size .do { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }

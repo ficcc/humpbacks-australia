@@ -114,7 +114,7 @@ test('lunch: a ring drawn by hand is answered, and there is always more krill', 
   await drawRing(page);
   await expect(page.locator('#eaten')).toHaveText('Here it comes…');
   await expect(page.locator('#eaten')).toContainText('Gulp!');
-  await page.locator('#more').click();
+  await page.locator('#more-krill').click();
   await expect(page.locator('#eaten')).toHaveText('');
   await expect(page.locator('#blow')).toBeFocused();
   await page.keyboard.press('Enter');
@@ -137,7 +137,7 @@ test('lunch: rings still close on a slow device, and for a fast finger', async (
   await goTo(page, 'lunch');
   await page.locator('#blow').click();
   await expect(page.locator('#eaten')).toContainText('Gulp!', { timeout: 12_000 });
-  await page.locator('#more').click();
+  await page.locator('#more-krill').click();
   // Few points, and none of them near where the ring began.
   await drawRing(page, { steps: 9, turn: 1.06 });
   await expect(page.locator('#eaten')).toHaveText('Here it comes…');
@@ -349,7 +349,7 @@ test('with less motion nothing moves by itself, and every activity still works',
   await expect(page.locator('#count')).toHaveText('Almost 11 children, nose to tail!');
   await page.locator('#blow').click();
   await expect(page.locator('#eaten')).toContainText('Gulp!');
-  await page.locator('#more').click();
+  await page.locator('#more-krill').click();
   await page.locator('#pad').scrollIntoViewIfNeeded();
   await drawRing(page);
   await expect(page.locator('#eaten')).toContainText('Gulp!');

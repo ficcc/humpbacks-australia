@@ -50,7 +50,7 @@ export function mountLunch(calm: boolean): Activity {
   const pad = byId('pad');
   const words = byId('eaten');
   const blow = byId('blow');
-  const more = byId('more');
+  const more = byId('more-krill');
   let paper = fitCanvas(canvas, 1.5);
   let field = { x: 0, y: 0, r: 1 };
   let krill: Krill[] = [];
