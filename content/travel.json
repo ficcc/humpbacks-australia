@@ -1,0 +1,80 @@
+{
+  "first": {
+    "facts": [
+      {
+        "id": "travel-different",
+        "text": "The Queensland recording was made off Peregian Beach in October 2009. The New Caledonia recording was made in its southern lagoon in July to August 2009. The scientists compared the two songs part by part, and none of the parts matched.",
+        "authors": "Garland EC, Gedamke J, Rekdahl ML, Noad MJ, Garrigue C and Gales N",
+        "year": 2013,
+        "title": "Humpback Whale Song on the Southern Ocean Feeding Grounds: Implications for Cultural Transmission",
+        "url": "https://doi.org/10.1371/journal.pone.0079422",
+        "where": "Materials and Methods (places); captions of figures 3 and 6 (dates); Results, Theme Matching",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-23"
+      }
+    ],
+    "ours": "Each recording joins one sample of every part of a song. The old New Caledonia song has seven parts, and we use six of its seven parts. We cut out short pieces, took away steady background noise and evened out the loudness. The pictures are drawn from the pieces you hear."
+  },
+  "south": {
+    "facts": [
+      {
+        "id": "travel-south",
+        "text": "Scientists listened near Antarctica from 5 to 7 March 2010 and heard only faint singers. Four parts of the Queensland song were heard again and again. A fifth was heard once, so they call it only a possible match. They do not report hearing the sixth.",
+        "authors": "Garland EC, Gedamke J, Rekdahl ML, Noad MJ, Garrigue C and Gales N",
+        "year": 2013,
+        "title": "Humpback Whale Song on the Southern Ocean Feeding Grounds: Implications for Cultural Transmission",
+        "url": "https://doi.org/10.1371/journal.pone.0079422",
+        "where": "Caption of figure 2 (dates); Introduction; Results, Song Description and Theme Matching",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-23"
+      }
+    ],
+    "ours": "The two empty places are the part heard once and the part not reported. We left out a burst of static."
+  },
+  "back": {
+    "facts": [
+      {
+        "id": "travel-back",
+        "text": "The recordings were made in July to September 2010. All six parts of Queensland’s 2009 song were sung in New Caledonia in 2010. One whale, recorded on 15 July, still sang the old New Caledonia song. Every other whale recorded that year sang the Queensland song.",
+        "authors": "Garland EC, Gedamke J, Rekdahl ML, Noad MJ, Garrigue C and Gales N",
+        "year": 2013,
+        "title": "Humpback Whale Song on the Southern Ocean Feeding Grounds: Implications for Cultural Transmission",
+        "url": "https://doi.org/10.1371/journal.pone.0079422",
+        "where": "Caption of figure 4; Results, Theme Matching and New Caledonia 2009 Song Description",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-23"
+      }
+    ]
+  },
+  "mystery": {
+    "facts": [
+      {
+        "id": "travel-mystery",
+        "text": "The scientists list ways a song could spread: whales moving from one place to another, whales hearing each other on a journey they share, or whales hearing each other where they feed. They say they cannot tell which one happened.",
+        "authors": "Garland EC, Gedamke J, Rekdahl ML, Noad MJ, Garrigue C and Gales N",
+        "year": 2013,
+        "title": "Humpback Whale Song on the Southern Ocean Feeding Grounds: Implications for Cultural Transmission",
+        "url": "https://doi.org/10.1371/journal.pone.0079422",
+        "where": "Introduction; Discussion",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-23"
+      }
+    ]
+  },
+  "mix": {
+    "facts": [
+      {
+        "id": "travel-mix",
+        "text": "The orange pieces are parts of the song sung in New Caledonia in 2010. The blue pieces are parts of the song sung there in 2009. In a real song, the parts are sung in a particular order.",
+        "authors": "Garland EC, Gedamke J, Rekdahl ML, Noad MJ, Garrigue C and Gales N",
+        "year": 2013,
+        "title": "Humpback Whale Song on the Southern Ocean Feeding Grounds: Implications for Cultural Transmission",
+        "url": "https://doi.org/10.1371/journal.pone.0079422",
+        "where": "Captions of figures 4 and 6; Materials and Methods",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-23"
+      }
+    ],
+    "ours": "Your mix is not a real whale song. We shorten each piece in it to 4.5 seconds."
+  }
+}

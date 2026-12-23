@@ -56,3 +56,8 @@ export type DiveContent = Record<Depth, Sourced>;
 export const PARTS = ['blowholes', 'bumps', 'mouth', 'eye', 'throat', 'flippers', 'hump', 'tail'] as const;
 export type Part = (typeof PARTS)[number];
 export type WhaleContent = Record<Part, Sourced>;
+
+/** The steps of the travelling song, in order. */
+export const TRAVEL_STEPS = ['first', 'south', 'back', 'mystery', 'mix'] as const;
+export type TravelStep = (typeof TRAVEL_STEPS)[number];
+export type TravelContent = Record<TravelStep, Sourced>;

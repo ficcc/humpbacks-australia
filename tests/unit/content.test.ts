@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { exactDay, todayInSydney } from '../../shared/dates.ts';
-import { DEPTHS, LABELS, PARTS, TOPICS, type DataSource, type DiveContent, type Fact, type Sourced, type WhaleContent } from '../../content/schema.ts';
+import { DEPTHS, LABELS, PARTS, TOPICS, TRAVEL_STEPS, type DataSource, type DiveContent, type Fact, type Sourced, type TravelContent, type WhaleContent } from '../../content/schema.ts';
 
 const read = <T>(name: string) => JSON.parse(readFileSync(`content/${name}.json`, 'utf8')) as T;
 const facts = read<Fact[]>('facts');
@@ -34,7 +34,7 @@ test('every "right now" statement has its fact', () => {
 });
 
 test('every data source has a credit, a licence and links', () => {
-  expect(sources.map((s) => s.id)).toEqual(expect.arrayContaining(['inat', 'happywhale', 'tracks', 'areas', 'land', 'song']));
+  expect(sources.map((s) => s.id)).toEqual(expect.arrayContaining(['inat', 'happywhale', 'tracks', 'areas', 'land', 'song', 'travelling-song']));
   for (const s of sources) {
     expect(s.credit, s.id).toMatch(/\S/);
     expect(s.licence, s.id).toMatch(/\S/);
@@ -101,4 +101,16 @@ test('the front page’s pictures are small, and no two are the same', () => {
   for (const [i, size] of sizes.entries()) expect(size, pictures[i]).toBeLessThan(45_000);
   expect(sizes.reduce((a, b) => a + b)).toBeLessThan(220_000);
   expect(new Set(pictures.map((name) => readFileSync(`${folder}/${name}`, 'base64'))).size).toBe(pictures.length);
+});
+
+test('every step of the travelling song has a sourced fact', () => { expectSourced(read<TravelContent>('travel'), TRAVEL_STEPS); });
+
+test('we own up to what we changed in the travelling song', () => {
+  const { ours } = read<TravelContent>('travel').first;
+  for (const words of ['six of its seven parts', 'cut', 'background noise', 'loudness']) expect(ours).toContain(words);
+  const source = sources.find((s) => s.id === 'travelling-song')!;
+  expect(source.licence).toBe('CC BY 2.5');
+  expect(source.credit).toContain('Garland');
+  expect(source.credit).toContain('10.1371/journal.pone.0079422');
+  expect(readFileSync('DATA-LICENCES.md', 'utf8')).toContain('10.1371/journal.pone.0079422');
 });

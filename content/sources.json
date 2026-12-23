@@ -52,5 +52,14 @@
     "licence": "CC BY 2.5",
     "licenceUrl": "https://creativecommons.org/licenses/by/2.5/",
     "url": "https://commons.wikimedia.org/wiki/File:Humpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga"
+  },
+  {
+    "id": "travelling-song",
+    "name": "Travelling song recordings",
+    "use": "The pieces on the travelling song page. They come from four recordings made off Queensland, in New Caledonia and near Antarctica in 2009 and 2010. We cut out short pieces, took away steady background noise, evened out the loudness and converted them to MP3.",
+    "credit": "Garland EC, Gedamke J, Rekdahl ML, Noad MJ, Garrigue C, Gales N (2013). Humpback Whale Song on the Southern Ocean Feeding Grounds: Implications for Cultural Transmission, Audio S1, S2, S3 and S5. PLOS ONE. https://doi.org/10.1371/journal.pone.0079422",
+    "licence": "CC BY 2.5",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.5/",
+    "url": "https://commons.wikimedia.org/wiki/File:Humpback-Whale-Song-on-the-Southern-Ocean-Feeding-Grounds-Implications-for-Cultural-Transmission-pone.0079422.s002.oga"
   }
 ]
