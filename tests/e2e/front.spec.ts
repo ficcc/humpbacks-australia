@@ -274,9 +274,12 @@ test('a tap that wobbles a little still opens the part', async ({ page, isMobile
   await expect(card(page).getByRole('heading')).toHaveText('Throat grooves');
 });
 
-test('after many spins, a part is reached by the short way round', async ({ page, isMobile }) => {
+test('after many spins, a part is reached by the short way round', async ({ page }) => {
   await openWhale(page);
-  for (let i = 0; i < 4; i++) await drag(page, isMobile, await openWater(page), -240, 0);
+  // All at once: without a graphics card, every step of a drag waits for a picture.
+  await page.locator('#whale-sea').evaluate((sea) => {
+    for (let i = 0; i < 30; i++) sea.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+  });
   await expect.poll(() => number(page, 'yaw')).toBeGreaterThan(6);
   await page.waitForTimeout(500);
   const turned = await page.evaluate(async () => {
