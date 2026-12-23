@@ -46,3 +46,10 @@ test('without sighting data the research and sources still show', async ({ page 
   await expect(page.locator('.fact').first()).toBeVisible();
   await expect(page.locator('#source-inat')).toBeVisible();
 });
+
+test('a link to a source still points at it after the numbers arrive', async ({ page }) => {
+  await page.goto('/research.html#source-song');
+  await expect(page.locator('#source-inat')).toContainText('Last checked');
+  await expect(page.locator('#source-song')).toBeInViewport();
+  expect(await page.evaluate(() => document.querySelector(':target')?.id)).toBe('source-song');
+});

@@ -104,6 +104,10 @@ test('the breaths: six taps give an answer, hurried taps are sent back', async (
   await lungs.evaluate((el) => { for (let i = 0; i < 6; i++) (el as HTMLElement).click(); });
   await expect(page.locator('#breaths')).toContainText('very fast');
   await expect(lungs).toHaveText('Try again');
+  // Still mashing: the advice has to stay long enough to read.
+  await lungs.evaluate((el) => { for (let i = 0; i < 4; i++) (el as HTMLElement).click(); });
+  await expect(page.locator('#breaths')).toContainText('very fast');
+  await page.waitForTimeout(1100);
   for (let i = 0; i < 6; i++) { await lungs.press('Enter'); await page.waitForTimeout(1260); }
   await expect(page.locator('#breaths')).toHaveText(/^You would take about \d{3} breaths\. In that time, a diving whale takes none\.$/);
 });
@@ -218,6 +222,58 @@ test('the song waits to be asked, can be stopped, and stops when its depth is le
   expect(new Set(heard).size).toBe(1);
 });
 
+test('the song stops when the tab is hidden, or when something else pauses it', async ({ page }) => {
+  await page.addInitScript(() => {
+    const Real = window.Audio;
+    window.Audio = class extends Real { constructor(src?: string) { super(src); Object.assign(window, { song: this }); } } as typeof Audio;
+  });
+  await open(page);
+  await goTo(page, 'song');
+  const sing = page.locator('#sing');
+  const paused = () => page.evaluate(() => (window as unknown as { song: HTMLAudioElement }).song.paused);
+  await sing.click();
+  await expect.poll(paused).toBe(false);
+  await page.evaluate(() => (window as unknown as { song: HTMLAudioElement }).song.pause());
+  await expect(sing).toHaveText('Play the song');
+  await sing.click();
+  await expect.poll(paused).toBe(false);
+  // Zooming in with two fingers makes some phones report a narrower window. That must not get in the way.
+  await page.evaluate(() => {
+    Object.defineProperty(window, 'innerWidth', { configurable: true, get: () => 250 });
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(sing).toHaveText('Play the song');
+  expect(await paused()).toBe(true);
+  await page.evaluate(() => { Reflect.deleteProperty(document, 'hidden'); document.dispatchEvent(new Event('visibilitychange')); });
+  await goTo(page, 'up');
+  await expect(page.locator('#up-title')).toBeInViewport();
+});
+
+test('coming back from another window does not lose your place', async ({ page }) => {
+  await open(page);
+  await goTo(page, 'breath');
+  await page.locator('#lungs').focus();
+  await goTo(page, 'song');
+  const was = await page.evaluate(() => scrollY);
+  // What a browser sends when its window is left and returned to.
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event('blur'));
+    window.dispatchEvent(new Event('focus'));
+    document.getElementById('lungs')!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+  });
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => scrollY)).toBe(was);
+});
+
+test('if the games cannot be loaded, the words stay and the page says so', async ({ page }) => {
+  await page.route('**/assets/dive-*.js', (route) => route.abort());
+  await page.goto('/index.html');
+  await expect(page.locator('#broken')).toHaveText('The games did not load. Reload the page to play.');
+  for (const id of ['#lungs', '#pull', '#sing', '#blow']) await expect(page.locator(id)).toBeHidden();
+  for (const id of DEPTHS) await expect(page.locator(`#${id} h2`)).toBeVisible();
+});
+
 test('a song that cannot be loaded says so, and can be tried again', async ({ page }) => {
   await page.route('**/*.mp3', (route) => route.abort());
   await open(page);
@@ -252,6 +308,11 @@ for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height });
     await open(page);
     expect(await page.locator('#dive').evaluate((el) => el.classList.contains('deep'))).toBe(true);
+    // The longest answer each activity can give, so there is room for all of them.
+    await page.evaluate(() => {
+      for (const [id, words] of [['count', 'Almost 11 children, nose to tail!'], ['breaths', 'You would take about 290 breaths. In that time, a diving whale takes none.'], ['eaten', 'Good ring! Now make a bigger one.'], ['verdict', 'Not that one. Look at the pattern again.']] as const) document.getElementById(id)!.textContent = words;
+      document.getElementById('more-krill')!.hidden = false;
+    });
     for (const id of DEPTHS) {
       await goTo(page, id);
       const problems = await page.evaluate((id) => {
@@ -298,9 +359,29 @@ for (const [width, height] of SIZES) {
       }, id);
       expect(problems, id).toEqual([]);
     }
+    // A right answer brings a button with it.
+    await goTo(page, 'tails');
+    const crowded = await page.evaluate(() => {
+      document.getElementById('verdict')!.textContent = 'You found all three!';
+      const next = document.getElementById('next-tail')!;
+      next.textContent = 'Play again';
+      next.hidden = false;
+      const boxes = ['target', 'verdict', 'next-tail', 'picks'].map((id) => document.getElementById(id)!.getBoundingClientRect());
+      return boxes.some((a, i) => a.bottom > innerHeight + 1 || boxes.slice(i + 1).some((b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2));
+    });
+    expect(crowded, 'tails, after a right answer').toBe(false);
     expect(await tooWide(page)).toBeLessThanOrEqual(0);
   });
 }
+
+test('a window that gets too short changes to ordinary blocks', async ({ page }) => {
+  await open(page);
+  await goTo(page, 'tails');
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 430 });
+  await expect(page.locator('#dive')).not.toHaveClass(/deep/);
+  await page.waitForTimeout(300);
+  await expect(page.locator('#tails h2')).toBeInViewport();
+});
 
 test('turning the phone keeps the same depth', async ({ page }) => {
   await open(page);
@@ -398,7 +479,6 @@ test.describe('without JavaScript', () => {
     await page.goto('/index.html');
     for (const id of DEPTHS) await expect(page.locator(`#${id} h2`)).toBeVisible();
     await expect(page.locator('#doors a')).toHaveCount(3);
-    await expect(page.locator('#sing')).toBeHidden();
-    await expect(page.locator('#pull')).toBeHidden();
+    for (const id of ['#sing', '#pull', '#lungs', '#blow', '#seen', '#picks', '[data-unit=car]']) await expect(page.locator(id), id).toBeHidden();
   });
 });

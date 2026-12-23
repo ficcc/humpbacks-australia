@@ -15,11 +15,11 @@ function start(): void {
 
   const probe = el('div', { style: 'position:absolute;visibility:hidden;height:100vh;height:100svh' });
   document.body.append(probe);
-  const choose = () => dive.classList.toggle('deep', !calm && probe.offsetHeight >= DEEP_PX);
+  // The probe ignores a phone's address bar, so only a real change of screen changes the layout.
+  let broken = false;
+  const choose = () => dive.classList.toggle('deep', !calm && !broken && probe.offsetHeight >= DEEP_PX);
   choose();
-  let width = innerWidth;
-  // Only a new width counts: on a phone the height changes whenever the address bar slides away.
-  addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; choose(); } });
+  addEventListener('resize', choose);
 
   // The page has just grown, so a linked depth is no longer where the browser looked for it.
   const [visit] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
@@ -28,7 +28,14 @@ function start(): void {
 
   void mountStory(calm)
     .then(() => { if (calm) goToLinked(); return import('./dive/dive.ts'); })
-    .then(({ mountDive }) => mountDive(calm));
+    .then(({ mountDive }) => mountDive(calm))
+    .catch(() => {
+      // The words are still worth reading without the games.
+      broken = true;
+      choose();
+      dive.classList.add('broken');
+      byId('broken').hidden = false;
+    });
 }
 
 const moved = newHome(location.hash);

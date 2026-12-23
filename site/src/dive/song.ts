@@ -33,12 +33,20 @@ export function mountSong(): Activity & { loud(): number } {
     button.textContent = 'Play the song';
     draw();
   }
+  function fail(): void {
+    if (!playing) return;
+    stop();
+    say(problem, 'The song could not be played. Check your connection, then try again.');
+  }
   function play(): void {
     if (!audio) {
       audio = new Audio();
       audio.volume = VOLUME;
       audio.addEventListener('timeupdate', () => { if (playing) draw(); });
       audio.addEventListener('ended', stop);
+      audio.addEventListener('error', fail);
+      // A phone call or a media key can pause it too.
+      audio.addEventListener('pause', () => { if (playing && audio!.paused) stop(); });
     }
     // Set again each time, so a failed download can be retried.
     if (audio.error || !audio.src) audio.src = new URL('./song.mp3', import.meta.url).href;
@@ -46,12 +54,8 @@ export function mountSong(): Activity & { loud(): number } {
     playing = true;
     button.textContent = 'Stop';
     say(problem, '');
-    audio.play().catch((error: Error) => {
-      // Stopping before it has loaded is not a problem.
-      if (error.name === 'AbortError' || !playing) return;
-      stop();
-      say(problem, 'The song could not be played. Check your connection, then try again.');
-    });
+    // Stopping before it has loaded is not a problem.
+    audio.play().catch((error: Error) => { if (error.name !== 'AbortError') fail(); });
   }
   button.addEventListener('click', () => { if (playing) stop(); else play(); });
   new ResizeObserver(draw).observe(trace);

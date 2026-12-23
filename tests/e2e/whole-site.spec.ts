@@ -22,7 +22,7 @@ test('a whole visit asks no other site for anything, and stores nothing', async 
   const problems: string[] = [];
   page.on('request', (r) => { if (!r.url().startsWith(`${baseURL}/`) && !r.url().startsWith('data:')) outside.push(r.url()); });
   page.on('pageerror', (e) => problems.push(e.message));
-  page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('404')) problems.push(m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' && !(m.text().includes('404') && m.location().url.includes('/data/'))) problems.push(`${m.text()} ${m.location().url}`); });
   const stored = () => page.evaluate(() => localStorage.length + sessionStorage.length);
   await page.goto('/index.html');
   await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');

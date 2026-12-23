@@ -23,6 +23,8 @@ const DARK = '#04161c';
 function drawUnit(ctx: CanvasRenderingContext2D, unit: Unit, x: number, w: number): void {
   const dot = (cx: number, cy: number, r: number) => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); };
   const line = (width: number, ...points: [number, number][]) => { ctx.lineWidth = width; ctx.beginPath(); points.forEach((p, i) => { if (i) ctx.lineTo(...p); else ctx.moveTo(...p); }); ctx.stroke(); };
+  // Older phones cannot draw rounded boxes.
+  const block = (bx: number, by: number, bw: number, bh: number, r: number) => { ctx.beginPath(); if ('roundRect' in ctx) ctx.roundRect(bx, by, bw, bh, r); else (ctx as CanvasRenderingContext2D).rect(bx, by, bw, bh); ctx.fill(); };
   ctx.save();
   ctx.translate(x, 0);
   ctx.scale(w / 100, w / 100);
@@ -35,14 +37,14 @@ function drawUnit(ctx: CanvasRenderingContext2D, unit: Unit, x: number, w: numbe
     line(7, [48, -11], [8, -7]);
     line(7, [70, -17], [52, -29]);
   } else if (unit === 'car') {
-    ctx.beginPath(); ctx.roundRect(3, -25, 94, 16, 7); ctx.fill();
+    block(3, -25, 94, 16, 7);
     ctx.beginPath(); ctx.moveTo(20, -24); ctx.lineTo(34, -39); ctx.lineTo(66, -39); ctx.lineTo(80, -24); ctx.fill();
     ctx.fillStyle = '#0d4c60';
     ctx.beginPath(); ctx.moveTo(27, -25); ctx.lineTo(37, -35); ctx.lineTo(48, -35); ctx.lineTo(48, -25); ctx.moveTo(52, -25); ctx.lineTo(52, -35); ctx.lineTo(64, -35); ctx.lineTo(73, -25); ctx.fill();
     ctx.fillStyle = DARK;
     dot(24, -9, 9); dot(76, -9, 9);
   } else {
-    ctx.beginPath(); ctx.roundRect(1.5, -25, 97, 22, 3); ctx.fill();
+    block(1.5, -25, 97, 22, 3);
     ctx.fillStyle = '#0d4c60';
     for (let i = 0; i < 8; i++) ctx.fillRect(6 + i * 11.4, -21, 9, 8);
     ctx.fillStyle = DARK;

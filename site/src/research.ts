@@ -14,14 +14,18 @@ const factItem = (f: Fact) => el('article', { class: 'fact', id: `fact-${f.id}` 
     el('p', {}, f.text),
     el('p', { class: 'small' }, el('strong', {}, `${f.label}. `), `${f.authors}, ${f.year}. `, el('a', { href: f.url }, f.title), `. ${f.where}. Checked ${longDay(f.checked)}.`)));
 
-function sourceItem(s: DataSource, status?: Status): HTMLElement {
-  const fresh = status?.sources[s.id as Source];
+function sourceItem(s: DataSource): HTMLElement {
   return el('article', { class: 'fact', id: `source-${s.id}` },
     el('div', {}, el('h3', {}, s.name)),
     el('div', {},
       el('p', {}, s.use),
-      fresh && el('p', {}, `${number(fresh.count)} records${fresh.whales ? ` and ${number(fresh.whales)} recognised whales` : ''}. Newest report ${longDay(fresh.newestRecord)}. Last updated ${longDay(fresh.lastSuccess)}. Last checked ${longDay(fresh.lastChecked)}.`),
       el('p', { class: 'small' }, `${s.credit} `, el('a', { href: s.url }, `Visit ${s.name.split(',')[0]}`), '. Licence: ', el('a', { href: s.licenceUrl }, s.licence), '.')));
+}
+
+/** How much there is from a source, and how new it is. Added to the item, so a link to it still points at it. */
+function addFresh(id: string, status: Status): void {
+  const fresh = status.sources[id as Source];
+  if (fresh) byId(`source-${id}`).querySelector('p')!.after(el('p', {}, `${number(fresh.count)} records${fresh.whales ? ` and ${number(fresh.whales)} recognised whales` : ''}. Newest report ${longDay(fresh.newestRecord)}. Last updated ${longDay(fresh.lastSuccess)}. Last checked ${longDay(fresh.lastChecked)}.`));
 }
 
 export function mountResearch(): void {
@@ -36,5 +40,5 @@ export function mountResearch(): void {
     el('p', {}, 'It is not a complete count. People report whales where people go, in daylight and good weather, so quiet parts of the map are not empty sea.'),
     list,
     el('p', { class: 'small' }, 'Whales are wild and protected by law. Keep your distance on the water and in the air.'));
-  loadIndex().then(({ status }) => list.replaceChildren(...(sources as DataSource[]).map((s) => sourceItem(s, status))), () => {});
+  loadIndex().then(({ status }) => { for (const s of sources) addFresh(s.id, status); }, () => {});
 }

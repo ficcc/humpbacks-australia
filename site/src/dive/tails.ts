@@ -8,6 +8,12 @@ const marksOf = (seed: number) => 3 + (Math.floor(seed / 3) % 5);
 export const describeTail = (seed: number): string => STYLES[styleOf(seed)]!.replace('#', String(marksOf(seed)));
 
 const HALF = 'M100 27C109 14 128 13 148 17C168 21 184 15 197 3C194 30 173 50 143 59C122 65 109 74 107 91L100 91';
+/** Where a mark can be seen on half a tail, clear of the dark patch and of the other marks. One list for each style. */
+const PLACES: [x: number, y: number][][] = [
+  [[178, 24], [159, 32], [139, 30], [122, 42]],
+  [[180, 23], [163, 27], [143, 28], [158, 42]],
+  [[183, 26], [171, 33], [158, 41], [145, 48]],
+];
 let drawn = 0;
 
 /** An invented tail. The same seed always has the same pattern. */
@@ -15,11 +21,16 @@ export function tailSvg(seed: number, tilt = 0): string {
   const random = scatter(seed * 7919 + 13);
   const [dark, pale] = ['#22404f', '#e9f1ec'];
   const [base, mark] = styleOf(seed) === 0 ? [dark, pale] : [pale, dark];
+  const places = PLACES[styleOf(seed)]!;
+  const first = Math.floor(random() * places.length);
   const marks = Array.from({ length: marksOf(seed) }, (_, i) => {
-    const [x, y] = [118 + random() * 58, 22 + random() * 24];
+    const [px, py] = places[(first + (i >> 1)) % places.length]!;
+    const [x, y] = [px + random() * 3 - 1.5, py + random() * 3 - 1.5];
+    const at = `data-mark="${x.toFixed(1)} ${y.toFixed(1)} ${i % 2 === 0 ? 'left' : 'right'}"`;
+    const [dx, dy] = [3.5 + random() * 2, -2.5 + random() * 5];
     const shape = random() < 0.6
-      ? `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(5 + random() * 8).toFixed(1)}" ry="${(3 + random() * 4).toFixed(1)}" fill="${mark}"/>`
-      : `<path d="M${x.toFixed(1)} ${y.toFixed(1)}l${(9 + random() * 14).toFixed(1)} ${(-6 + random() * 12).toFixed(1)}" stroke="${mark}" stroke-width="${(2 + random() * 2).toFixed(1)}" stroke-linecap="round"/>`;
+      ? `<ellipse ${at} cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(3.4 + random() * 2.6).toFixed(1)}" ry="${(2.4 + random() * 1.6).toFixed(1)}" fill="${mark}"/>`
+      : `<path ${at} d="M${(x - dx).toFixed(1)} ${(y - dy).toFixed(1)}L${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)}" stroke="${mark}" stroke-width="${(2.4 + random()).toFixed(1)}" stroke-linecap="round"/>`;
     return { left: i % 2 === 0, shape };
   });
   const patch = [

@@ -100,17 +100,18 @@ export function mountDive(calm: boolean): void {
   }
 
   let showing: (string | null)[] = [];
-  /** The screen that was last measured. The sea fills it, and unlike the window it ignores a phone's address bar. */
+  /** The screen that was last measured. The sea fills it, and unlike the window it ignores a phone's address bar and zooming with two fingers. */
   let size = '';
-  const sizeNow = () => `${innerWidth} ${sea.offsetHeight}`;
+  const sizeNow = () => `${document.documentElement.clientWidth} ${sea.offsetHeight}`;
   /** Where the visitor was in that layout. */
   let settled = 0;
   function follow(): void {
     // A turning phone can scroll before it says that it has turned.
-    if (sizeNow() !== size) return;
+    const turned = sizeNow() !== size;
+    if (turned && !document.hidden) return;
     const target = depthAt(scrollY, stops, rise);
     // Ordinary blocks share the screen, so count the one a third of the way down it.
-    settled = deep ? target : depthAt(scrollY + innerHeight / 3, stops, rise);
+    if (!turned) settled = deep ? target : depthAt(scrollY + innerHeight / 3, stops, rise);
     const at = activeStop(target, last);
     const on = deep ? sections.map((_, i) => i === at) : sections.map((s) => { const b = s.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; });
     sections.forEach((s, i) => s.classList.toggle('off', deep && !on[i]));
@@ -161,7 +162,13 @@ export function mountDive(calm: boolean): void {
   }
 
   // Tabbing to a control in a scene that has not arrived yet brings the scene, not just the control.
+  // Coming back to the window focuses the last control again, which is not a wish to go there.
+  let left: Element | null = null;
+  let returning = false;
+  addEventListener('blur', () => { left = document.activeElement; });
+  addEventListener('focus', () => { returning = true; setTimeout(() => { returning = false; }); });
   dive.addEventListener('focusin', (e) => {
+    if (returning && e.target === left) return;
     const i = sections.findIndex((s) => s.contains(e.target as Node));
     if (!deep || i < 0 || i === activeStop(depthAt(scrollY, stops, rise), last)) return;
     const { top, height } = stops[i]!;
@@ -180,5 +187,4 @@ export function mountDive(calm: boolean): void {
   });
   void document.fonts.ready.then(() => { measure(); drawStills(); follow(); });
   dive.dataset.ready = 'true';
-  if (calm) dive.dataset.calm = 'true';
 }

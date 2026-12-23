@@ -30,6 +30,17 @@ export function inside([x, y]: Point, ring: Point[]): boolean {
   return within;
 }
 
+/** What to try next, when the finger was lifted before any ring was made. */
+export function unfinishedSays(path: Point[]): string {
+  const end = path.at(-1);
+  let along = 0;
+  for (let i = path.length - 2; end && i >= 0; i--) {
+    along += Math.hypot(path[i]![0] - path[i + 1]![0], path[i]![1] - path[i + 1]![1]);
+    if (along > CLOSE_PX * 1.6 && Math.hypot(path[i]![0] - end[0], path[i]![1] - end[1]) < CLOSE_PX) return 'Good ring! Now make a bigger one.';
+  }
+  return along < CLOSE_PX ? 'Press down and draw a ring around the krill.' : 'Join the ends to close your ring.';
+}
+
 export function lunchSays(eaten: number, left: number): string {
   if (eaten === 0) return 'No krill in there. Draw your ring around them.';
   if (left === 0) return 'Gulp! It ate every one.';
@@ -224,7 +235,7 @@ export function mountLunch(calm: boolean): Activity {
   const lift = (e: PointerEvent) => {
     if (e.pointerId !== finger) return;
     finger = null;
-    words.textContent = 'Join the ends to close your ring.';
+    words.textContent = unfinishedSays(path);
   };
   pad.addEventListener('pointerup', lift);
   pad.addEventListener('pointercancel', lift);

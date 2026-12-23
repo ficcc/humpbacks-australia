@@ -5,6 +5,8 @@ const DIVE_S = 12 * 60;
 /** Nobody breathes in this often, or this rarely, while sitting still. */
 const FASTEST_S = 1.2;
 const SLOWEST_S = 15;
+/** The answer stays at least this long, however fast the tapping. */
+const ANSWER_MS = 1000;
 
 /** How many breaths fit into one whale dive, from the times (in ms) of six breaths in. */
 export function breathsSay(taps: number[]): string {
@@ -20,6 +22,7 @@ export function mountBreath(): void {
   const words = byId('breaths');
   let taps: number[] = [];
   button.addEventListener('click', () => {
+    if (taps.length === TAPS && performance.now() - taps.at(-1)! < ANSWER_MS) return;
     if (taps.length === TAPS) { taps = []; words.textContent = ''; }
     taps.push(performance.now());
     button.classList.add('in');

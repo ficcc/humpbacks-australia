@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { activeStop, depthAt } from '../../site/src/dive/where.ts';
 import { breathsSay } from '../../site/src/dive/breath.ts';
-import { inside, lunchSays, ringFrom } from '../../site/src/dive/lunch.ts';
+import { inside, lunchSays, ringFrom, unfinishedSays } from '../../site/src/dive/lunch.ts';
 import { ropeSays } from '../../site/src/dive/size.ts';
 import { loudAt } from '../../site/src/dive/song.ts';
 import { describeTail, ROUNDS, tailSvg } from '../../site/src/dive/tails.ts';
@@ -85,6 +85,12 @@ test('only krill inside the ring are caught', () => {
   expect(inside([150, 200], bean), 'the hollow of a bean shape').toBe(false);
   expect(inside([50, 200], bean)).toBe(true);
 });
+test('a drawing that is not a ring gets advice that fits it', () => {
+  expect(unfinishedSays([[300, 300]])).toBe('Press down and draw a ring around the krill.');
+  for (const r of [15, 30, 46]) expect(unfinishedSays(circle(r)), `radius ${r}`).toBe('Good ring! Now make a bigger one.');
+  expect(unfinishedSays(circle(120, 0.6))).toBe('Join the ends to close your ring.');
+  expect(unfinishedSays([[100, 100], [160, 100], [220, 100], [280, 100]])).toBe('Join the ends to close your ring.');
+});
 test('the whale says what it ate', () => {
   expect(lunchSays(200, 0)).toBe('Gulp! It ate every one.');
   expect(lunchSays(190, 10)).toBe('Gulp! It ate nearly every one.');
@@ -100,6 +106,13 @@ test('every tail round has one right answer, and three tails that can be told ap
     expect(new Set(choices.map(describeTail)).size, choices.map(describeTail).join(' / ')).toBe(3);
   }
   expect(new Set(ROUNDS.slice(0, 3).map((r) => r.choices.indexOf(r.answer))).size, 'the answer is not always in the same place').toBeGreaterThan(1);
+});
+test('every mark in a tail’s description is really drawn, apart from the others', () => {
+  for (const seed of ROUNDS.flatMap((r) => r.choices)) {
+    const marks = [...tailSvg(seed).matchAll(/data-mark="([\d.]+) ([\d.]+) (left|right)"/g)].map((m) => ({ x: Number(m[1]), y: Number(m[2]), side: m[3] }));
+    expect(marks.length, `tail ${seed}`).toBe(Number(/\d+/.exec(describeTail(seed))![0]));
+    for (const [i, a] of marks.entries()) for (const b of marks.slice(i + 1)) if (a.side === b.side) expect(Math.hypot(a.x - b.x, a.y - b.y), `tail ${seed}`).toBeGreaterThan(12);
+  }
 });
 test('a tail looks the same every time it is drawn', () => {
   const shapes = (svg: string) => svg.replace(/id="[^"]*"|url\([^)]*\)|rotate\([^)]*\)/g, '');
