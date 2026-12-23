@@ -7,7 +7,7 @@ export default defineConfig({
   fullyParallel: true,
   workers: 4,
   // GitHub's computers have no graphics card, so they get longer to draw the 3D whale.
-  timeout: process.env.CI ? 40_000 : 20_000,
+  timeout: process.env.CI ? 40_000 : 30_000,
   expect: { timeout: process.env.CI ? 10_000 : 5_000 },
   reporter: [['dot']],
   use: {

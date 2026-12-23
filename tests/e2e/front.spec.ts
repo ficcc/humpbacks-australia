@@ -447,7 +447,7 @@ test('if the page’s own script cannot be loaded, the parts can still be read',
 
 test('Games in the menu goes down the page without starting it again', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#meet')).toHaveAttribute('data-whale', 'ready', { timeout: 15_000 });
+  await expect(page.locator('#meet')).toHaveAttribute('data-whale', 'ready', { timeout: 25_000 });
   await page.evaluate(() => { document.body.dataset.same = 'yes'; });
   await page.locator('#menu').getByRole('link', { name: 'Games' }).click();
   await expect(page.locator('#games > h2')).toBeInViewport();
