@@ -1,5 +1,7 @@
 # Humpback whales around Australia
 
+**Visit the site: https://ficcc.github.io/humpbacks-australia/**
+
 A free website that shows where humpback whales are being seen around Australia, follows real satellite-tagged journeys to Antarctica, and gives every recognised or tagged whale a page of its own. Every fact links to its source.
 
 ## What it shows
