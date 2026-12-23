@@ -46,6 +46,7 @@ main :is(h1, h2, h3) { line-height: 1.06; letter-spacing: -.01em; }
 #game-cards .wide img { grid-area: 1 / 1 / -1 / 2; height: 100%; max-height: 300px; aspect-ratio: 2 / 1; }
 #game-cards .wide :is(h3, p, .go) { grid-column: 2; margin-inline: clamp(24px, 4vw, 56px); }
 #game-cards .wide h3 { align-self: end; }
+#game-cards .wide .go { justify-self: start; }
 
 #trip-card { display: grid; grid-template-columns: 1fr 1.5fr; align-items: center; background: #efe9da; color: #22302f; }
 #trip-card div { padding: 40px var(--edge); display: grid; gap: 16px; justify-items: start; }
@@ -74,6 +75,7 @@ main :is(h1, h2, h3) { line-height: 1.06; letter-spacing: -.01em; }
   #game-cards .wide a { display: flex; }
   #game-cards .wide img { max-height: none; height: auto; }
   #game-cards .wide :is(h3, p, .go) { margin-inline: 12px; }
+  #game-cards .wide h3 { align-self: start; }
   #trip-card { grid-template-columns: minmax(0, 1fr); }
   #trip-card div { padding: 28px var(--edge); }
   #trip-card img { max-height: 44vh; mask: linear-gradient(transparent, #000 22%); }
