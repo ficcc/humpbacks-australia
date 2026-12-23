@@ -35,6 +35,12 @@ test('nothing goes live before it is collected, tested and scanned, and a failed
   expect(steps()[find('actions/upload-pages-artifact')]!.with).toMatchObject({ path: 'dist', 'retention-days': 1 });
 });
 
+test('a run that waited its turn starts from what the run before it saved, so a locked forecast stays locked', () => {
+  expect(steps()[find('actions/checkout')]!.with).toMatchObject({ ref: 'main' });
+  const save = steps().find((s) => s.name === 'Save the status')!.run!;
+  expect(save).toMatch(/git add status\.json content\/forecasts\.json$/m);
+});
+
 test('text from outside never becomes part of a command', () => {
   for (const s of steps()) expect(s.run ?? '', s.name).not.toMatch(/\$\{\{/);
 });

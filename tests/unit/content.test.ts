@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { exactDay, todayInSydney } from '../../shared/dates.ts';
+import { FIRST_LOCK, PLACE_IDS, weekOf, WEEKS, type Locked } from '../../shared/forecast.ts';
 import { DEPTHS, LABELS, PARTS, TOPICS, TRAVEL_STEPS, type DataSource, type DiveContent, type Fact, type Sourced, type TravelContent, type WhaleContent } from '../../content/schema.ts';
 
 const read = <T>(name: string) => JSON.parse(readFileSync(`content/${name}.json`, 'utf8')) as T;
@@ -113,6 +114,19 @@ test('we own up to what we changed in the travelling song', () => {
   expect(source.credit).toContain('Garland');
   expect(source.credit).toContain('10.1371/journal.pone.0079422');
   expect(readFileSync('DATA-LICENCES.md', 'utf8')).toContain('10.1371/journal.pone.0079422');
+});
+
+test('the locked forecasts are sound, before the first one and after', () => {
+  const locked = read<Locked>('forecasts');
+  for (const [season, f] of Object.entries(locked)) {
+    expect(Number(season)).toBeGreaterThanOrEqual(FIRST_LOCK);
+    expect(weekOf(f.locked!), 'locked during its own season').not.toBeNull();
+    expect(f.locked!.slice(0, 4)).toBe(season);
+    expect(f.chances).toHaveLength(4);
+    for (const c of f.chances) { expect(c).toBeGreaterThan(0); expect(c).toBeLessThan(1); }
+    expect(Object.keys(f.counts)).toEqual(PLACE_IDS);
+    for (const row of Object.values(f.counts)) { expect(row).toHaveLength(WEEKS); for (const n of row) expect([0, 1, 2, 3]).toContain(n); }
+  }
 });
 
 test('the song page asks for the facts of every step, and only those', () => {

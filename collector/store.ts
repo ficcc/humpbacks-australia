@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { countWeeks } from '../shared/forecast.ts';
 import type { DataIndex, Encounter, Sighting, Status } from '../shared/types.ts';
 
 export interface Stored {
@@ -31,7 +32,7 @@ function group<T>(items: T[], key: (item: T) => string): Map<string, T[]> {
 }
 
 /** Writes a complete new copy beside the old one, then swaps them, so a crash never leaves half a dataset. */
-export function writeStored(dir: string, stored: Stored, status: Status): void {
+export function writeStored(dir: string, stored: Stored, status: Status, today: string): void {
   const next = `${dir}.next`;
   const old = `${dir}.old`;
   rmSync(next, { recursive: true, force: true });
@@ -50,6 +51,7 @@ export function writeStored(dir: string, stored: Stored, status: Status): void {
   for (const [shard, entries] of group(Object.entries(stored.whales), ([id]) => id.slice(-2).padStart(2, '0'))) {
     write(`whales/${shard}.json`, Object.fromEntries(entries));
   }
+  write('weeks.json', countWeeks(stored.sightings, today));
   write('index.json', { years, status } satisfies DataIndex);
 
   mkdirSync(dirname(dir), { recursive: true });

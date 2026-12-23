@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { runCollector } from '../../collector/run.ts';
+import type { Weeks } from '../../shared/forecast.ts';
 import type { DataIndex, Sighting, Status } from '../../shared/types.ts';
 
 let dir: string;
@@ -47,6 +48,22 @@ test('stores sightings by year, whales by the end of their number, and an index'
   expect(index.status).toEqual(status());
   expect(status().sources.inat).toEqual({ lastChecked: '2026-12-02', lastSuccess: '2026-12-02', fetchedAt: '2026-12-02', newestRecord: '2026-07-01', count: 10 });
   expect(status().sources.happywhale).toMatchObject({ count: 10, whales: 10, published: '2026-11-16,2026-11-16,2026-11-16' });
+});
+
+const reportsNear = (year: number) => read<Weeks>(join(dataDir(), 'weeks.json'))['hervey-bay'][year]!.reduce((a, b) => a + b);
+
+test('the run writes the weeks beside the sightings', async () => {
+  await run(world({}));
+  const weeks = read<Weeks>(join(dataDir(), 'weeks.json'));
+  expect(Object.keys(weeks.eden)).toEqual(Array.from({ length: 14 }, (_, i) => String(2013 + i)));
+  expect(weeks['hervey-bay'][2026]![8]).toBe(10);
+  expect([reportsNear(2025), reportsNear(2026)]).toEqual([10, 10]);
+});
+
+test('when a source fails, its last good reports still count', async () => {
+  await run(world({}));
+  await run(world({ inat: 'down', published: '2026-12-10', happy: 12 }), '2026-12-11T18:17:00Z');
+  expect([reportsNear(2025), reportsNear(2026)]).toEqual([12, 10]);
 });
 
 test('a failing source keeps its last good records while the other updates', async () => {

@@ -1,11 +1,13 @@
-import { appendFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { daysBetween, todayInSydney } from '../shared/dates.ts';
+import type { Weeks } from '../shared/forecast.ts';
 import type { Encounter, Sighting, Source, SourceStatus, Status } from '../shared/types.ts';
 import { collectHappywhale, happywhaleVersion } from './happywhale.ts';
 import { makeGetJson, type GetJson } from './http.ts';
 import { collectInat } from './inaturalist.ts';
+import { lockForecast } from './lock.ts';
 import { readStatus, readStored, writeStored } from './store.ts';
 import { dropMisplaced, validate, validateWhales } from './validate.ts';
 
@@ -75,14 +77,19 @@ export async function runCollector({ get, dataDir, statusFile, now, log = consol
   });
 
   if (sightings.length === 0) throw new Error('no source could be collected');
-  writeStored(dataDir, { sightings, whales }, status);
+  writeStored(dataDir, { sightings, whales }, status, today);
   writeFileSync(statusFile, `${JSON.stringify(status, null, 2)}\n`);
   return { failed };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  // The tracked status.json belongs to the daily run on GitHub, which has its own copy of the data.
+  // The tracked status.json and forecasts.json belong to the daily run on GitHub, which has its own copy of the data.
   const statusFile = process.env.GITHUB_ACTIONS ? 'status.json' : 'status.local.json';
-  const { failed } = await runCollector({ get: makeGetJson(), dataDir: 'site/public/data', statusFile, now: new Date() });
+  const now = new Date();
+  const { failed } = await runCollector({ get: makeGetJson(), dataDir: 'site/public/data', statusFile, now });
+  if (process.env.GITHUB_ACTIONS) {
+    const season = lockForecast('content/forecasts.json', JSON.parse(readFileSync('site/public/data/weeks.json', 'utf8')) as Weeks, todayInSydney(now));
+    if (season) console.log(`locked the forecast for ${season}`);
+  }
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `failed=${failed.join(',')}\n`);
 }

@@ -27,6 +27,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          # The newest copy, not the one that started this run, so a run that waited sees what the last one saved.
+          ref: main
 
       # The current data lives on its own branch. "Not there yet" is fine, "could not be reached" must stop the run.
       - name: Get the last good data
@@ -75,7 +77,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add status.json
+          git add status.json content/forecasts.json
           if ! git diff --cached --quiet; then
             git commit -qm "chore: update status [skip ci]"
             git pull -q --rebase origin main
