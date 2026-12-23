@@ -74,7 +74,7 @@ button.bit:hover { background: rgb(255 255 255 / .16); }
 /* ---- The places on the map ---- */
 #places { position: absolute; inset: 0; pointer-events: none; }
 .place { --r: 32px; position: absolute; left: 0; top: 0; width: 130px; margin: calc(-1 * var(--r)) 0 0 -65px; display: grid; justify-items: center; gap: 6px; padding: 0; border: 0; background: none; pointer-events: auto; }
-.place i { display: grid; place-items: center; width: calc(2 * var(--r)); height: calc(2 * var(--r)); border-radius: 50%; background: var(--coral); color: var(--deep); }
+.place i { position: relative; z-index: 0; display: grid; place-items: center; width: calc(2 * var(--r)); height: calc(2 * var(--r)); border-radius: 50%; background: var(--coral); color: var(--deep); }
 .place:hover i { background: #ffc6a8; }
 .place.found:not(.on) i { background: var(--quiet); }
 .place svg { width: 45%; fill: currentColor; }
@@ -90,8 +90,8 @@ button.bit:hover { background: rgb(255 255 255 / .16); }
 .three .place:is([data-place="q"], [data-place="n"]) { gap: 3px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .place:not(.found, .on) i { animation: call 1.9s infinite; }
-  @keyframes call { 0% { box-shadow: 0 0 0 0 rgb(255 176 135 / .65); } 80%, 100% { box-shadow: 0 0 0 24px rgb(255 176 135 / 0); } }
+  .place:not(.found, .on) i::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: var(--coral); animation: call 1.9s infinite; }
+  @keyframes call { 0% { opacity: .65; transform: none; } 80%, 100% { opacity: 0; transform: scale(1.75); } }
 }
 
 /* Short screens held sideways. */

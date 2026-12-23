@@ -8,6 +8,7 @@ import { SONGS, type Step } from './steps.ts';
 const FLY_MS = 1500;
 const RING_MS = 2600;
 const RING_GAP_MS = 420;
+const IDLE_MS = 30;
 /** Quieter than this and no ring leaves the whale. */
 const RING_LOUD = 0.3;
 /** Room for a button and its name below its place, or beside it when there are three. */
@@ -32,6 +33,9 @@ export function mountSeaMap(canvas: HTMLCanvasElement, calm: boolean): SeaMap {
   let from: Camera | null = null;
   let to: Camera | null = null;
   let left = 0;
+  const behind = document.createElement('canvas');
+  let stale = true;
+  let last = 0;
   let rings: { place: Place; loud: number; at: number }[] = [];
 
   function aim(): Camera {
@@ -52,32 +56,54 @@ export function mountSeaMap(canvas: HTMLCanvasElement, calm: boolean): SeaMap {
     drawWhale(ctx, { x: x + dx, y: y + dy + bob, length: size * beat, angle: 0.3 }, calm ? 1 : time);
   }
 
-  function draw(now: number): void {
-    requestAnimationFrame(draw);
-    if (!step || !w) return;
-    const t = from ? clamp((now - left) / FLY_MS) : 1;
-    cam = t < 1 ? between(from!, to!, ease(t)) : to!;
-    if (t === 1) from = null;
+  /** The sea and its coastlines, as the camera sees them now. */
+  function paint(on: CanvasRenderingContext2D): void {
+    if (on !== ctx) {
+      [behind.width, behind.height] = [canvas.width, canvas.height];
+      on.setTransform(ctx.getTransform());
+    }
     const depth = (lat: number) => project(cam!, 0, lat)[1];
-    const sea = ctx.createLinearGradient(0, depth(-10), 0, depth(-75));
+    const sea = on.createLinearGradient(0, depth(-10), 0, depth(-75));
     sea.addColorStop(0, '#12586a');
     sea.addColorStop(0.45, '#0a3b4b');
     sea.addColorStop(1, '#052430');
-    ctx.fillStyle = sea;
-    ctx.fillRect(0, 0, w, h);
+    on.fillStyle = sea;
+    on.fillRect(0, 0, w, h);
     if (coast) {
-      ctx.save();
-      ctx.transform(cam.scale * LON_SQUEEZE, 0, 0, -cam.scale, cam.x - cam.lon * cam.scale * LON_SQUEEZE, cam.y + cam.lat * cam.scale);
-      ctx.fillStyle = '#d8cda6';
-      ctx.fill(coast.land, 'evenodd');
-      ctx.fillStyle = '#dfeeed';
-      ctx.fill(coast.ice, 'evenodd');
-      ctx.restore();
-      ctx.fillStyle = '#dfeeed';
+      on.save();
+      on.transform(cam!.scale * LON_SQUEEZE, 0, 0, -cam!.scale, cam!.x - cam!.lon * cam!.scale * LON_SQUEEZE, cam!.y + cam!.lat * cam!.scale);
+      on.fillStyle = '#d8cda6';
+      on.fill(coast.land, 'evenodd');
+      on.fillStyle = '#dfeeed';
+      on.fill(coast.ice, 'evenodd');
+      on.restore();
+      on.fillStyle = '#dfeeed';
       // The coastlines stop short of the pole, but the ice does not.
-      ctx.fillRect(0, depth(-84), w, Math.max(0, h - depth(-84)));
+      on.fillRect(0, depth(-84), w, Math.max(0, h - depth(-84)));
     }
+  }
+
+  function draw(now: number): void {
+    requestAnimationFrame(draw);
+    if (!step || !w) return;
     rings = rings.filter((r) => now - r.at < RING_MS);
+    // Whales drifting on a still sea need fewer pictures, and with less motion none at all.
+    if (!from && !stale && !rings.length && (calm || now - last < IDLE_MS)) { api.onFrame(); return; }
+    last = now;
+    const t = from ? clamp((now - left) / FLY_MS) : 1;
+    cam = t < 1 ? between(from!, to!, ease(t)) : to!;
+    if (t === 1) from = null;
+    // The sea and its coastlines are drawn again only when they move. Between flights the last picture of them is used.
+    if (from || stale) {
+      paint(from ? ctx : behind.getContext('2d')!);
+      stale = Boolean(from);
+    }
+    if (!from) {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(behind, 0, 0);
+      ctx.restore();
+    }
     for (const r of rings) {
       const [x, y] = project(cam, ...SONGS[r.place].at);
       const age = (now - r.at) / RING_MS;
@@ -103,6 +129,7 @@ export function mountSeaMap(canvas: HTMLCanvasElement, calm: boolean): SeaMap {
   }
   new ResizeObserver(() => {
     ({ ctx, w, h } = fitCanvas(canvas, 1.75));
+    stale = true;
     if (step && w) { from = null; to = aim(); }
   }).observe(canvas);
 
@@ -111,11 +138,13 @@ export function mountSeaMap(canvas: HTMLCanvasElement, calm: boolean): SeaMap {
     show(next) {
       step = next;
       rings = [];
+      stale = true;
       const was = cam;
       to = aim();
       from = was && !calm ? was : null;
       left = performance.now();
       canvas.dataset.still = String(!from);
+      if (calm) cam = to;
     },
     ring(place, loud) {
       const now = performance.now();
@@ -134,6 +163,7 @@ export function mountSeaMap(canvas: HTMLCanvasElement, calm: boolean): SeaMap {
         path.closePath();
       }
       coast = { land, ice };
+      stale = true;
     },
   };
   requestAnimationFrame(draw);
