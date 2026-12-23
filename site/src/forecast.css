@@ -1,0 +1,91 @@
+/* Beat the forecast: the map on the left and the guess on the right. On an upright phone the map comes first. */
+#forecast { --text: #f2f8f5; --quiet: #cfe3df; --aqua: #7fe0ec; font-size: 19px; line-height: 1.42; color: var(--text); overflow-x: clip; }
+#forecast :is(h1, h2) { line-height: 1.08; letter-spacing: -.01em; }
+#forecast .small { font-size: 16px; line-height: 1.4; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.go { min-height: 54px; padding: 13px 28px; border-radius: 10px; border-color: var(--coral); background: var(--coral); color: var(--deep); font-size: 20px; }
+.go:hover { background: #ffc6a8; }
+
+#game { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: calc(100svh - var(--menu)); background: linear-gradient(#12586a, #0a3b4b 55%, #052430); }
+#places { position: relative; min-width: 0; overflow: hidden; }
+#places > * { position: absolute; }
+#places svg { inset: 0; width: 100%; height: 100%; }
+#places line { stroke: var(--text); stroke-width: 1.5; opacity: .6; }
+#places button { translate: 0 -50%; min-height: 44px; padding: 8px 13px; border: 0; border-radius: 22px; background: rgb(4 22 28 / .9); font-size: 16px; white-space: nowrap; }
+#places button:hover { background: #22302f; }
+#places button[aria-pressed="true"] { background: var(--coral); }
+.dot { width: 14px; height: 14px; margin: -7px; border: 3px solid var(--text); border-radius: 50%; background: var(--deep); }
+.dot.on { border-color: var(--deep); background: var(--coral); }
+
+#side { min-width: 0; padding: clamp(20px, 3vw, 40px) var(--edge) 36px clamp(16px, 2.5vw, 36px); display: grid; gap: 18px; align-content: center; }
+#side h1 { font-size: clamp(34px, 4.4vw, 56px); }
+#play { display: grid; gap: 18px; }
+#play > *, #answer > * { min-width: 0; }
+#ask { max-width: 46ch; outline-offset: 6px; }
+#seasons, #moves { display: flex; flex-wrap: wrap; gap: 10px; }
+#seasons button { min-width: 64px; border-radius: 10px; }
+#seasons button[aria-pressed="true"] { background: var(--text); border-color: var(--text); }
+#moves { scroll-margin-bottom: 16px; }
+#moves button:disabled { opacity: 1; cursor: pointer; }
+#again { min-height: 54px; border-radius: 10px; font-size: 18px; }
+#trouble { display: grid; gap: 12px; justify-items: start; }
+/* Only shown if the script never comes. */
+@media (scripting: enabled) { #no-game { animation: appear 1ms 3s backwards; } }
+@keyframes appear { from { visibility: hidden; } }
+.label { color: var(--quiet); font-size: 17px; }
+
+/* ---- The 30 weeks, with a flag above for the first and one below for the last ---- */
+#weeks-box { position: relative; display: grid; }
+#weeks-box .label { margin-bottom: 8px; }
+.flag { position: relative; justify-self: start; z-index: 1; min-height: 44px; padding: 6px 14px; border: 0; border-radius: 9px; background: var(--coral); color: var(--deep); font-size: 17px; white-space: nowrap; touch-action: none; user-select: none; cursor: ew-resize; }
+.flag:hover { background: #ffc6a8; }
+#strip { position: relative; height: 124px; border-radius: 6px; background: rgb(4 22 28 / .5); }
+#strip.tappable { cursor: pointer; }
+#band { position: absolute; inset: 0 auto; border: solid var(--coral); border-width: 0 3px; background: rgb(255 176 135 / .28); pointer-events: none; }
+#bars { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+#bars, #said { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 2px; }
+#bars li { align-self: end; height: var(--tall); border-radius: 3px 3px 0 0; background: var(--text); animation: grow .5s; transform-origin: bottom; }
+@keyframes grow { from { transform: scaleY(0); } }
+#ticks { position: relative; height: 26px; margin-top: 4px; color: var(--quiet); font-size: 15px; }
+#ticks span { position: absolute; translate: -50%; }
+#said { margin-top: 6px; }
+#said i { height: 26px; border-radius: 4px; background: rgb(127 224 236 / .16); }
+#said i.yes { background: var(--aqua); }
+
+#answer { display: grid; gap: 16px; }
+#verdict { font-size: clamp(27px, 2.8vw, 38px); outline-offset: 6px; }
+#more { display: grid; gap: 12px; }
+.tally { display: flex; flex-wrap: wrap; align-items: end; gap: 4px 28px; color: var(--quiet); }
+.tally p { line-height: 1.25; }
+.tally b { display: block; font: 400 48px/1 var(--serif); }
+.you b { color: var(--coral); }
+.us b { color: var(--aqua); }
+
+#good, #found { padding: 52px var(--edge) 56px; display: grid; gap: 22px; }
+#good { background: var(--deep); }
+#found { background: #efe9da; color: #22302f; scroll-margin-top: 0; }
+:is(#good, #found) h2 { font-size: clamp(30px, 3.4vw, 46px); }
+:is(#good, #found) p { max-width: 58ch; }
+.sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 32px clamp(32px, 5vw, 72px); }
+.sides > * { min-width: 0; display: grid; gap: 14px; align-content: start; }
+#good table { font-size: 18px; }
+#good caption { padding-bottom: 8px; color: var(--quiet); text-align: left; }
+#good th { position: static; background: none; font-weight: 400; }
+#good thead th { color: var(--quiet); font-size: 16px; vertical-align: bottom; }
+#good td { font-variant-numeric: tabular-nums; }
+#found h3 { font-size: 26px; }
+.bar { display: grid; grid-template-columns: 8em minmax(0, 1fr) 4em; gap: 12px; align-items: center; font-size: 17px; }
+.bar i { height: 22px; width: calc(var(--days) / 24 * 100%); border-radius: 5px; background: #146a7c; }
+#found .why { margin-top: 0; }
+#found .why summary { color: #22302f; }
+#found .why > div { width: auto; color: var(--text); }
+
+@media (max-width: 820px) {
+  #game { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  #places { height: 250px; }
+  #side { padding: 4px var(--edge) 32px; }
+  #strip { height: 104px; }
+  .bar { grid-template-columns: 7.4em minmax(0, 1fr) 4em; }
+}
+@media (max-width: 400px) { .flag { padding-inline: 11px; font-size: 16px; } #seasons, #moves { gap: 8px; } .go { padding-inline: 20px; } }
+@media (prefers-reduced-motion: reduce) { #bars li { animation: none; } }

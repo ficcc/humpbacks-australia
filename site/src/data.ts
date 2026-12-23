@@ -1,3 +1,4 @@
+import type { Weeks } from '../../shared/forecast.ts';
 import type { Area, DataIndex, Encounter, Ring, Sighting, Track } from '../../shared/types.ts';
 
 const LAYERS = {
@@ -26,6 +27,8 @@ function getOnce<T>(url: string): Promise<T> {
 
 export const loadLayer = <K extends keyof Layers>(name: K): Promise<Layers[K]> => getOnce(LAYERS[name].href);
 export const loadIndex = (): Promise<DataIndex> => getOnce('./data/index.json');
+/** How many well placed reports each forecast place had, by week. */
+export const loadWeeks = (): Promise<Weeks> => getOnce('./data/weeks.json');
 export const loadYear = (year: number): Promise<Sighting[]> => getOnce(`./data/sightings/${year}.json`);
 
 /** One recognised whale's history, or null when there is no such whale in the data. */

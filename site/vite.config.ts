@@ -14,7 +14,7 @@ export default defineConfig(({ mode }) => ({
     emptyOutDir: true,
     assetsInlineLimit: 0,
     rollupOptions: {
-      input: ['index', 'journey', 'map', 'whales', 'whale', 'research', 'song'].map((page) => here(`${page}.html`)),
+      input: ['index', 'journey', 'map', 'whales', 'whale', 'research', 'song', 'forecast'].map((page) => here(`${page}.html`)),
       // Keeps the licence notice of the 3D library.
       output: { comments: { legal: true } },
     },

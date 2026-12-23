@@ -1,6 +1,7 @@
 /** Builds small, made-up data for the browser tests. */
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { addDays } from '../../shared/dates.ts';
+import { PLACE_IDS, WEEKS, type PlaceId } from '../../shared/forecast.ts';
 import type { DataIndex, Encounter, Sighting } from '../../shared/types.ts';
 
 const out = 'tests/fixtures/public/data';
@@ -32,6 +33,15 @@ for (const s of sightings) years[s.date.slice(0, 4)] = (years[s.date.slice(0, 4)
 for (const year of Object.keys(years)) write(`sightings/${year}.json`, sightings.filter((s) => s.date.startsWith(year)));
 const source = { lastChecked: '2026-12-01', lastSuccess: '2026-12-01', fetchedAt: '2026-12-01', count: 500 };
 write('index.json', { years, status: { sources: { inat: { ...source, newestRecord: '2026-12-01' }, happywhale: { ...source, newestRecord: '2026-10-31', whales: 3 } } } } satisfies DataIndex);
+
+// The forecast's weeks are made up on their own, so the reports above stay as the map's tests need them.
+const SEASON: Record<PlaceId, [first: number, last: number]> = { 'hervey-bay': [8, 22], 'gold-coast': [6, 24], sydney: [4, 26], eden: [14, 26], ningaloo: [10, 20] };
+/** Hervey Bay started late and ran late in 2023 and 2027, so the forecast is wrong there for a few weeks. */
+const ODD: Record<number, [number, number]> = { 2023: [9, 24], 2027: [9, 23] };
+write('weeks.json', Object.fromEntries(PLACE_IDS.map((place) => [place, Object.fromEntries(Array.from({ length: 16 }, (_, i) => 2013 + i).map((year) => {
+  const [first, last] = (place === 'hervey-bay' && ODD[year]) || SEASON[place];
+  return [year, Array.from({ length: WEEKS }, (_, w) => (w >= first && w <= last ? 1 + ((w * 7 + year) % 9) : 0))];
+}))])));
 
 const e = (n: string, date: string, lat: number, lon: number, accuracyM = 1000): Encounter => ({ id: n, date, lat, lon, accuracyM, blurred: false, licence: 'cc0' });
 write('whales/09.json', { 46009: [

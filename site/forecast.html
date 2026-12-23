@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beat the forecast | Humpback whales around Australia</title>
+<meta name="description" content="Guess when people report humpback whales near Hervey Bay, Sydney and other places around Australia, then see if you beat our forecast.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#04161c">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<script type="module" src="./src/forecast-page.ts"></script>
+</head>
+<body>
+<nav id="menu" aria-label="Main"><a href="index.html#games">Games</a> <a href="map.html">Live map</a> <a href="whales.html">Meet the whales</a> <a href="research.html">Research</a></nav>
+<main id="forecast">
+  <section id="game" aria-labelledby="title">
+    <div id="places" role="group" aria-label="Choose a place"></div>
+    <div id="side">
+      <h1 id="title">Beat the forecast</h1>
+      <p id="no-game">The game needs JavaScript, and it has not started. You can still read what we found below.</p>
+      <div id="trouble" role="status" hidden></div>
+      <div id="play" hidden>
+        <p id="ask" tabindex="-1"></p>
+        <div id="seasons" role="group" aria-label="Choose a season"></div>
+        <div id="weeks-box">
+          <p id="bars-title" class="label"></p>
+          <button id="first" class="flag" type="button" role="slider" aria-label="First week"></button>
+          <div id="strip"><ol id="bars" hidden></ol><div id="band"></div></div>
+          <div id="ticks" aria-hidden="true"></div>
+          <button id="last" class="flag" type="button" role="slider" aria-label="Last week"></button>
+        </div>
+        <div id="answer" hidden>
+          <div><p id="said-title" class="label"></p><div id="said" aria-hidden="true"></div></div>
+          <h2 id="verdict" tabindex="-1"></h2>
+          <div id="more"></div>
+        </div>
+        <div id="moves"><button id="show" class="go" type="button"></button><button id="onward" class="go" type="button" hidden>Next place</button><button id="again" type="button" hidden>Guess again</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="good">
+    <h2>How good is our forecast?</h2>
+    <div class="sides">
+      <div>
+        <p>For each place and week, we look at the last three seasons. Did anyone report a humpback that week in none of them, one, two or all three?</p>
+        <p>Then we look at the five seasons before, at all five places. How often did a report really follow? If a report is more likely than not, our forecast says yes.</p>
+        <p>We only count reports within 80 km of a place, and only when we know well enough where the whale was.</p>
+        <p><strong>A report needs a whale and a person. A week with no reports can still have whales in it.</strong></p>
+      </div>
+      <div id="scores"></div>
+    </div>
+  </section>
+
+  <section id="found">
+    <h2>What we found ourselves</h2>
+    <p>Our own sums. Not checked by other scientists yet.</p>
+    <div class="sides">
+      <article>
+        <h3>Whales at Hervey Bay may keep their own calendar</h3>
+        <p>The same whale was first seen about 15 days apart from one of its years to the next. Different whales were about 23 days apart.</p>
+        <div class="bar"><span>Same whale</span><i style="--days: 15"></i><span>15 days</span></div>
+        <div class="bar"><span>Different whales</span><i style="--days: 23"></i><span>23 days</span></div>
+        <p>This is from 659 whales. Around the Gold Coast and Byron Bay, with 229 whales, we could not see a clear difference. So we are not sure it is true everywhere.</p>
+        <details class="why"><summary>How did we work this out?</summary><div>
+          <p>People can recognise a whale by its tail. We took the first day each whale was reported near Hervey Bay in each year, and compared it with the same whale’s next year there. Then we swapped the whales around 2,000 times, to see how close two different whales usually are.</p>
+          <p>We could be wrong. Perhaps mothers, young whales and males each travel at their own time. Then a whale would be keeping its group’s calendar, not its own.</p>
+          <p>Reports from iNaturalist and Happywhale, collected on 23 December 2026. <a href="research.html#sources">Where our data comes from</a></p>
+        </div></details>
+      </article>
+      <article>
+        <h3>The trip south from Hervey Bay</h3>
+        <p>Some whales were seen again further south in the same season. This is how many days later.</p>
+        <div class="bar"><span>Gold Coast</span><i style="--days: 7"></i><span>7 days</span></div>
+        <div class="bar"><span>Sydney</span><i style="--days: 17"></i><span>17 days</span></div>
+        <div class="bar"><span>Eden</span><i style="--days: 24"></i><span>24 days</span></div>
+        <p>These are middle numbers from 29 trips, 17 trips and 14 trips. That is not many whales.</p>
+        <details class="why"><summary>How did we work this out?</summary><div>
+          <p>We looked for a whale reported near Hervey Bay whose very next report was near one of the other places, 1 to 60 days later.</p>
+          <p>This is when they were seen, not how long they swam. A whale may have stayed for days before anyone took its photo, so the swim itself could be shorter.</p>
+          <p>Reports from iNaturalist and Happywhale, collected on 23 December 2026. <a href="research.html#sources">Where our data comes from</a></p>
+        </div></details>
+      </article>
+    </div>
+  </section>
+</main>
+</body>
+</html>
