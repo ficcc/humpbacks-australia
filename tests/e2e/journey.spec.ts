@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { onDay, openMap } from './helpers.ts';
+import { onDay } from './helpers.ts';
 
 const scrollTo = (page: Page, p: number) => page.evaluate((to) => {
   const trip = document.querySelector<HTMLElement>('#trip')!;
@@ -11,24 +11,32 @@ test.beforeEach(async ({ page }) => { await onDay(page, '2026-12-31'); });
 test('the page opens on one whale and scrolling follows it', async ({ page }) => {
   await page.goto('/index.html');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('This whale left Queensland in October 2010.');
-  await expect(page.locator('#live')).toBeHidden();
   for (const p of [0, 0.3, 0.6, 0.8]) {
     await scrollTo(page, p);
     await expect(page.locator('#origin')).toBeVisible();
     await expect(page.locator('#origin')).toContainText('A past journey, October 2010 to January 2011');
   }
   await expect(page.locator('#story')).toContainText('Day 106. The last position we have.');
-  await scrollTo(page, 1);
-  await expect(page.locator('#live')).toBeVisible();
-  await expect(page.locator('#origin')).toBeHidden();
-  await expect(page.locator('#story')).toBeHidden();
+  await scrollTo(page, 0.87);
+  await expect(page.locator('#story')).toContainText('It made it to Antarctic waters.');
+  await expect(page.locator('#skip')).toBeHidden();
 });
 
-test('the journey can be skipped, and the keyboard goes along', async ({ page }) => {
+test('the journey can be skipped to the map', async ({ page }) => {
   await page.goto('/index.html');
-  await page.getByRole('button', { name: 'Skip to the map' }).click();
-  await expect(page.locator('#live')).toBeVisible();
-  await expect(page.locator('#map')).toBeFocused();
+  await page.getByRole('link', { name: 'Skip to the map' }).click();
+  await expect(page).toHaveURL(/\/map\.html$/);
+  await expect(page.locator('#map')).toHaveAttribute('data-ready', 'true');
+});
+
+test('the journey can be skipped to the dive, and the keyboard goes along', async ({ page, isMobile }) => {
+  await page.goto('/index.html');
+  await page.getByRole('link', { name: 'Skip to the dive' }).click();
+  await expect(page.locator('#size-title')).toBeInViewport();
+  await expect(page.locator('#size summary')).toBeVisible();
+  if (isMobile) return;
+  await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => document.activeElement!.closest('.depth')?.id)).toBe('size');
 });
 
 test('turning the phone keeps the same day', async ({ page }) => {
@@ -54,7 +62,7 @@ test('the words are readable over every part of the map', async ({ page }) => {
     let low = 99;
     const grounds = new Set<string>();
     for (let i = 0; i < 50; i++) {
-      window.scrollTo({ top: (length * 0.94 * i) / 49, behavior: 'instant' });
+      window.scrollTo({ top: (length * 0.89 * i) / 49, behavior: 'instant' });
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       for (const id of ['story', 'origin']) {
         const style = getComputedStyle(document.getElementById(id)!);
@@ -78,21 +86,25 @@ test('with reduced motion the journey is one still map and a list', async ({ pag
   await expect(page.locator('#still')).toBeVisible();
   await expect(page.locator('#still li').first()).toContainText('15 October 2010');
   await expect(page.locator('#still')).toContainText('A past journey, October 2010 to January 2011');
-  await expect(page.locator('#live')).toBeVisible();
-  const heights = await page.evaluate(() => [document.querySelector<HTMLElement>('#trip')!.offsetHeight, innerHeight]);
-  expect(heights[0]).toBe(heights[1]);
+  await expect(page.locator('#trip')).toBeHidden();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  await expect(page.locator('#still').getByRole('link', { name: 'Skip to the map' })).toBeVisible();
+  await page.locator('#size-title').scrollIntoViewIfNeeded();
+  await expect(page.locator('#size-title')).toBeInViewport();
 });
 
-test('if the journey cannot be loaded the map opens instead', async ({ page }) => {
+test('if the journey cannot be loaded the page opens at the dive', async ({ page }) => {
   await page.route('**/opening-track*.json', (route) => route.abort());
   await page.goto('/index.html');
-  await expect(page.locator('#live')).toBeVisible();
-  await expect(page.locator('#map')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('#trip')).toBeHidden();
+  await expect(page.locator('#size-title')).toBeInViewport();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('How big is a humpback?');
 });
 
-test('a link straight to the map skips the journey', async ({ page }) => {
-  await openMap(page);
-  await expect(page.locator('#story')).toBeHidden();
+test('a link straight to the dive skips the journey', async ({ page }) => {
+  await page.goto('/index.html#dive');
+  await expect(page.locator('#path')).toHaveAttribute('data-story', 'ready');
+  await expect(page.locator('#size-title')).toBeInViewport();
 });
 
 test('nothing in the opening overlaps', async ({ page }) => {

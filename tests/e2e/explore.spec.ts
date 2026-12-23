@@ -138,7 +138,7 @@ test('the view refits when the legend grows, until the visitor moves the map', a
 
 test('when sightings cannot be loaded the page says so and the rest still works', async ({ page }) => {
   await page.route('**/data/**', (route) => route.abort());
-  await page.goto('/index.html#map');
+  await page.goto('/map.html');
   await expect(page.locator('#problem')).toContainText('Sightings could not be loaded');
   await expect(page.locator('#now-heading')).toContainText('swimming south');
   await page.locator('#show-tracks').click();

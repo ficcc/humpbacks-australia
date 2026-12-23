@@ -8,12 +8,13 @@ test('the "right now" sentence leads to its research', async ({ page }) => {
   await page.locator('#now-note a').click();
   const fact = page.locator('#fact-andrews-goff-2023');
   await expect(fact).toBeInViewport();
+  expect(await fact.evaluate((el) => el.matches(':target')), 'the linked fact is marked').toBe(true);
   await expect(fact).toContainText('Peer-reviewed study');
   await expect(fact.getByRole('link')).toHaveAttribute('href', /^https:\/\/doi\.org\//);
 });
 
 test('facts say what kind of source they are, and when they were checked', async ({ page }) => {
-  await page.goto('/index.html#research');
+  await page.goto('/research.html');
   const facts = page.locator('.fact');
   expect(await facts.count()).toBeGreaterThanOrEqual(10);
   await expect(facts.first()).toContainText('Preliminary');
@@ -22,7 +23,7 @@ test('facts say what kind of source they are, and when they were checked', async
 });
 
 test('the sources say how fresh the data is and what was changed', async ({ page }) => {
-  await page.goto('/index.html#sources');
+  await page.goto('/research.html#sources');
   const sources = page.locator('#sources');
   await expect(sources.locator('#source-inat')).toContainText('Newest report 1 December 2026');
   await expect(sources.locator('#source-inat')).toContainText('Last updated 31 December 2026');
@@ -33,16 +34,15 @@ test('the sources say how fresh the data is and what was changed', async ({ page
 });
 
 test('a link straight to the sources lands there, even after the page has filled in', async ({ page }) => {
-  await page.goto('/index.html#sources');
-  await expect(page.locator('#whales a[href^="whale.html#tag="]')).toHaveCount(14);
-  await page.waitForTimeout(300);
+  await page.goto('/research.html#sources');
+  await expect(page.locator('#source-inat')).toContainText('Newest report');
   const top = await page.locator('#sources').evaluate((el) => el.getBoundingClientRect().top);
   expect(Math.abs(top)).toBeLessThan(400);
 });
 
 test('without sighting data the research and sources still show', async ({ page }) => {
   await page.route('**/data/**', (route) => route.abort());
-  await page.goto('/index.html#research');
+  await page.goto('/research.html');
   await expect(page.locator('.fact').first()).toBeVisible();
   await expect(page.locator('#source-inat')).toBeVisible();
 });

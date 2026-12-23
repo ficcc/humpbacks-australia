@@ -17,7 +17,7 @@ test('the general pattern is kept apart from what people reported, and has a sou
   await onDay(page, '2026-07-01');
   await openMap(page);
   await expect(page.locator('#now-note')).toContainText('general pattern');
-  await expect(page.locator('#now-note a')).toHaveAttribute('href', /#fact-/);
+  await expect(page.locator('#now-note a')).toHaveAttribute('href', /^research\.html#fact-/);
   await expect(page.locator('#counts')).toHaveText('In the past three weeks: 21 iNaturalist reports and 21 Happywhale reports.');
   await expect(page.locator('#latest')).toContainText('1 July 2026');
 });

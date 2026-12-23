@@ -35,11 +35,11 @@ export async function mountMeet(): Promise<void> {
   const tagged = el('ul', { class: 'cards' });
   const known = el('ul', { class: 'cards' });
   byId('whales').append(
-    el('h2', {}, 'Meet the whales'),
-    el('h3', {}, 'Followed by satellite'),
+    el('h1', {}, 'Meet the whales'),
+    el('h2', {}, 'Followed by satellite'),
     el('p', {}, 'Scientists tagged these 14 whales off eastern Australia in 2008 and 2010. Each shape is one whale’s real path south. These are past journeys, not live positions.'),
     tagged,
-    el('h3', {}, 'Recognised from photos'),
+    el('h2', {}, 'Recognised from photos'),
     el('p', {}, 'Happywhale matches photos of tails, so the same whale can be recognised years apart. These are a few with long histories. You can open any other whale by its number.'),
     known, finder());
 

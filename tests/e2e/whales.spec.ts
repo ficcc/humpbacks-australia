@@ -86,8 +86,7 @@ test('a failed download is not called an unknown whale', async ({ page }) => {
 });
 
 test('meet the whales: all fourteen tagged whales and the featured ones, and Back returns', async ({ page }) => {
-  await page.goto('/index.html#whales');
-  await page.locator('#whales').scrollIntoViewIfNeeded();
+  await page.goto('/whales.html');
   await expect(page.locator('#whales a[href^="whale.html#tag="]')).toHaveCount(14);
   const featured = page.locator('#whales a[href="whale.html#id=46009"]');
   await expect(featured).toContainText('6 days in 5 years');

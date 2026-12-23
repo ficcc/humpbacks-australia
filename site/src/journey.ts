@@ -4,13 +4,11 @@ import type { Track } from '../../shared/types.ts';
 import type { Camera } from './map/camera.ts';
 import { longDay, number } from './text.ts';
 
-export type Phase = 'start' | 'travel' | 'end' | 'handover' | 'map';
+export type Phase = 'start' | 'travel' | 'end' | 'water';
 
 export interface JourneyView {
   w: number;
   h: number;
-  /** Where the living map's camera is, so the journey can land exactly on it. */
-  home: Camera;
 }
 
 export interface Moment {
@@ -22,13 +20,13 @@ export interface Moment {
   step: number;
   camera: Camera;
   dark: number;
-  /** How far the handover to the living map has gone, 0 to 1. */
-  home: number;
   title: string;
   text: string;
 }
 
-const PHASES: [until: number, phase: Phase][] = [[0.04, 'start'], [0.72, 'travel'], [0.84, 'end'], [0.95, 'handover'], [Infinity, 'map']];
+/** When the journey is over and the sea starts to rise. */
+export const WATER_FROM = 0.84;
+const PHASES: [until: number, phase: Phase][] = [[0.04, 'start'], [0.72, 'travel'], [WATER_FROM, 'end'], [Infinity, 'water']];
 const NARROW_PX = 760;
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
@@ -70,23 +68,21 @@ export function along(track: Track, t: number): Along {
   };
 }
 
-export function journeyAt(p: number, track: Track, { w, h, home: homeCamera }: JourneyView): Moment {
+export function journeyAt(p: number, track: Track, { w, h }: JourneyView): Moment {
   const phase = PHASES.find(([until]) => p < until)![1];
   const { step, whale, km, day } = along(track, (p - 0.04) / 0.66);
   const narrow = w < NARROW_PX;
   const follow: Camera = { lon: whale[0], lat: whale[1], scale: h / 24, x: w * (narrow ? 0.5 : 0.66), y: h * (narrow ? 0.62 : 0.5) };
   const whole: Camera = { lon: 158, lat: -45, scale: h / (narrow ? 80 : 56), x: w * (narrow ? 0.5 : 0.64), y: h * (narrow ? 0.56 : 0.5) };
-  const home = over(p, 0.84, 0.95);
-  const camera = home === 1 ? homeCamera : mixCamera(mixCamera(follow, whole, over(p, 0.72, 0.82)), homeCamera, home);
+  const camera = mixCamera(follow, whole, over(p, 0.72, 0.82));
 
   const words: Record<Phase, [title: string, text: string]> = {
     start: ['This whale left Queensland in October 2010.', 'Scientists tagged it off the Sunshine Coast. Scroll to go with it.'],
     travel: [`Day ${day}`, `${roughKm(km)} travelled. Now at ${south(whale[1])}.`],
     end: [`Day ${day}. The last position we have.`, `It had travelled ${roughKm(km).replace('About', 'about')}, from Queensland to Antarctic waters.`],
-    handover: ['That was one whale.', 'Next, the humpbacks people have been reporting around Australia.'],
-    map: ['', ''],
+    water: ['It made it to Antarctic waters.', 'What is it like to be a humpback? Keep scrolling and dive in.'],
   };
-  return { phase, step, whale, km, day, camera, home, dark: over(p, 0.3, 0.37), title: words[phase][0], text: words[phase][1] };
+  return { phase, step, whale, km, day, camera, dark: over(p, 0.3, 0.37), title: words[phase][0], text: words[phase][1] };
 }
 
 /** The journey in words, for people who prefer no movement. */

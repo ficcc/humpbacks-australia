@@ -7,7 +7,7 @@ import { byId, el, say } from './dom.ts';
 import { fitCamera, type Camera, type Frame } from './map/camera.ts';
 import { AREA_COLOUR, TRACK_COLOUR } from './map/draw.ts';
 import { fadeFor, FADE_DAYS, groupReports, hitGroups } from './map/group.ts';
-import { mountMap, type MapView, type SceneContent } from './mapview.ts';
+import { mountMap, type SceneContent } from './mapview.ts';
 import { effectiveToday, isStale, lastUpdated, nowFor, offeredYears, rangeFor, sortedLatest, weeklyCounts, type NowRow, type Range } from './now.ts';
 import { reportItem } from './report.ts';
 import { whaleLink } from './finder.ts';
@@ -22,14 +22,7 @@ const AUSTRALIA: [number, number][] = [[112.5, -10], [155, -44]];
 const NARROW = matchMedia('(max-width: 760px)');
 const AREA_NAME: Record<Area['behaviour'], string> = { Migration: 'Migration', Resting: 'Resting', Reproduction: 'Breeding' };
 
-export interface LiveMap {
-  map: MapView;
-  /** What the living map shows, at a strength from 0 to 1. */
-  scene(camera: Camera, alpha?: number): SceneContent;
-  ready: Promise<void>;
-}
-
-export function mountLiveMap(onScene?: (camera: Camera) => SceneContent): LiveMap {
+export function mountLiveMap(): void {
   const canvas = byId<HTMLCanvasElement>('map');
   const slider = byId<HTMLInputElement>('day');
   const play = byId<HTMLButtonElement>('play');
@@ -68,7 +61,7 @@ export function mountLiveMap(onScene?: (camera: Camera) => SceneContent): LiveMa
     return fitCamera(points, freeFrame(size));
   }
 
-  function scene(camera: Camera, alpha = 1): SceneContent {
+  function scene(camera: Camera): SceneContent {
     const list = groupReports(current, camera, CELL_PX);
     canvas.dataset.groups = String(list.length);
     canvas.dataset.rings = String(latest.length);
@@ -78,12 +71,12 @@ export function mountLiveMap(onScene?: (camera: Camera) => SceneContent): LiveMa
       dark: 1, land,
       ...(layers.areas ? { areas: layers.areas } : {}),
       ...(layers.tracks ? { tracks: layers.tracks } : {}),
-      groups: { list, day, alpha },
-      latest: { list: latest, alpha },
+      groups: { list, day, alpha: 1 },
+      latest: { list: latest, alpha: 1 },
     };
   }
 
-  const map = mountMap(canvas, { home, scene: onScene ?? scene, onTap: openCardAt });
+  const map = mountMap(canvas, { home, scene, onTap: openCardAt });
 
   function describe(): void {
     const isToday = day === today;
@@ -91,7 +84,7 @@ export function mountLiveMap(onScene?: (camera: Camera) => SceneContent): LiveMa
     byId('now-heading').textContent = !isToday ? longDay(day) : row.sentence ?? 'What people have reported lately';
     byId('now-note').replaceChildren(...(row.sentence ? [
       isToday ? '' : `${row.sentence} `, 'A general pattern from research, not live tracking. ',
-      el('a', { href: `#fact-${row.cite}` }, 'See the source'),
+      el('a', { href: `research.html#fact-${row.cite}` }, 'See the source'),
     ] : []));
 
     const by = (source: Source) => current.filter((s) => s.source === source).length;
@@ -287,5 +280,5 @@ export function mountLiveMap(onScene?: (camera: Camera) => SceneContent): LiveMa
     map.paint();
   }
 
-  return { map, scene, ready: start() };
+  void start();
 }

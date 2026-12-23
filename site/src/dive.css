@@ -1,0 +1,150 @@
+/* The dive. Every depth is an ordinary block; .deep makes each one hold still while the page scrolls. */
+#sea { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; z-index: 1; visibility: hidden; }
+#sea.on { visibility: visible; }
+#dive { position: relative; z-index: 2; font-size: 19px; line-height: 1.45; --text: #f2f8f5; --quiet: #cfe3df; color: var(--text); }
+#dive .small, #dive small { font-size: 16px; line-height: 1.4; color: var(--quiet); }
+#dive h2 { font-size: clamp(34px, min(5vw, 8.4vh), 66px); line-height: 1.06; letter-spacing: -.01em; }
+#dive button { font-size: 18px; min-height: 48px; padding: 11px 20px; border-radius: 8px; border-color: rgb(255 255 255 / .5); background: rgb(4 22 28 / .75); color: #fff; touch-action: manipulation; }
+#dive button:hover { border-color: var(--coral); }
+#dive button[aria-pressed="true"], #dive #lungs { background: var(--coral); border-color: var(--coral); color: var(--deep); }
+.say > p { margin-top: 12px; max-width: 33ch; }
+.result { font: 400 clamp(22px, 2.3vw, 32px)/1.2 var(--serif); }
+
+.view { position: relative; display: grid; gap: 20px 40px; padding: clamp(40px, 8vw, 72px) var(--edge); align-items: start; }
+#size .view { background: linear-gradient(#1a6172, #155363); }
+#breath .view { background: linear-gradient(#155363, #0d4353); }
+#lunch .view { background: linear-gradient(#0d4353, #083848); }
+#tails .view { background: linear-gradient(#083848, #052734); }
+#song .view { background: linear-gradient(#052734, #010c11); }
+#up .view { background: #efe9da; }
+#dive.painted .view { background: none; }
+.spot { position: relative; width: 100%; aspect-ratio: 1 / .44; }
+.spot canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+@media (min-width: 761px) {
+  .view { grid-template-columns: minmax(300px, 2fr) 3fr; }
+  .say, .do, #seen { grid-column: 1; }
+  .spot, #rope, #picks, #pad { grid-column: 2; }
+  .spot, #picks, #pad { grid-row: 1 / span 2; }
+  #size .spot { grid-row: 1; }
+  #up .view { grid-template-columns: 1fr; }
+  #up .view > * { grid-column: 1; grid-row: auto; }
+}
+
+/* How do we know? */
+.why { margin-top: 10px; font-size: 16px; line-height: 1.4; }
+.why summary { display: inline-block; padding: 10px 0; color: var(--quiet); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; list-style: none; }
+.why summary::-webkit-details-marker { display: none; }
+.why > div { display: grid; gap: 10px; width: min(420px, 100%); padding: 16px 18px; background: var(--deep); border-radius: 10px; }
+
+/* Rope */
+#rope { position: relative; }
+#units { display: block; width: 100%; aspect-ratio: 1 / .22; pointer-events: none; }
+#dive #pull { width: calc(100% + 44px); height: 48px; margin: -20px -22px 0; direction: rtl; touch-action: pan-y; }
+#pull::-webkit-slider-runnable-track { height: 5px; border-radius: 3px; background: #fff; }
+#pull::-moz-range-track { height: 5px; border-radius: 3px; background: #fff; }
+#pull::-webkit-slider-thumb { width: 44px; height: 44px; margin-top: -20px; background: var(--coral) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M18 15l-7 7 7 7M26 15l7 7-7 7' fill='none' stroke='%2304161c' stroke-width='3.5'/%3E%3C/svg%3E"); }
+#pull::-moz-range-thumb { width: 44px; height: 44px; background: var(--coral) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M18 15l-7 7 7 7M26 15l7 7-7 7' fill='none' stroke='%2304161c' stroke-width='3.5'/%3E%3C/svg%3E"); }
+#size .do { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
+#count { min-height: 1.2em; }
+
+/* Breath */
+#breath .do { display: grid; gap: 16px; justify-items: start; }
+#dive #lungs { width: clamp(136px, 24vh, 190px); aspect-ratio: 1; border-radius: 50%; font-size: 21px; padding: 10px; }
+#lungs.in { transform: scale(1.1); }
+#breaths { min-height: 2.4em; max-width: 20em; }
+
+/* Lunch. Only the pad around the krill takes a drawing finger; the rest of the screen still scrolls. */
+#krill { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#pad { position: relative; justify-self: center; width: min(78vw, 420px); aspect-ratio: 1; border-radius: 50%; touch-action: none; cursor: crosshair; }
+#lunch .do { display: grid; gap: 12px; z-index: 1; }
+#eaten { min-height: 1.2em; }
+
+/* Tails */
+#seen { display: grid; gap: 8px; }
+#target { width: min(100%, 400px); }
+#target svg, #picks svg, #door-tail svg { display: block; width: 100%; }
+#picks { display: grid; gap: 12px; }
+#dive #picks button { padding: 10px 16px; background: rgb(255 255 255 / .08); border-color: rgb(255 255 255 / .4); }
+#picks svg { height: clamp(48px, 16vh, 130px); }
+#dive #picks button.yes { border-color: #9ff0c5; background: rgb(159 240 197 / .16); }
+#picks button.no { opacity: .4; }
+#verdict { min-height: 1.2em; }
+
+/* Song */
+#song .do { display: grid; gap: 12px; justify-items: start; max-width: 440px; }
+#trace { width: 100%; height: 56px; }
+
+/* Surface */
+#up { --text: #22302f; }
+#up #menu { padding: 0; overflow-x: auto; }
+#dive #up-title { color: #22302f; }
+#doors { display: grid; gap: 14px; }
+#doors a { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 18px 20px; border-radius: 10px; background: #0a3f4f; color: #cfe3df; text-decoration: none; font-size: 17px; line-height: 1.35; }
+#doors strong { font: 400 clamp(24px, 2.2vw, 32px)/1.1 var(--serif); color: #f2f8f5; }
+#doors small:empty { display: none; }
+#doors svg { display: block; width: 100%; height: 96px; margin-bottom: 6px; }
+#doors a:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+@media (min-width: 761px) { #doors { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 760px) {
+  #dive { font-size: 17px; }
+  #menu { gap: 0 16px; font-size: 15px; }
+  #doors a { display: grid; grid-template-columns: 72px 1fr; column-gap: 16px; align-items: center; padding: 10px 14px; font-size: 15px; }
+  #doors a > :first-child { grid-row: 1 / span 3; margin: 0; height: auto; }
+  #doors strong { align-self: end; }
+  #doors a > :last-child { align-self: start; }
+  #dive #doors small { font-size: 14px; }
+}
+
+/* ---- Deep: one depth at a time, held still ---- */
+.deep .depth { height: 210vh; height: 210svh; }
+.deep #up { height: 250vh; height: 250svh; }
+.deep .view { position: sticky; top: 0; display: block; height: 100vh; height: 100svh; padding: 0; overflow: hidden; }
+.deep .view > * { position: absolute; }
+.deep .say { left: var(--edge); top: 8vh; top: 8svh; width: min(500px, 100% - 2 * var(--edge)); z-index: 3; }
+.deep .do { left: var(--edge); bottom: 5vh; bottom: 5svh; z-index: 2; }
+.deep .say, .deep .do, .deep #rope, .deep #seen, .deep #picks, .deep #menu { transition: opacity .35s, translate .5s cubic-bezier(.2, .7, .2, 1); }
+.deep .off .say { translate: 0 24px; }
+.deep .off .say, .deep .off .do, .deep .off #rope, .deep .off #seen, .deep .off #picks, .deep .off #menu { opacity: 0; pointer-events: none; }
+.deep .off #pad { pointer-events: none; }
+.deep .why { position: relative; }
+.deep .why > div { position: absolute; left: 0; top: 100%; width: min(420px, 100vw - 2 * var(--edge)); max-height: 48vh; max-height: 48svh; overflow: auto; }
+
+.deep #size .view { --long: min(66vw, 104vh); --long: min(66vw, 104svh); }
+.deep #size .spot, .deep #rope { width: var(--long); left: calc(56% - var(--long) / 2); }
+.deep #size .spot { height: calc(var(--long) * .3); aspect-ratio: auto; top: calc(54% - var(--long) * .15); }
+.deep #rope { top: calc(54% + var(--long) * .03); }
+.deep #breath .spot { width: 48vw; right: 5vw; top: 50%; translate: 0 -50%; }
+.deep #song .spot { width: 48vw; right: 8vw; top: 50%; translate: 0 -50%; }
+.deep #pad { width: min(44vw, 80vh); width: min(44vw, 80svh); right: 7vw; top: 50%; translate: 0 -50%; }
+.deep #seen { left: var(--edge); bottom: 5vh; bottom: 5svh; width: min(36vw, 440px); grid-template-columns: 1fr auto; align-items: center; }
+.deep #seen > .small, .deep #target { grid-column: 1 / -1; }
+.deep #target { width: min(100%, 44vh); width: min(100%, 44svh); }
+.deep #picks { right: var(--edge); top: 50%; translate: 0 -50%; width: min(40vw, 500px); }
+.deep #up .view > .spot { display: none; }
+.deep #up #menu { left: var(--edge); right: var(--edge); top: 0; z-index: 4; }
+.deep #up .say { top: 11vh; top: 11svh; }
+.deep #doors { right: var(--edge); }
+@media (min-width: 761px) { .deep #doors a { min-height: min(230px, 34vh); } }
+@media (max-width: 760px) {
+  .deep .depth { height: 230vh; height: 230svh; }
+  .deep .say { top: 5vh; top: 5svh; }
+  .deep #size .view { --long: 80vw; }
+  .deep #size .spot, .deep #rope { left: calc(51% - var(--long) / 2); }
+  .deep #size .spot { top: calc(50% - var(--long) * .15); }
+  .deep #rope { top: calc(50% + var(--long) * .03); }
+  .deep #size .do { display: grid; }
+  .deep #count { order: -1; }
+  .deep #breath .spot { width: 80vw; right: 4vw; top: 45%; }
+  .deep #song .spot { width: 80vw; right: 5vw; top: 50%; }
+  .deep #pad { width: min(78vw, 40vh); width: min(78vw, 40svh); right: auto; left: 50%; top: 56%; translate: -50% -50%; }
+  .deep #tails .view { display: flex; flex-direction: column; justify-content: space-between; padding: 5vh var(--edge) 3vh; padding: 5svh var(--edge) 3svh; }
+  .deep #tails .view > * { position: relative; inset: auto; translate: none; width: 100%; }
+  .deep #target { width: min(60vw, 26vh); width: min(60vw, 26svh); justify-self: center; }
+  .deep #picks { gap: 8px; }
+  .deep #dive #picks button, #dive.deep #picks button { padding: 5px 12px; }
+  .deep #picks svg { height: 8.5vh; height: 8.5svh; }
+  .deep #up .say { top: 60px; width: 52vw; }
+  .deep #doors { gap: 8px; bottom: 3vh; bottom: 3svh; }
+}
+@media (prefers-reduced-motion: no-preference) { #lungs { transition: transform .5s cubic-bezier(.3, .7, .3, 1); } }
+@media (prefers-reduced-motion: reduce) { .deep .say, .deep .do { transition: none; } }

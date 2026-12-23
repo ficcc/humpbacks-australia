@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live map | Humpback whales around Australia</title>
+<meta name="description" content="Where humpback whales are being reported around Australia, day by day. Free, sourced and updated daily.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#04161c">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<script type="module" src="./src/map-page.ts"></script>
+</head>
+<body>
+<nav id="menu" aria-label="Main"><a href="index.html#dive">The dive</a> <a href="map.html" aria-current="page">Live map</a> <a href="whales.html">Meet the whales</a> <a href="research.html">Research</a></nav>
+<main>
+  <div id="stage">
+    <canvas id="map" tabindex="0" role="application" aria-label="Map of humpback whale reports around Australia. Arrow keys move the map, plus and minus zoom. The same reports are available as a list."></canvas>
+    <div id="live">
+      <div id="now" class="panel">
+        <h1 id="now-heading">Loading the latest reports</h1>
+        <p id="now-note" class="small"></p>
+        <p id="counts"></p>
+        <p id="latest"></p>
+        <p class="small">Sightings show where people look. Many more whales pass unseen.</p>
+        <p id="stale" class="warn" hidden></p>
+        <p id="problem" class="warn" role="status" hidden></p>
+      </div>
+      <div id="legend" class="panel small" aria-live="polite"></div>
+      <div id="layers" class="buttons" role="group" aria-label="Show on the map">
+        <button id="show-tracks" type="button" aria-pressed="false">Tagged whales</button>
+        <button id="show-areas" type="button" aria-pressed="false">Important areas</button>
+        <button id="show-list" type="button">Show as a list</button>
+      </div>
+      <div id="zoom" role="group" aria-label="Zoom">
+        <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+        <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+        <button id="zoom-reset" type="button" aria-label="Reset the map">↺</button>
+      </div>
+      <div id="time" class="panel">
+        <svg id="weeks" viewBox="0 0 1000 46" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <input id="day" type="range" min="0" max="364" value="364" aria-label="Day">
+        <div id="months" aria-hidden="true"></div>
+        <div id="time-row">
+          <button id="play" type="button">Play</button>
+          <label for="year">Show</label>
+          <select id="year"><option value="last12">Last 12 months</option></select>
+          <p class="small">Reporting has grown over the years, so more dots does not mean more whales.</p>
+        </div>
+      </div>
+      <section id="card" class="panel" tabindex="-1" aria-label="Reports at this spot" hidden></section>
+    </div>
+  </div>
+  <p id="updated" class="band"></p>
+</main>
+<dialog id="list" aria-labelledby="list-title"></dialog>
+<noscript><p class="band">This page draws its map with JavaScript. Please turn it on to see the whales.</p></noscript>
+</body>
+</html>

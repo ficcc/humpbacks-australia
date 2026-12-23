@@ -81,7 +81,7 @@ function tagged(track: Track): Profile {
     lead: `Followed by satellite for ${about(s.km)} in ${s.days} days. It started ${s.startPlace}, and its last position was ${s.endPlace}.`,
     caveat: [
       `A past journey, ${longMonth(track.start)} to ${longMonth(track.end)}, not a live position. Each point is the middle of one day’s satellite positions, so distances are rough. The path ends where the signal stopped, not necessarily where the whale did. `,
-      el('a', { href: 'index.html#sources' }, 'Australian Antarctic Program and SCAR'), '.',
+      el('a', { href: 'research.html#sources' }, 'Australian Antarctic Program and SCAR'), '.',
     ],
     stats: [
       ['Distance', about(s.km)], ['Time followed', plural(s.days, 'day')], ['Average', `about ${Math.round(s.kmPerDay / 5) * 5} km a day`],
@@ -119,7 +119,7 @@ function show(profile: Profile): void {
       moment,
       el('div', { id: 'steps' }, go, slider)),
     el('section', { id: 'dates' }, el('h2', {}, profile.listTitle), el('ul', { class: 'reports' }, ...profile.list)),
-    el('section', { id: 'more' }, el('h2', {}, 'Find another whale'), finder(), el('p', {}, el('a', { href: 'index.html#whales' }, 'See all the tagged whales'))));
+    el('section', { id: 'more' }, el('h2', {}, 'Find another whale'), finder(), el('p', {}, el('a', { href: 'whales.html' }, 'See all the tagged whales'))));
 
   canvas.dataset.lines = String(profile.lines);
   canvas.dataset.points = String(profile.marks);
@@ -159,7 +159,7 @@ function show(profile: Profile): void {
 
 function explain(title: string, text: string): void {
   byId('profile').replaceChildren(el('section', { id: 'about' }, el('h1', {}, title), el('p', {}, text), finder(),
-    el('p', {}, el('a', { href: 'index.html#whales' }, 'See all the tagged whales'))));
+    el('p', {}, el('a', { href: 'whales.html' }, 'See all the tagged whales'))));
 }
 
 async function open(): Promise<void> {

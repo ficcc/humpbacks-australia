@@ -9,7 +9,7 @@ import { longDay, number } from './text.ts';
 const REGION: Record<Fact['region'], string> = { east: 'East coast', west: 'West coast', both: 'Both coasts' };
 
 const factItem = (f: Fact) => el('article', { class: 'fact', id: `fact-${f.id}` },
-  el('div', {}, el('p', { class: 'small' }, `${TOPICS[f.topic]}, ${REGION[f.region].toLowerCase()}`), el('h3', {}, f.headline)),
+  el('div', {}, el('p', { class: 'small' }, `${TOPICS[f.topic]}, ${REGION[f.region].toLowerCase()}`), el('h2', {}, f.headline)),
   el('div', {},
     el('p', {}, f.text),
     el('p', { class: 'small' }, el('strong', {}, `${f.label}. `), `${f.authors}, ${f.year}. `, el('a', { href: f.url }, f.title), `. ${f.where}. Checked ${longDay(f.checked)}.`)));
@@ -26,7 +26,7 @@ function sourceItem(s: DataSource, status?: Status): HTMLElement {
 
 export function mountResearch(): void {
   byId('research').append(
-    el('h2', {}, 'What the research says, and how sure it is'),
+    el('h1', {}, 'What the research says, and how sure it is'),
     ...(facts as Fact[]).map(factItem));
 
   const list = el('div', {}, ...(sources as DataSource[]).map((s) => sourceItem(s)));

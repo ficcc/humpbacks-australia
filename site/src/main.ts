@@ -1,22 +1,39 @@
 import './fonts.ts';
 import './styles.css';
-import { mountLiveMap } from './livemap.ts';
-import { mountMeet } from './meet.ts';
-import { mountResearch } from './research.ts';
+import './dive.css';
+import { byId, el } from './dom.ts';
+import { newHome } from './links.ts';
 import { mountStory } from './story.ts';
 
-const story = mountStory();
-const live = mountLiveMap((camera) => story.scene(camera));
-void story.start(live);
-mountResearch();
+/** Shorter screens, and visitors who prefer less motion, get each depth as an ordinary block. */
+const DEEP_PX = 600;
 
-// Sections above fill in as their data arrives, which can push a linked section out of view.
-let moved = false;
-for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(type, () => { moved = true; }, { once: true, passive: true });
-const goToLinked = () => {
-  const target = location.hash.length > 1 && location.hash !== '#map' ? document.getElementById(location.hash.slice(1)) : null;
-  if (!moved) target?.scrollIntoView();
-};
-goToLinked();
-// The whale cards wait until the opening and the map have what they need.
-void live.ready.then(mountMeet).then(goToLinked);
+function start(): void {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dive = byId('dive');
+  byId('trip').classList.toggle('tall', !calm);
+
+  const probe = el('div', { style: 'position:absolute;visibility:hidden;height:100vh;height:100svh' });
+  document.body.append(probe);
+  const choose = () => dive.classList.toggle('deep', !calm && probe.offsetHeight >= DEEP_PX);
+  choose();
+  let width = innerWidth;
+  // Only a new width counts: on a phone the height changes whenever the address bar slides away.
+  addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; choose(); } });
+
+  // The page has just grown, so a linked depth is no longer where the browser looked for it.
+  const [visit] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+  const goToLinked = () => { if (location.hash.length > 1 && visit?.type === 'navigate') document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' }); };
+  goToLinked();
+
+  void mountStory(calm)
+    .then(() => { if (calm) goToLinked(); return import('./dive/dive.ts'); })
+    .then(({ mountDive }) => mountDive(calm));
+}
+
+const moved = newHome(location.hash);
+if (moved) location.replace(moved); else start();
+addEventListener('hashchange', () => {
+  const to = newHome(location.hash);
+  if (to) location.replace(to);
+});

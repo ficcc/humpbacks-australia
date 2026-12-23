@@ -20,10 +20,9 @@ export async function onDay(page: Page, day: string, opts: { lastSuccess?: strin
   });
 }
 
-/** Opens the page at the living map, past the opening journey. */
+/** Opens the living map and waits for its reports. */
 export async function openMap(page: Page): Promise<void> {
-  await page.goto('/index.html#map');
-  await expect(page.locator('#live')).toBeVisible();
+  await page.goto('/map.html');
   await expect(page.locator('#map')).toHaveAttribute('data-ready', 'true');
 }
 

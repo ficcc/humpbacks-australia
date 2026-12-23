@@ -3,16 +3,15 @@ import { describe, expect, test } from 'vitest';
 import { kmBetween } from '../../shared/geo.ts';
 import type { Track } from '../../shared/types.ts';
 import { journeyAt, keyPoints } from '../../site/src/journey.ts';
-import { project, type Camera } from '../../site/src/map/camera.ts';
+import { project } from '../../site/src/map/camera.ts';
 
 const track = JSON.parse(readFileSync('site/src/layers/opening-track.json', 'utf8')) as Track;
-const home: Camera = { lon: 133.5, lat: -27, scale: 14, x: 800, y: 300 };
-const views = [{ w: 1280, h: 800, home }, { w: 375, h: 812, home: { ...home, scale: 9, x: 187, y: 480 } }];
+const views = [{ w: 1280, h: 800 }, { w: 375, h: 812 }];
 const at = (p: number, view = views[0]!) => journeyAt(p, track, view);
 
 test('the story moves through its parts in order', () => {
-  expect([0, 0.039, 0.05, 0.719, 0.73, 0.839, 0.85, 0.949, 0.96, 1].map((p) => at(p).phase))
-    .toEqual(['start', 'start', 'travel', 'travel', 'end', 'end', 'handover', 'handover', 'map', 'map']);
+  expect([0, 0.039, 0.05, 0.719, 0.73, 0.839, 0.85, 1].map((p) => at(p).phase))
+    .toEqual(['start', 'start', 'travel', 'travel', 'end', 'end', 'water', 'water']);
 });
 
 test('the words are the approved ones, with careful numbers', () => {
@@ -21,7 +20,7 @@ test('the words are the approved ones, with careful numbers', () => {
   expect(at(0.4).text).toMatch(/^About [\d,]+ km travelled\. Now at \d+° south\.$/);
   expect(at(0.75).title).toBe('Day 106. The last position we have.');
   expect(at(0.75).text).toMatch(/^It had travelled about [\d,]+ km, from Queensland to Antarctic waters\.$/);
-  expect(at(0.9).title).toBe('That was one whale.');
+  expect(at(0.9)).toMatchObject({ title: 'It made it to Antarctic waters.', text: 'What is it like to be a humpback? Keep scrolling and dive in.' });
   for (let p = 0.05; p < 0.8; p += 0.01) {
     const km = /([\d,]+) km/.exec(at(p).text)![1]!.replace(',', '');
     expect(Number(km) % 50).toBe(0);
@@ -41,7 +40,7 @@ test('nothing jumps or runs backwards while scrolling', () => {
 });
 
 describe.each(views)('at $w by $h', (view) => {
-  test('the whale stays in sight, clear of the words, until the handover', () => {
+  test('the whale stays in sight, clear of the words, until the water rises', () => {
     for (let p = 0; p < 0.84; p += 0.01) {
       const j = at(p, view);
       const [x, y] = project(j.camera, ...j.whale);
@@ -52,12 +51,8 @@ describe.each(views)('at $w by $h', (view) => {
       if (view.w >= 760) expect(x).toBeGreaterThan(480);
     }
   });
-  test('it ends exactly on the living map', () => {
-    const end = at(1, view).camera;
-    const [x, y] = project(end, 133.5, -27);
-    expect(x).toBeCloseTo(view.home.x);
-    expect(y).toBeCloseTo(view.home.y);
-    expect(end.scale).toBeCloseTo(view.home.scale);
+  test('the map holds still while the water rises', () => {
+    expect(at(1, view).camera).toEqual(at(0.84, view).camera);
     expect(at(1, view).dark).toBe(1);
   });
 });
