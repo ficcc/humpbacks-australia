@@ -446,7 +446,6 @@ test('if the page’s own script cannot be loaded, the parts can still be read',
 });
 
 test('Games in the menu goes down the page without starting it again', async ({ page }) => {
-  await openWhale(page);
   await page.goto('/');
   await expect(page.locator('#meet')).toHaveAttribute('data-whale', 'ready', { timeout: 15_000 });
   await page.evaluate(() => { document.body.dataset.same = 'yes'; });
