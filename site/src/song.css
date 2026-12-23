@@ -1,0 +1,121 @@
+/* The travelling song: words on the left and the map on the right. On an upright phone the map stays at the top. */
+#song { --text: #f2f8f5; --quiet: #cfe3df; font-size: 19px; line-height: 1.42; color: var(--text); overflow-x: clip; }
+#song :is(h1, h2, h3) { line-height: 1.08; letter-spacing: -.01em; }
+#song.playing #stage { min-height: 0; }
+#song.playing { display: grid; grid-template-columns: min(680px, 52vw) minmax(0, 1fr); }
+#stage { grid-area: 1 / 2; position: sticky; top: var(--menu); }
+body > #menu { position: sticky; top: 0; z-index: 2; background: var(--deep); }
+#chart { display: block; width: 100%; height: 100%; }
+#panel { grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 24px clamp(18px, 2.6vw, 44px) 32px var(--edge); }
+#top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: var(--quiet); }
+#top h1 { font: 600 18px/1.3 var(--sans); letter-spacing: 0; }
+.step { display: grid; gap: 14px; }
+.step > *, .ask > * { min-width: 0; }
+.step > p { max-width: 40ch; }
+.step h2 { font-size: clamp(31px, 3.4vw, 50px); outline-offset: 6px; }
+.when { color: var(--coral); font-weight: 600; }
+.ask { display: grid; gap: 12px; }
+.ask h3 { font-size: clamp(22px, 2vw, 28px); }
+.answer { font-weight: 600; }
+.playing .step:not(.on), .playing .answer { display: none; }
+#song:not(.playing) #panel { max-width: 760px; margin: 0 auto; }
+#song:not(.playing) .step { margin-bottom: 40px; }
+/* One step at a time. If the script never comes, the rest of the story unfolds by itself. */
+@media (scripting: enabled) { #song:not(.playing) .step:not([data-step="first"]) { animation: unfold 1ms 4s backwards; } }
+@keyframes unfold { from { max-height: 0; margin: 0; overflow: hidden; visibility: hidden; } }
+
+/* ---- The pieces, drawn from their own sounds ---- */
+.songs { display: grid; gap: 14px; }
+.song { display: grid; gap: 7px; }
+.song h3 { font: 600 17px/1.25 var(--sans); letter-spacing: 0; color: var(--quiet); }
+.bits { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.bit { position: relative; display: block; min-width: 0; min-height: 0; height: 66px; padding: 0; border: 0; border-radius: 8px; background: rgb(255 255 255 / .08); color: var(--quiet); overflow: hidden; }
+button.bit:hover { background: rgb(255 255 255 / .16); }
+.bit > span { position: absolute; inset: 5px; background: currentColor; mask: var(--pic) center / 100% 100% no-repeat; }
+.bit .all { opacity: .45; }
+.bit .heard { clip-path: inset(0 100% 0 0); }
+.bit.now { background: rgb(255 255 255 / .22); }
+.bit.now .heard { clip-path: inset(0 calc(100% - var(--p, 0%)) 0 0); }
+.bit:is(.heard-all, .done, .queensland, .caledonia):not(.now) .heard { clip-path: none; }
+.bit.queensland { color: var(--coral); background: rgb(255 176 135 / .14); }
+.bit.caledonia { color: #7fe0ec; background: rgb(127 224 236 / .13); }
+.bit:is(.queensland, .caledonia).now { background: rgb(255 255 255 / .24); }
+.bit.none { border: 1.5px dashed rgb(255 255 255 / .3); background: none; }
+
+.picks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pick { display: grid; gap: 9px; align-content: center; min-height: 56px; min-width: 0; padding: 12px 14px; border: 2px solid rgb(255 255 255 / .5); border-radius: 10px; background: rgb(4 22 28 / .75); font-size: 18px; text-align: left; }
+.pick.plain { text-align: center; }
+.pick .bits { gap: 3px; }
+.pick .bit { height: 34px; border-radius: 5px; }
+.pick .bit > span { inset: 3px; }
+.pick.yes { border-color: #9ff0c5; background: rgb(159 240 197 / .16); }
+.pick.no { border-style: dashed; border-color: rgb(255 255 255 / .3); color: var(--quiet); }
+.pick.no .bits { opacity: .5; }
+
+#say { font: 400 clamp(21px, 1.9vw, 26px)/1.28 var(--serif); }
+#onward { display: flex; flex-wrap: wrap; gap: 12px; }
+#onward > p { flex: 1 0 100%; }
+#onward:not(:has(> :not([hidden]))) { display: none; }
+#next { scroll-margin-bottom: 16px; }
+.picks { scroll-margin-bottom: 16px; }
+#next, .go { min-height: 54px; padding: 13px 28px; border-radius: 10px; border-color: var(--coral); background: var(--coral); color: var(--deep); font-size: 20px; }
+:is(#next, .go):hover { background: #ffc6a8; }
+#back, .soft { min-height: 54px; padding: 13px 22px; border-radius: 10px; border: 1.5px solid rgb(255 255 255 / .55); background: rgb(4 22 28 / .6); font-size: 18px; }
+#song .small { font-size: 16px; line-height: 1.4; }
+#song .why { margin-top: 0; }
+#song .why > div { width: auto; }
+
+/* ---- The places on the map ---- */
+#places { position: absolute; inset: 0; pointer-events: none; }
+.place { --r: 32px; position: absolute; left: 0; top: 0; width: 130px; margin: calc(-1 * var(--r)) 0 0 -65px; display: grid; justify-items: center; gap: 6px; padding: 0; border: 0; background: none; pointer-events: auto; }
+.place i { display: grid; place-items: center; width: calc(2 * var(--r)); height: calc(2 * var(--r)); border-radius: 50%; background: var(--coral); color: var(--deep); }
+.place:hover i { background: #ffc6a8; }
+.place.found:not(.on) i { background: var(--quiet); }
+.place svg { width: 45%; fill: currentColor; }
+.place span { padding: 3px 9px; border-radius: 6px; background: rgb(4 22 28 / .85); font-size: 16px; line-height: 1.22; }
+/* With three places there is only room beside each dot. */
+.three .place { --r: 23px; }
+.three .place { width: max-content; }
+.three .place span { padding-inline: 7px; font-size: 15px; }
+.three .place[data-place="q"] { margin-left: -9px; translate: -100%; justify-items: end; }
+.three .place[data-place="n"] { margin-left: 9px; justify-items: start; }
+.three .place[data-place="a"] { margin-left: -9px; translate: -100%; grid-template-columns: auto auto; align-items: center; }
+.three .place[data-place="a"] i { order: 1; }
+.three .place:is([data-place="q"], [data-place="n"]) { gap: 3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .place:not(.found, .on) i { animation: call 1.9s infinite; }
+  @keyframes call { 0% { box-shadow: 0 0 0 0 rgb(255 176 135 / .65); } 80%, 100% { box-shadow: 0 0 0 24px rgb(255 176 135 / 0); } }
+}
+
+/* Short screens held sideways. */
+@media (max-height: 520px) and (orientation: landscape) {
+  #song { font-size: 17px; }
+  body > #menu { position: static; }
+  #song.playing #stage { top: 0; }
+  #panel { justify-content: start; padding-block: 12px 20px; gap: 12px; }
+  .step { gap: 10px; }
+  .step h2 { font-size: 27px; }
+  .bit { height: 50px; }
+}
+/* Upright phones and tablets. front/screen.ts has the same rule. */
+@media (max-width: 1100px) and (orientation: portrait) {
+  body > #menu { position: static; }
+  html:has(#song.playing) { scroll-padding-top: calc(38svh + 8px); }
+  #song.playing { display: block; }
+  #song.playing #stage { z-index: 1; top: 0; height: 38vh; height: 38svh; }
+  #panel { justify-content: start; padding: 16px var(--edge) 32px; }
+  .place { --r: 29px; }
+  .bit { height: 60px; }
+}
+@media (max-width: 560px) {
+  #song { font-size: 17.5px; }
+  #panel { gap: 14px; }
+  .step { gap: 12px; }
+  .step h2 { font-size: 30px; }
+  .songs .bits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .songs .bit { height: 50px; }
+  .pick { padding: 10px; font-size: 16.5px; }
+  .pick .bits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pick .bit { height: 30px; }
+}

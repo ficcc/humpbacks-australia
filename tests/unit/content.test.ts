@@ -114,3 +114,8 @@ test('we own up to what we changed in the travelling song', () => {
   expect(source.credit).toContain('10.1371/journal.pone.0079422');
   expect(readFileSync('DATA-LICENCES.md', 'utf8')).toContain('10.1371/journal.pone.0079422');
 });
+
+test('the song page asks for the facts of every step, and only those', () => {
+  const asked = [...readFileSync('site/song.html', 'utf8').matchAll(/data-why="([^"]*)"/g)].map((m) => m[1]!);
+  expect(asked).toEqual([...TRAVEL_STEPS]);
+});

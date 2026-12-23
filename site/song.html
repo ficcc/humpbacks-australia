@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The travelling song | Humpback whales around Australia</title>
+<meta name="description" content="Listen to real humpback whales off Queensland, near Antarctica and in New Caledonia, work out whose song they are singing, then mix your own from real pieces.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#04161c">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<script type="module" src="./src/song-page.ts"></script>
+</head>
+<body>
+<nav id="menu" aria-label="Main"><a href="index.html#games">Games</a> <a href="map.html">Live map</a> <a href="whales.html">Meet the whales</a> <a href="research.html">Research</a></nav>
+<main id="song">
+  <div id="stage" hidden>
+    <canvas id="chart" aria-hidden="true"></canvas>
+    <div id="places" role="group" aria-label="Places on the map"></div>
+  </div>
+  <div id="panel">
+    <div id="top"><h1>The travelling song</h1><p id="progress" hidden></p></div>
+    <section class="step" data-step="first" aria-labelledby="first-title">
+      <p class="when">2009</p>
+      <h2 id="first-title" tabindex="-1">Two places, two groups of singing whales.</h2>
+      <p>Tap Queensland and New Caledonia to hear pieces of each song.</p>
+      <div class="ask"><h3>Same song, or different?</h3><p class="answer">Different: not one piece is the same.</p></div>
+      <div data-why="first"></div>
+    </section>
+    <section class="step" data-step="south" aria-labelledby="south-title">
+      <p class="when">March 2010</p>
+      <h2 id="south-title" tabindex="-1">Far to the south, a very faint song.</h2>
+      <p>Humpbacks swim to the icy sea near Antarctica to feed. Scientists heard faint singing there.</p>
+      <p class="note small">Two places in the row are empty. One was heard just once. The scientists do not say if they heard the other.</p>
+      <div class="ask"><h3>Which song do the pieces come from?</h3><p class="answer">Queensland’s: all four of these pieces match.</p></div>
+      <div data-why="south"></div>
+    </section>
+    <section class="step" data-step="back" aria-labelledby="back-title">
+      <p class="when">July to September 2010</p>
+      <h2 id="back-title" tabindex="-1">Back to New Caledonia, one year on.</h2>
+      <p>Tap to hear pieces of the song there now.</p>
+      <div class="ask"><h3>Which song from 2009 is it?</h3><p class="answer">Queensland’s. All the other whales they heard sang the new song. Just one, in July, still sang the old one.</p></div>
+      <div data-why="back"></div>
+    </section>
+    <section class="step" data-step="mystery" aria-labelledby="mystery-title">
+      <p class="when">The mystery</p>
+      <h2 id="mystery-title" tabindex="-1">How did the song get there?</h2>
+      <p>Nobody knows for sure. Some whales may have moved from Australia to New Caledonia. Or whales from both places may have heard each other on the way south, or where they feed.</p>
+      <div data-why="mystery"></div>
+    </section>
+    <section class="step" data-step="mix" aria-labelledby="mix-title">
+      <p class="when">Your turn</p>
+      <h2 id="mix-title" tabindex="-1">Mix your own whale song.</h2>
+      <p>Put up to six real pieces in any order and play them.</p>
+      <div data-why="mix"></div>
+    </section>
+    <div id="onward">
+      <p id="say" role="status" hidden></p>
+      <p id="problem" class="warn" role="status" hidden></p>
+      <button id="next" type="button" hidden>Next</button><button id="back" type="button" hidden>Go back</button>
+    </div>
+    <p id="credit" class="small">Real recordings by <a href="research.html#source-travelling-song">Garland and others, 2013, CC BY 2.5</a>. We cut out short pieces, took away steady background noise and evened out the loudness.</p>
+  </div>
+</main>
+</body>
+</html>
