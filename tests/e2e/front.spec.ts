@@ -20,19 +20,19 @@ for (const [width, height] of [[1280, 800], [375, 812], [375, 667]] as const) {
   });
 }
 
-test('every game card opens its game, and Back returns to the card', async ({ page }) => {
-  await page.goto('/index.html');
-  const cards = page.locator('#game-cards a');
-  await expect(cards).toHaveCount(GAMES.length);
-  for (const [i, id] of GAMES.entries()) {
+for (const [i, id] of GAMES.entries()) {
+  test(`the ${id} card opens its game, and Back returns to the card`, async ({ page }) => {
+    await page.goto('/index.html');
+    const cards = page.locator('#game-cards a');
+    await expect(cards).toHaveCount(GAMES.length);
     await expect(cards.nth(i)).toHaveAttribute('href', `journey.html#${id}`);
     await cards.nth(i).click();
     await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
     await expect(page.locator(`#${id}-title`)).toBeInViewport();
     await page.goBack();
     await expect(cards.nth(i)).toBeInViewport();
-  }
-});
+  });
+}
 
 test('the journey can be started from its beginning', async ({ page, baseURL }) => {
   await page.goto('/index.html');
@@ -114,6 +114,8 @@ async function readAll(page: Page): Promise<void> {
 }
 
 test('with 3D switched off the picture stays and every part still opens', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', (r) => { if (r.url().includes('scene-')) asked.push(r.url()); });
   const problems: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
   page.on('pageerror', (e) => problems.push(e.message));
@@ -124,6 +126,7 @@ test('with 3D switched off the picture stays and every part still opens', async 
   await readAll(page);
   await expect(page.locator('#hint')).toBeHidden();
   expect(problems).toEqual([]);
+  expect(asked, 'the 3D code is not fetched for nothing').toEqual([]);
 });
 
 test('Next part goes round all eight, and Whole whale goes back', async ({ page }) => {
@@ -151,6 +154,199 @@ test('by keyboard a part opens with Enter and closes with Escape, and focus goes
   await expect(card(page).getByRole('heading', { name: 'Blowholes' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.locator('#chips button').first()).toBeFocused();
+});
+
+async function open3D(page: Page): Promise<void> {
+  await page.goto('/index.html');
+  await expect(page.locator('#meet')).toHaveAttribute('data-whale', 'ready', { timeout: 15_000 });
+  await expect(page.locator('#whale-sea')).toHaveAttribute('data-frames', /[1-9]/);
+}
+/** Where the dots are now. They ride on a whale that moves. */
+const dots = (page: Page) => page.locator('#dots button').evaluateAll((all) => all.map((b) => {
+  const r = b.getBoundingClientRect();
+  return { name: b.textContent!, x: r.left + r.width / 2, y: r.top + r.height / 2, shown: getComputedStyle(b).visibility === 'visible' && r.left > -20 && r.right < innerWidth + 20 };
+}));
+const number = async (page: Page, name: string) => Number(await page.locator('#whale-sea').getAttribute(`data-${name}`));
+
+test('the whale is there in 3D, with glowing dots to tap', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
+  page.on('pageerror', (e) => problems.push(e.message));
+  await open3D(page);
+  await expect(page.locator('#invite')).toHaveText('Tap a glowing dot to find out what each part does.');
+  await expect(page.locator('#hint')).toBeVisible();
+  const shown = (await dots(page)).filter((d) => d.shown);
+  expect(shown.length).toBeGreaterThanOrEqual(6);
+  const { x, y, name } = shown.find((d) => d.name === 'Eye')!;
+  await page.mouse.click(x, y);
+  await expect(card(page).getByRole('heading')).toHaveText(name);
+  expect(problems).toEqual([]);
+});
+
+test('every part comes into view, and does something when asked', async ({ page, isMobile }) => {
+  // Eight parts one after another, beside other tests that also draw in 3D without a graphics card.
+  test.slow();
+  await open3D(page);
+  await page.evaluate(() => { (document.querySelector('#dots button') as HTMLElement).click(); });
+  for (const [i, name] of NAMES.entries()) {
+    await expect(card(page).getByRole('heading')).toHaveText(name);
+    if (name === 'Head bumps') await expect(page.locator('#act')).toBeHidden(); else await expect(page.locator('#act')).toBeVisible();
+    if (name === 'Mouth') await expect.poll(() => number(page, 'open'), { timeout: 10_000 }).toBeGreaterThan(0.9);
+    // The part is on the free side of the stage, not behind its card.
+    await expect.poll(async () => {
+      const dot = (await dots(page))[i]!;
+      const box = (await card(page).boundingBox())!;
+      return isMobile ? dot.y < box.y : dot.x > box.x + box.width;
+    }, { message: name, timeout: 10_000 }).toBe(true);
+    await page.getByRole('button', { name: 'Next part' }).click();
+  }
+});
+
+test('quick taps: the last one wins, and nothing from the others happens late', async ({ page }) => {
+  await open3D(page);
+  for (const part of [2, 7]) await page.evaluate((i) => { (document.querySelectorAll('#dots button')[i] as HTMLElement).click(); }, part);
+  await expect(card(page).getByRole('heading')).toHaveText('Tail');
+  await page.waitForTimeout(1500);
+  expect(await number(page, 'open')).toBe(0);
+  await expect(page.locator('#act')).toHaveText('Swim');
+});
+
+/** Drags from a point, with a finger on a phone and the mouse on a computer. */
+async function drag(page: Page, isMobile: boolean, [x, y]: [number, number], dx: number, dy: number): Promise<void> {
+  const at = (i: number) => ({ x: x + (dx * i) / 10, y: y + (dy * i) / 10 });
+  if (isMobile) {
+    const phone = await page.context().newCDPSession(page);
+    await phone.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at(0)] });
+    for (let i = 1; i <= 10; i++) await phone.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [at(i)] });
+    await phone.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  } else {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++) await page.mouse.move(at(i).x, at(i).y);
+    await page.mouse.up();
+  }
+}
+/** A place on the stage with nothing but water or whale under it. */
+const openWater = (page: Page) => page.evaluate((): [number, number] => {
+  for (let y = innerHeight * 0.75; y > innerHeight * 0.3; y -= 10) if (document.elementFromPoint(innerWidth * 0.7, y)?.id === 'whale-sea') return [innerWidth * 0.7, y];
+  throw new Error('no open water');
+});
+
+test('dragging sideways spins the whale, and on a phone dragging up scrolls the page', async ({ page, isMobile }) => {
+  await open3D(page);
+  const was = await number(page, 'yaw');
+  await drag(page, isMobile, await openWater(page), -160, 0);
+  await expect.poll(async () => Math.abs((await number(page, 'yaw')) - was)).toBeGreaterThan(0.7);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await expect(page.locator('#hint')).toBeHidden();
+  if (!isMobile) return;
+  await page.waitForTimeout(800);
+  const before = await number(page, 'yaw');
+  await drag(page, isMobile, await openWater(page), 0, -200);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(80);
+  expect(Math.abs((await number(page, 'yaw')) - before)).toBeLessThan(0.3);
+});
+
+test('a drag that starts on a dot spins the whale and does not open the part', async ({ page, isMobile }) => {
+  await open3D(page);
+  const dot = (await dots(page)).find((d) => d.name === 'Throat grooves')!;
+  const was = await number(page, 'yaw');
+  await drag(page, isMobile, [dot.x, dot.y], -160, 0);
+  await expect.poll(async () => Math.abs((await number(page, 'yaw')) - was)).toBeGreaterThan(0.7);
+  await expect(card(page)).toHaveCount(0);
+  // The next tap works as usual.
+  await expect.poll(async () => (await dots(page)).some((d) => d.shown)).toBe(true);
+  await page.evaluate(() => { (document.querySelector('#dots button') as HTMLElement).click(); });
+  await expect(card(page)).toHaveCount(1);
+});
+
+test('by keyboard the dots open and the arrows spin the whale', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'needs a keyboard');
+  await open3D(page);
+  await page.locator('#whale-sea').focus();
+  const was = await number(page, 'yaw');
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+  await expect.poll(async () => Math.abs((await number(page, 'yaw')) - was)).toBeGreaterThan(0.7);
+  await page.locator('#dots button').nth(3).focus();
+  await page.keyboard.press('Enter');
+  await expect(card(page).getByRole('heading', { name: 'Eye' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#dots button').nth(3)).toBeFocused();
+});
+
+test('on the first view the dots are clear of the words and of each other', async ({ page }) => {
+  await open3D(page);
+  const seen = (await dots(page)).filter((d) => d.shown);
+  const words = await page.locator('#intro > *').evaluateAll((all) => all.filter((e) => e.getClientRects().length).map((e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; }));
+  for (const [i, d] of seen.entries()) {
+    for (const w of words) expect(d.x + 14 < w.l || d.x - 14 > w.r || d.y + 14 < w.t || d.y - 14 > w.b, `${d.name} is on the words`).toBe(true);
+    for (const e of seen.slice(i + 1)) expect(Math.hypot(d.x - e.x, d.y - e.y), `${d.name} and ${e.name}`).toBeGreaterThan(24);
+  }
+});
+
+test('on the first view no name covers another name or dot', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'on a phone the names are in the row below');
+  for (const [width, height] of [[1280, 800], [1366, 768], [1920, 1000]] as const) {
+    await page.setViewportSize({ width, height });
+    await open3D(page);
+    await page.waitForTimeout(500);
+    const clash = await page.evaluate(() => {
+      const box = (e: Element) => e.getBoundingClientRect();
+      const seen = [...document.querySelectorAll('#dots button')].filter((b) => getComputedStyle(b).visibility === 'visible');
+      return seen.flatMap((a) => seen.filter((b) => b !== a).flatMap((b) => {
+        const [name, others] = [box(a.querySelector('span')!), [box(b.querySelector('span')!), box(b.querySelector('i')!)]];
+        return others.some((o) => name.left < o.right && o.left < name.right && name.top < o.bottom && o.top < name.bottom) ? [`${a.textContent} on ${b.textContent}`] : [];
+      }));
+    });
+    expect(clash, `${width}`).toEqual([]);
+  }
+});
+
+test('the whale rests when it is out of sight', async ({ page }) => {
+  await open3D(page);
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await page.waitForTimeout(300);
+  const rested = await number(page, 'frames');
+  await page.waitForTimeout(400);
+  expect(await number(page, 'frames')).toBe(rested);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await expect.poll(() => number(page, 'frames')).toBeGreaterThan(rested);
+});
+
+test('if the 3D code cannot be loaded the page goes on without it', async ({ page }) => {
+  await page.route('**/assets/scene-*.js', (route) => route.abort());
+  await page.goto('/index.html');
+  await expect(page.locator('#meet')).toHaveAttribute('data-whale', 'flat');
+  await readAll(page);
+});
+
+test('if the 3D is lost midway, the picture comes back and the card stays', async ({ page }) => {
+  await open3D(page);
+  await page.evaluate(() => { (document.querySelectorAll('#dots button')[1] as HTMLElement).click(); });
+  await page.evaluate(() => { (document.querySelector('#whale-sea') as HTMLCanvasElement).getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext(); });
+  await expect(page.locator('#meet')).toHaveAttribute('data-whale', 'flat');
+  await expect(page.locator('#whale-sea')).toHaveCount(0);
+  await expect(page.locator('#whale-still img')).toHaveCSS('opacity', '1');
+  await expect(card(page).getByRole('heading')).toHaveText('Head bumps');
+  await page.getByRole('button', { name: 'Next part' }).click();
+  await expect(card(page).getByRole('heading')).toHaveText('Mouth');
+  await expect(page.locator('#act')).toBeHidden();
+});
+
+test('with less motion nothing moves by itself, and an action shows its result at once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open3D(page);
+  await page.waitForTimeout(300);
+  const shot = async () => (await page.screenshot()).toString('base64');
+  const before = await shot();
+  await page.waitForTimeout(800);
+  expect((await shot()) === before).toBe(true);
+  await page.evaluate(() => { (document.querySelectorAll('#dots button')[2] as HTMLElement).click(); });
+  await expect.poll(() => number(page, 'open'), { timeout: 1500 }).toBe(1);
+  await page.waitForTimeout(200);
+  const opened = await shot();
+  await page.waitForTimeout(500);
+  expect((await shot()) === opened).toBe(true);
 });
 
 test.describe('without JavaScript', () => {

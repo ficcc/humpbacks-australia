@@ -7,7 +7,11 @@ export default defineConfig({
   timeout: 20_000,
   expect: { timeout: 5_000 },
   reporter: [['dot']],
-  use: { baseURL: 'http://localhost:4173', timezoneId: 'Australia/Sydney', locale: 'en-AU' },
+  use: {
+    baseURL: 'http://localhost:4173', timezoneId: 'Australia/Sydney', locale: 'en-AU',
+    // Lets 3D be worked out by the processor where there is no graphics card, as on GitHub.
+    launchOptions: { args: ['--enable-unsafe-swiftshader'] },
+  },
   webServer: {
     command: 'npx tsx tests/fixtures/make.ts && npm run build -- --mode e2e --outDir ../dist-e2e && npx vite preview --config site/vite.config.ts --mode e2e --outDir ../dist-e2e --port 4173 --strictPort',
     url: 'http://localhost:4173', reuseExistingServer: false, timeout: 60_000,
