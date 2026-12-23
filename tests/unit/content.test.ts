@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { exactDay, todayInSydney } from '../../shared/dates.ts';
 import { DEPTHS, LABELS, PARTS, TOPICS, type DataSource, type DiveContent, type Fact, type Sourced, type WhaleContent } from '../../content/schema.ts';
@@ -91,4 +91,14 @@ test('numbers we chose for the drawings are owned as ours', () => {
   for (const n of ['1.4 m', '4.5 m', '12.5 m']) expect(dive.size.ours).toContain(n);
   expect(dive.breath.ours).toContain('12 minutes');
   expect(dive.tails.ours).toContain('drawings');
+});
+
+test('the front page’s pictures are small, and no two are the same', () => {
+  const folder = 'site/src/front/cards';
+  const pictures = readdirSync(folder);
+  expect(pictures.toSorted()).toEqual(['breath', 'journey', 'lunch', 'size', 'song', 'tails', 'whale-computer', 'whale-phone'].map((n) => `${n}.jpg`));
+  const sizes = pictures.map((name) => statSync(`${folder}/${name}`).size);
+  for (const [i, size] of sizes.entries()) expect(size, pictures[i]).toBeLessThan(45_000);
+  expect(sizes.reduce((a, b) => a + b)).toBeLessThan(220_000);
+  expect(new Set(pictures.map((name) => readFileSync(`${folder}/${name}`, 'base64'))).size).toBe(pictures.length);
 });

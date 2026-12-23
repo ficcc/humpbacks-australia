@@ -1,0 +1,58 @@
+/** Photographs the 3D whale for the front page's cards and its still picture. Run by hand after the whale changes: npx tsx scripts/card-pictures.ts */
+import { chromium, type Page } from '@playwright/test';
+import { createServer } from 'vite';
+import type { View } from '../site/src/front/scene.ts';
+
+const TO = 'site/src/front/cards';
+/** Turn, tilt and distance of the camera, then the point it looks at. */
+const CARDS: Record<string, { view: View; open?: 1; bubbles?: true }> = {
+  size: { view: [0.06, 0.04, 17, -0.2, -0.5, 0] },
+  breath: { view: [0.9, 0.42, 12.5, 1.8, 1.9, 0], bubbles: true },
+  lunch: { view: [1.05, 0.02, 9.6, 4.1, -0.4, 0], open: 1 },
+  tails: { view: [-1.1, -0.95, 7, -4.6, 0.1, 0.1] },
+  song: { view: [0.6, -0.3, 12.5, 0.7, -0.5, 0] },
+};
+const photo = (page: Page, where: string, name: string, quality: number) => page.locator(where).screenshot({ path: `${TO}/${name}.jpg`, type: 'jpeg', quality });
+
+const server = await createServer({ configFile: 'site/vite.config.ts', server: { port: 4176, strictPort: true }, logLevel: 'error' });
+await server.listen();
+const site = 'http://localhost:4176';
+const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu'] });
+
+// The first view, with nothing moving, so the change from picture to 3D hardly shows.
+for (const [name, width, height] of [['computer', 1280, 800], ['phone', 375, 812]] as const) {
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: name === 'phone' ? 2 : 1, reducedMotion: 'reduce' });
+  await page.goto(`${site}/index.html`);
+  await page.locator('#meet[data-whale="ready"]').waitFor();
+  await page.addStyleTag({ content: '#whale-stage > :not(#whale-sea) { visibility: hidden; }' });
+  await page.waitForTimeout(500);
+  await photo(page, '#whale-stage', `whale-${name}`, name === 'phone' ? 62 : 78);
+  await page.close();
+}
+
+const page = await browser.newPage({ viewport: { width: 720, height: 450 } });
+await page.goto(`${site}/index.html`);
+await page.evaluate(() => { document.body.innerHTML = '<div id="photo" style="position: fixed; inset: 0; background: linear-gradient(#1b6c7c, #125a69 45%, #0a4354)"></div>'; });
+for (const [name, { view, open = 0, bubbles = false }] of Object.entries(CARDS)) {
+  await page.evaluate(async (want) => {
+    const { mountScene } = await import(/* @vite-ignore */ want.code);
+    const canvas = document.createElement('canvas');
+    canvas.style.cssText = 'width: 100%; height: 100%; display: block';
+    document.querySelector('#photo')!.replaceChildren(canvas);
+    const scene = mountScene(canvas, canvas.getContext('webgl2', { antialias: true, alpha: true }), { calm: false, onLost() {} });
+    scene.pose(want.view, want.open);
+    if (want.bubbles) scene.act('blowholes');
+  }, { code: '/src/front/scene.ts', view, open, bubbles });
+  await page.waitForTimeout(1900);
+  await photo(page, '#photo', name, 80);
+}
+
+// Where the journey begins, without its words.
+await page.setViewportSize({ width: 1100, height: 760 });
+await page.goto(`${site}/journey.html`);
+await page.waitForTimeout(2500);
+await page.addStyleTag({ content: '#menu, #journey, #all-games, .skip { visibility: hidden !important; }' });
+await photo(page, '#stage', 'journey', 72);
+
+await browser.close();
+await server.close();
