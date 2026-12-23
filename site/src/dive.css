@@ -111,7 +111,7 @@
 .deep #up .say { top: 11vh; top: 11svh; }
 @media (max-width: 760px) {
   .deep .say { top: 58px; }
-  .why summary { color: var(--text); }
+  #tale .scene .why summary { color: #fff; }
   .deep #size .view { --long: 80vw; }
   .deep #size .spot, .deep #rope { left: calc(51% - var(--long) / 2); }
   .deep #size .spot { top: calc(50% - var(--long) * .15); }
@@ -132,14 +132,19 @@
   .deep #picks svg { height: 7.2vh; height: 7.2svh; }
   .deep #up .say { top: 60px; width: 52vw; }
 }
-@media (max-width: 760px) and (max-height: 700px) { .deep #pad { width: min(78vw, 30vh); width: min(78vw, 30svh); top: 63%; } .deep #eaten { font-size: 18px; } .deep #picks svg { height: 6vh; height: 6svh; } .deep #target { width: min(60vw, 17vh); width: min(60vw, 17svh); }
+@media (max-width: 760px) and (max-height: 700px) { /* Room above for one more line of words than most phones need. */ .deep #pad { width: min(78vw, 27vh); width: min(78vw, 27svh); top: 66%; } .deep #eaten { font-size: 18px; } .deep #picks svg { height: 6vh; height: 6svh; } .deep #target { width: min(60vw, 17vh); width: min(60vw, 17svh); }
   .deep #tails .view { gap: 8px; padding-bottom: 8px; }
   .deep #picks { gap: 5px; }
   .deep #verdict { font-size: 18px; } }
 @media (min-width: 761px) and (max-height: 700px) { #tale #lungs { width: 124px; } }
 @media (max-width: 340px) {
-  .deep #pad { width: min(78vw, 26vh); width: min(78vw, 25svh); top: 60%; }
-  .deep #eaten { font-size: 16px; }
+  .deep #pad { width: min(78vw, 24vh); width: min(78vw, 24svh); top: 66%; }
+  /* Both buttons on one line. */
+  #tale #lunch button { padding-inline: 9px; font-size: 17px; }
+  .deep #eaten, .deep #verdict { font-size: 16px; }
+  #tale .scene h3 { font-size: 30px; }
+  #tale.deep #picks button { min-height: 44px; }
+  .deep #picks svg { height: 32px; }
 }
 @media (prefers-reduced-motion: no-preference) { #lungs { transition: transform .5s cubic-bezier(.3, .7, .3, 1); } }
 @media (prefers-reduced-motion: reduce) { .deep .say, .deep .do { transition: none; } }

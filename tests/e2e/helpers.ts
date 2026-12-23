@@ -31,6 +31,9 @@ export async function onDay(page: Page, day: string, opts: { lastSuccess?: strin
   });
 }
 
+/** Some phones and computers draw the same letters a little wider, which can need a line more. */
+export const widerLetters = (page: Page) => page.addStyleTag({ content: '#tale *, #bar * { letter-spacing: .012em }' });
+
 /** Opens the living map and waits for its reports. */
 export async function openMap(page: Page): Promise<void> {
   await page.goto('/map.html');

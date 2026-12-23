@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { onDay } from './helpers.ts';
+import { widerLetters, onDay } from './helpers.ts';
 
 const DEPTHS = ['size', 'breath', 'lunch', 'song', 'tails', 'up'] as const;
 const title = (id: string) => `#${id}-title`;
@@ -306,12 +306,13 @@ test('the end says what is happening now, and every way on opens', async ({ page
   }
 });
 
-const SIZES = [[1280, 800], [1920, 1080], [1366, 640], [768, 1024], [375, 812], [360, 620], [320, 640]] as const;
-for (const [width, height] of SIZES) {
-  test(`at ${width} by ${height} nothing overlaps, sticks out or is hard to read`, async ({ page, isMobile }) => {
+const SIZES = [[1280, 800], [1920, 1080], [1366, 640], [768, 1024], [375, 812], [360, 620], [320, 640], [375, 812, 'wider letters'], [375, 667, 'wider letters'], [360, 620, 'wider letters'], [320, 640, 'wider letters'], [320, 600, 'wider letters']] as const;
+for (const [width, height, wider] of SIZES) {
+  test(`at ${width} by ${height}${wider ? ` with ${wider}` : ''} nothing overlaps, sticks out or is hard to read`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'sizes are set here');
     await page.setViewportSize({ width, height });
     await open(page);
+    if (wider) await widerLetters(page);
     expect(await page.locator('#tale').evaluate((el) => el.classList.contains('deep'))).toBe(true);
     // The longest answer each activity can give, so there is room for all of them.
     await page.evaluate(() => {

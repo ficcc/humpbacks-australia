@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { onDay, openStory, toPart } from './helpers.ts';
+import { widerLetters, onDay, openStory, toPart } from './helpers.ts';
 
 const LEGS = ['tag', 'south', 'eden', 'ocean', 'race', 'ice', 'silence', 'back'];
 const PARTS = ['tag', 'size', 'south', 'breath', 'eden', 'lunch', 'ocean', 'race', 'ice', 'song', 'silence', 'back', 'tails', 'up'];
@@ -103,11 +103,12 @@ test('the words can be read over every part of the map', async ({ page }) => {
   }
 });
 
-for (const [width, height] of [[1280, 800], [1366, 640], [768, 1024], [375, 812], [375, 667], [320, 640], [320, 568], [812, 375], [667, 375]] as const) {
-  test(`at ${width} by ${height} nothing on the map legs overlaps or sticks out`, async ({ page, isMobile }) => {
+for (const [width, height, wider] of [[1280, 800], [1366, 640], [768, 1024], [375, 812], [375, 667], [320, 640], [320, 568], [812, 375], [667, 375], [375, 812, 'wider letters'], [320, 640, 'wider letters'], [320, 568, 'wider letters'], [812, 375, 'wider letters'], [667, 375, 'wider letters']] as const) {
+  test(`at ${width} by ${height}${wider ? ` with ${wider}` : ''} nothing on the map legs overlaps or sticks out`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'sizes are set here');
     await page.setViewportSize({ width, height });
     await openStory(page);
+    if (wider) await widerLetters(page);
     // The longest answer the race can give.
     await page.evaluate(() => { document.getElementById('clock')!.textContent = 'Day 3 of 7. You are resting. The whale is not.'; document.getElementById('off')!.textContent = 'Start the race'; });
     for (const id of LEGS) for (const { at } of await beatsOf(page, id)) {
