@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Humpback whales around Australia</title>
-<meta name="description" content="Meet a 3D humpback whale and find out what each part does, play games about how whales live, and follow a real whale to Antarctic waters. Free, sourced and updated daily.">
+<meta name="description" content="Meet a 3D humpback whale and find out what each part does, and follow one real whale to Antarctic waters, with a game in almost every chapter. Free, sourced and updated daily.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#04161c">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -18,8 +18,8 @@
       <nav id="menu" aria-label="Main"><a href="#games">Games</a> <a href="map.html">Live map</a> <a href="whales.html">Meet the whales</a> <a href="research.html">Research</a></nav>
       <div id="intro">
         <h1>Meet the humpback whale.</h1>
-        <p>It is longer than a bus, it sings, and every winter thousands of them swim past Australia.</p>
-        <a class="go" href="#games">Play the games</a>
+        <p>One spring, scientists gave a whale like this one a tag, and followed it for 106 days.</p>
+        <a class="go" href="journey.html">Follow the whale</a>
       </div>
     </div>
     <ul id="parts">
@@ -34,24 +34,21 @@
     </ul>
   </section>
   <section id="games">
-    <h2>Play and find out</h2>
-    <ul id="game-cards">
-      <li><a href="journey.html#size"><img src="./src/front/cards/size.jpg" alt="" width="720" height="450" loading="lazy"><h3>How long is it?</h3><p>About 15 metres. How many children is that?</p><span class="go">Measure a whale</span></a></li>
-      <li><a href="journey.html#breath"><img src="./src/front/cards/breath.jpg" alt="" width="720" height="450" loading="lazy"><h3>One long breath</h3><p>It usually stays under for 10 to 15 minutes.</p><span class="go">Breathe with it</span></a></li>
-      <li><a href="journey.html#lunch"><img src="./src/front/cards/lunch.jpg" alt="" width="720" height="450" loading="lazy"><h3>Bubble trap</h3><p>It catches tiny krill in a ring of bubbles.</p><span class="go">Catch lunch</span></a></li>
-      <li><a href="journey.html#tails"><img src="./src/front/cards/tails.jpg" alt="" width="720" height="450" loading="lazy"><h3>Whose tail?</h3><p>No two tails have the same pattern.</p><span class="go">Match the tails</span></a></li>
-      <li><a href="journey.html#song"><img src="./src/front/cards/song.jpg" alt="" width="720" height="450" loading="lazy"><h3>Singing whales</h3><p>One song can go on for over twenty minutes.</p><span class="go">Hear the song</span></a></li>
-      <li><a href="song.html"><img src="./src/front/cards/travel.jpg" alt="" width="720" height="450" loading="lazy"><h3>The travelling song</h3><p>The same song, far across the sea. How did it get there?</p><span class="go">Follow the song</span></a></li>
-      <li class="wide"><a href="forecast.html"><img src="./src/front/cards/forecast.jpg" alt="" width="720" height="450" loading="lazy"><h3>Beat the forecast</h3><p>When will the whales be spotted? Guess, then see if you beat us.</p><span class="go">Make a guess</span></a></li>
+    <h2>One whale’s journey, in seven chapters</h2>
+    <ul class="tiles" id="chapter-cards">
+      <li><img src="./src/front/cards/size.jpg" alt="" width="720" height="450" loading="lazy"><h3><a href="journey.html#tag">1. The tag</a></h3><p>Scientists meet a whale. How long do they grow?</p><a class="go" href="journey.html#size">Measure a whale</a></li>
+      <li><img src="./src/front/cards/breath.jpg" alt="" width="720" height="450" loading="lazy"><h3><a href="journey.html#south">2. Heading south</a></h3><p>Down the coast it goes, coming up for air.</p><a class="go" href="journey.html#breath">Breathe with it</a></li>
+      <li><img src="./src/front/cards/lunch.jpg" alt="" width="720" height="450" loading="lazy"><h3><a href="journey.html#eden">3. A place to eat</a></h3><p>Humpbacks stop here for lunch. Some use bubbles.</p><a class="go" href="journey.html#lunch">Trap some krill</a></li>
+      <li><img src="./src/front/cards/path.jpg" alt="" width="720" height="450" loading="lazy"><h3><a href="journey.html#ocean">4. Only sea</a></h3><p>No more coast to follow. Could you keep up?</p><a class="go" href="journey.html#race">Race the whale</a></li>
+      <li><img src="./src/front/cards/song.jpg" alt="" width="720" height="450" loading="lazy"><h3><a href="journey.html#ice">5. The far south</a></h3><p>It slows right down. Time to listen.</p><a class="go" href="journey.html#song">Hear the song</a></li>
+      <li><img src="./src/front/cards/silence.jpg" alt="" width="720" height="450" loading="lazy"><h3><a href="journey.html#silence">6. Silence</a></h3><p>One day, the signal stops.</p></li>
+      <li><img src="./src/front/cards/tails.jpg" alt="" width="720" height="450" loading="lazy"><h3><a href="journey.html#back">7. Will it come back?</a></h3><p>How would you know your whale again?</p><a class="go" href="journey.html#tails">Match the tails</a></li>
     </ul>
-  </section>
-  <section id="trip-card">
-    <div>
-      <h2>Follow one real whale</h2>
-      <p>In October 2010, scientists tagged a whale off Queensland. Scroll along with it, all the way to Antarctic waters.</p>
-      <a class="go" href="journey.html">Start the journey</a>
-    </div>
-    <img src="./src/front/cards/journey.jpg" alt="A map of Australia’s east coast with a red dot where the journey begins" width="1100" height="760" loading="lazy">
+    <h2>More to play</h2>
+    <ul class="tiles" id="more-cards">
+      <li><img src="./src/front/cards/travel.jpg" alt="" width="720" height="450" loading="lazy"><h3><a href="song.html">The travelling song</a></h3><p>The same song, far across the sea. How did it get there?</p><span class="go">Follow the song</span></li>
+      <li><img src="./src/front/cards/forecast.jpg" alt="" width="720" height="450" loading="lazy"><h3><a href="forecast.html">Beat the forecast</a></h3><p>When will the whales be spotted? Guess, then see if you beat us.</p><span class="go">Make a guess</span></li>
+    </ul>
   </section>
   <section id="curious">
     <h2>More for curious people</h2>

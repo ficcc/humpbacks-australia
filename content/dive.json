@@ -55,21 +55,6 @@
       }
     ]
   },
-  "tails": {
-    "facts": [
-      {
-        "id": "dive-tails",
-        "text": "The colour pattern under a humpback’s tail, together with its shape and any scars, is different for every whale. Scientists use it like a fingerprint.",
-        "authors": "NOAA Fisheries",
-        "title": "Humpback Whale",
-        "url": "https://www.fisheries.noaa.gov/species/humpback-whale",
-        "where": "Appearance",
-        "label": "Government or official data",
-        "checked": "2026-12-23"
-      }
-    ],
-    "ours": "These tails are our drawings, not real whales."
-  },
   "song": {
     "facts": [
       {
@@ -84,6 +69,21 @@
         "checked": "2026-12-23"
       }
     ],
-    "ours": "The recording is parts of real humpback song, from the same study. It was made near Antarctica in 2010, not in Australia."
+    "ours": "The recording is parts of real humpback song, from the same study. It was made near the Antarctic Peninsula in May 2010. That is on the other side of Antarctica from our whale, and it is a different whale."
+  },
+  "tails": {
+    "facts": [
+      {
+        "id": "dive-tails",
+        "text": "The colour pattern under a humpback’s tail, together with its shape and any scars, is different for every whale. Scientists use it like a fingerprint.",
+        "authors": "NOAA Fisheries",
+        "title": "Humpback Whale",
+        "url": "https://www.fisheries.noaa.gov/species/humpback-whale",
+        "where": "Appearance",
+        "label": "Government or official data",
+        "checked": "2026-12-23"
+      }
+    ],
+    "ours": "These tails are our drawings, not real whales."
   }
 }

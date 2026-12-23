@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { exactDay, todayInSydney } from '../../shared/dates.ts';
 import { FIRST_LOCK, PLACE_IDS, weekOf, WEEKS, type Locked } from '../../shared/forecast.ts';
-import { DEPTHS, LABELS, OUR_OWN, PARTS, TOPICS, TRAVEL_STEPS, type DataSource, type DiveContent, type Fact, type Findings, type Sourced, type TravelContent, type WhaleContent } from '../../content/schema.ts';
+import { DEPTHS, LABELS, OUR_OWN, PARTS, STORY_STEPS, TOPICS, TRAVEL_STEPS, type DataSource, type DiveContent, type Fact, type Findings, type Sourced, type StoryContent, type TravelContent, type WhaleContent } from '../../content/schema.ts';
 
 const read = <T>(name: string) => JSON.parse(readFileSync(`content/${name}.json`, 'utf8')) as T;
 const facts = read<Fact[]>('facts');
@@ -67,7 +67,15 @@ function expectSourced(content: Record<string, Sourced>, names: readonly string[
   }
 }
 
-test('every depth of the dive has a sourced fact', () => { expectSourced(read<DiveContent>('dive'), DEPTHS); });
+test('every game of the story has a sourced fact', () => { expectSourced(read<DiveContent>('dive'), DEPTHS); });
+
+test('every part of the story over the map has a sourced fact', () => { expectSourced(read<StoryContent>('story'), STORY_STEPS); });
+
+test('the story owns up to what is rough, drawn or chosen by us', () => {
+  const story = read<StoryContent>('story');
+  for (const words of ['one position for each day', 'rough', 'ring']) expect(story.tag.ours).toContain(words);
+  for (const words of ['5 km an hour', '8 running', '15 on a bike', 'eight hours a day', 'about 4 km an hour']) expect(story.race.ours).toContain(words);
+});
 
 test('every part of the whale has a sourced fact', () => { expectSourced(read<WhaleContent>('whale'), PARTS); });
 
@@ -82,9 +90,9 @@ test('what we made up or chose about the 3D whale is owned as ours', () => {
   expect(whale.bumps.ours).toContain('illustration');
 });
 
-test('the page asks for the facts of every depth, and only those', () => {
+test('the story asks for the facts of every part and game in order, and only those', () => {
   const asked = [...readFileSync('site/journey.html', 'utf8').matchAll(/data-why="([^"]*)"/g)].map((m) => m[1]!);
-  expect(asked).toEqual([...DEPTHS]);
+  expect(asked).toEqual(['tag', 'size', 'south', 'breath', 'eden', 'lunch', 'ocean', 'race', 'ice', 'song', 'silence', 'back', 'tails']);
 });
 
 test('numbers we chose for the drawings are owned as ours', () => {
@@ -97,7 +105,7 @@ test('numbers we chose for the drawings are owned as ours', () => {
 test('the front page’s pictures are small, and no two are the same', () => {
   const folder = 'site/src/front/cards';
   const pictures = readdirSync(folder);
-  expect(pictures.toSorted()).toEqual(['breath', 'forecast', 'journey', 'lunch', 'size', 'song', 'tails', 'travel', 'whale-computer', 'whale-phone'].map((n) => `${n}.jpg`));
+  expect(pictures.toSorted()).toEqual(['breath', 'forecast', 'lunch', 'path', 'silence', 'size', 'song', 'tails', 'travel', 'whale-computer', 'whale-phone'].map((n) => `${n}.jpg`));
   const sizes = pictures.map((name) => statSync(`${folder}/${name}`).size);
   for (const [i, size] of sizes.entries()) expect(size, pictures[i]).toBeLessThan(45_000);
   expect(sizes.reduce((a, b) => a + b)).toBeLessThan(250_000);

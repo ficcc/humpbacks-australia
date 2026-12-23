@@ -1,0 +1,185 @@
+{
+  "tag": {
+    "facts": [
+      {
+        "id": "story-tags",
+        "text": "Scientists tagged humpbacks off the Sunshine Coast in October 2010. Each tag sent its signal to satellites.",
+        "authors": "Andrews-Goff and others",
+        "year": 2023,
+        "title": "Australia’s east coast humpback whales: satellite tag-derived movements",
+        "url": "https://doi.org/10.3897/BDJ.11.e114729",
+        "where": "Study area description and study extent",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-24"
+      },
+      {
+        "id": "story-tag-path",
+        "text": "This is the path of one of those whales, tag 98129.",
+        "authors": "Ropert-Coudert and others",
+        "year": 2020,
+        "title": "Standardized Data from the Retrospective Analysis of Antarctic Tracking Data Project",
+        "url": "https://doi.org/10.4225/15/5afcb927e8162",
+        "where": "Humpback whale tracks, tag 98129",
+        "label": "Government or official data",
+        "checked": "2026-12-23"
+      }
+    ],
+    "ours": "We have one position for each day, so the path between them is a guess, and every distance is rough. The ring around the whale is our drawing of the tag’s signal."
+  },
+  "south": {
+    "facts": [
+      {
+        "id": "story-south-path",
+        "text": "The path of tag 98129, one position a day.",
+        "authors": "Ropert-Coudert and others",
+        "year": 2020,
+        "title": "Standardized Data from the Retrospective Analysis of Antarctic Tracking Data Project",
+        "url": "https://doi.org/10.4225/15/5afcb927e8162",
+        "where": "Humpback whale tracks, tag 98129",
+        "label": "Government or official data",
+        "checked": "2026-12-23"
+      }
+    ],
+    "ours": "We say it passes a town on the day its position was nearest. Distances are added up from one position a day, so they are rough."
+  },
+  "eden": {
+    "facts": [
+      {
+        "id": "story-eden-food",
+        "text": "Off Eden, whales that found krill near the surface spent most of their time feeding.",
+        "authors": "Owen and others",
+        "year": 2015,
+        "title": "Effect of prey type on the fine-scale feeding behaviour of migrating east Australian humpback whales",
+        "url": "https://doi.org/10.3354/meps11551",
+        "where": "Abstract",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-23"
+      },
+      {
+        "id": "story-eden-path",
+        "text": "The path of tag 98129, one position a day.",
+        "authors": "Ropert-Coudert and others",
+        "year": 2020,
+        "title": "Standardized Data from the Retrospective Analysis of Antarctic Tracking Data Project",
+        "url": "https://doi.org/10.4225/15/5afcb927e8162",
+        "where": "Humpback whale tracks, tag 98129",
+        "label": "Government or official data",
+        "checked": "2026-12-23"
+      }
+    ],
+    "ours": "The path shows that it came past Eden. It does not show whether it ate there."
+  },
+  "ocean": {
+    "facts": [
+      {
+        "id": "story-ocean-path",
+        "text": "The path of tag 98129, one position a day.",
+        "authors": "Ropert-Coudert and others",
+        "year": 2020,
+        "title": "Standardized Data from the Retrospective Analysis of Antarctic Tracking Data Project",
+        "url": "https://doi.org/10.4225/15/5afcb927e8162",
+        "where": "Humpback whale tracks, tag 98129",
+        "label": "Government or official data",
+        "checked": "2026-12-23"
+      }
+    ],
+    "ours": "It did pass an island, a long way off: Macquarie Island, about 155 km away on 16 December."
+  },
+  "race": {
+    "facts": [
+      {
+        "id": "story-race-path",
+        "text": "The path of tag 98129 from 24 to 31 December 2010.",
+        "authors": "Ropert-Coudert and others",
+        "year": 2020,
+        "title": "Standardized Data from the Retrospective Analysis of Antarctic Tracking Data Project",
+        "url": "https://doi.org/10.4225/15/5afcb927e8162",
+        "where": "Humpback whale tracks, tag 98129",
+        "label": "Government or official data",
+        "checked": "2026-12-23"
+      }
+    ],
+    "ours": "The whale’s distance is added up from one position a day, so it is rough. It works out at about 4 km an hour, all day and all night. For you we chose 5 km an hour walking, 8 running and 15 on a bike, for eight hours a day."
+  },
+  "ice": {
+    "facts": [
+      {
+        "id": "story-ice-food",
+        "text": "Tagged humpbacks from Australia’s east coast were mostly in their Antarctic feeding grounds from January to May.",
+        "authors": "Andrews-Goff and others",
+        "year": 2023,
+        "title": "Australia’s east coast humpback whales: satellite tag-derived movements",
+        "url": "https://doi.org/10.3897/BDJ.11.e114729",
+        "where": "Abstract",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-24"
+      },
+      {
+        "id": "story-ice-path",
+        "text": "The path of tag 98129, one position a day.",
+        "authors": "Ropert-Coudert and others",
+        "year": 2020,
+        "title": "Standardized Data from the Retrospective Analysis of Antarctic Tracking Data Project",
+        "url": "https://doi.org/10.4225/15/5afcb927e8162",
+        "where": "Humpback whale tracks, tag 98129",
+        "label": "Government or official data",
+        "checked": "2026-12-23"
+      }
+    ],
+    "ours": "We call the sea south of 60 degrees south Antarctic waters. The bars are added up from one position a day, so they are rough."
+  },
+  "silence": {
+    "facts": [
+      {
+        "id": "story-silence-tags",
+        "text": "The tags sent signals for between 1 and 286 days. A tag stops when it falls off, is damaged or its battery runs out.",
+        "authors": "Andrews-Goff and others",
+        "year": 2023,
+        "title": "Australia’s east coast humpback whales: satellite tag-derived movements",
+        "url": "https://doi.org/10.3897/BDJ.11.e114729",
+        "where": "Temporal coverage and sampling description",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-24"
+      },
+      {
+        "id": "story-silence-path",
+        "text": "The last position from tag 98129 is on 29 January 2011.",
+        "authors": "Ropert-Coudert and others",
+        "year": 2020,
+        "title": "Standardized Data from the Retrospective Analysis of Antarctic Tracking Data Project",
+        "url": "https://doi.org/10.4225/15/5afcb927e8162",
+        "where": "Humpback whale tracks, tag 98129",
+        "label": "Government or official data",
+        "checked": "2026-12-23"
+      }
+    ],
+    "ours": "Nobody can tell which of those happened to this tag, or where the whale went. The path stops where our facts stop."
+  },
+  "back": {
+    "facts": [
+      {
+        "id": "story-back-north",
+        "text": "Humpbacks travel north along the east coast, most of them in June and July.",
+        "authors": "Australian Government environment department",
+        "year": 2013,
+        "title": "Biologically important areas for protected marine species",
+        "url": "https://www.dcceew.gov.au/environment/marine/bias",
+        "where": "Season notes for the migration areas from southern New South Wales to southern Queensland",
+        "label": "Government or official data",
+        "checked": "2026-12-23"
+      },
+      {
+        "id": "story-back-many",
+        "text": "A survey in 2015 worked out that there were about 24,500 humpbacks in the east coast population.",
+        "authors": "Brooks and others, citing Noad and others 2019",
+        "year": 2024,
+        "title": "Humpback whales (Megaptera novaeangliae) in Hervey Bay, Australia: a stopover for females early in their southern migration",
+        "url": "https://doi.org/10.3389/fmars.2024.1426248",
+        "where": "Introduction",
+        "label": "Peer-reviewed study",
+        "checked": "2026-12-24"
+      }
+    ],
+    "ours": "We don’t know if this whale was ever seen again."
+  }
+}

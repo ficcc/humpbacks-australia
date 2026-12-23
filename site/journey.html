@@ -3,36 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>One whale’s journey, and a dive | Humpback whales around Australia</title>
-<meta name="description" content="Follow a real humpback whale from Queensland to Antarctic waters, then dive in: find out how big whales are, how they catch lunch and what they sing.">
+<title>One whale’s journey | Humpback whales around Australia</title>
+<meta name="description" content="Follow one real humpback whale from Queensland to Antarctic waters, in seven chapters. Measure it, breathe with it, trap krill, race it and hear a whale sing on the way.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#04161c">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <script type="module" src="./src/journey-page.ts"></script>
 </head>
 <body>
-<a id="all-games" class="button" href="index.html#games">All games</a>
-<main>
-  <section id="trip" aria-label="One whale’s journey">
-    <div id="stage" class="light">
-      <canvas id="path" aria-hidden="true"></canvas>
-      <div id="journey">
-        <div id="story" class="panel">
-          <h1 id="story-title">This whale left Queensland in October 2010.</h1>
-          <p id="story-text">Scientists tagged it off the Sunshine Coast. Scroll to go with it.</p>
-        </div>
-        <p id="origin" class="panel">A past journey, October 2010 to January 2011. Satellite tag 98129, Australian Antarctic Program and SCAR.</p>
-        <div id="skip"><a class="button" href="#dive">Skip to the dive</a></div>
-      </div>
-    </div>
-  </section>
+<nav id="bar" aria-label="Chapters"><a href="index.html#games">All chapters</a><p id="now-at"></p><ol id="numbers"><li><a href="#tag" aria-label="Chapter 1: The tag"><span>1</span></a></li><li><a href="#south" aria-label="Chapter 2: Heading south"><span>2</span></a></li><li><a href="#eden" aria-label="Chapter 3: A place to eat"><span>3</span></a></li><li><a href="#ocean" aria-label="Chapter 4: Only sea"><span>4</span></a></li><li><a href="#ice" aria-label="Chapter 5: The far south"><span>5</span></a></li><li><a href="#silence" aria-label="Chapter 6: Silence"><span>6</span></a></li><li><a href="#back" aria-label="Chapter 7: Will it come back?"><span>7</span></a></li></ol></nav>
+<main id="tale">
+  <h1>One whale’s journey</h1>
+  <p id="broken" role="status" hidden>The games did not load. Reload the page to play.</p>
+  <canvas id="path" aria-hidden="true"></canvas>
+  <i id="ring" aria-hidden="true"></i>
   <canvas id="sea" aria-hidden="true"></canvas>
-  <div id="dive">
-    <section id="size" class="depth" aria-labelledby="size-title"><div class="view">
+  <section class="chapter" id="tag" aria-labelledby="tag-name">
+    <h2 id="tag-name">1. The tag</h2>
+    <div class="leg" data-part="tag" style="--tall: 200"><div class="hold">
+      <div class="words">
+        <div class="beat" data-at="0"><h3>15 October 2010</h3><p>Off the Sunshine Coast, scientists fix a small tag to a humpback whale.</p></div>
+        <div class="beat" data-at="0.5"><h3>Where will it go?</h3><p>The tag tells a satellite where the whale is. Keep scrolling to follow it.</p></div>
+      </div>
+      <canvas class="still" aria-hidden="true"></canvas>
+      <div class="foot"><p id="origin">The real path of one whale. Satellite tag 98129, Australian Antarctic Program and SCAR.</p><div data-why="tag"></div></div>
+    </div></div>
+    <section class="scene" id="size" data-part="size" style="--tall: 200" aria-labelledby="size-title"><span id="dive"></span><div class="view">
       <div class="say">
-        <h2 id="size-title">How big is a humpback?</h2>
-        <p>Pull the orange handle from the whale’s nose to its tail.</p>
-        <p id="broken" hidden>The games did not load. Reload the page to play.</p>
+        <h3 id="size-title">How long is a humpback?</h3>
+        <p>We don’t know how long ours was. They grow to about 15 metres. Pull the orange handle from nose to tail.</p>
         <div data-why="size"></div>
       </div>
       <div class="spot"></div>
@@ -42,60 +41,140 @@
         <p id="count" class="result" role="status"></p>
       </div>
     </div></section>
-    <section id="breath" class="depth" aria-labelledby="breath-title"><div class="view">
+  </section>
+  <section class="chapter" id="south" aria-labelledby="south-name">
+    <h2 id="south-name">2. Heading south</h2>
+    <div class="leg" data-part="south" style="--tall: 280"><div class="hold">
+      <div class="words">
+        <div class="beat" data-at="0"><h3>It turns south.</h3><p>The coast is on its right. The open sea is on its left.</p></div>
+        <div class="beat" data-at="0.3"><h3>20 October</h3><p>It passes the Gold Coast, five days after it got its tag.</p></div>
+        <div class="beat" data-at="0.72"><h3>31 October</h3><p>It passes Sydney. About 900 km so far.</p></div>
+      </div>
+      <canvas class="still" aria-hidden="true"></canvas>
+      <div class="foot"><div data-why="south"></div></div>
+    </div></div>
+    <section class="scene" id="breath" data-part="breath" style="--tall: 200" aria-labelledby="breath-title"><div class="view">
       <div class="say">
-        <h2 id="breath-title">One breath lasts and lasts.</h2>
-        <p>Breathe normally. Tap the circle each time you breathe in.</p>
+        <h3 id="breath-title">Every so often, it must breathe.</h3>
+        <p>A humpback can stay under for 10 to 15 minutes. How many breaths would you need? Breathe normally, and tap the circle each time you breathe in.</p>
         <div data-why="breath"></div>
       </div>
       <div class="spot" data-tilt="0.2"></div>
       <div class="do needs-js"><button id="lungs" type="button">Breathe in</button><p id="breaths" class="result" role="status"></p></div>
     </div></section>
-    <section id="lunch" class="depth" aria-labelledby="lunch-title"><div class="view">
+  </section>
+  <section class="chapter" id="eden" aria-labelledby="eden-name">
+    <h2 id="eden-name">3. A place to eat</h2>
+    <div class="leg" data-part="eden" style="--tall: 220"><div class="hold">
+      <div class="words">
+        <div class="beat" data-at="0"><h3>On it goes.</h3><p>It stays close to the coast for another week.</p></div>
+        <div class="beat" data-at="0.55"><h3>7 November</h3><p>It passes Eden. Scientists have watched humpbacks stop here to eat.</p></div>
+      </div>
+      <canvas class="still" aria-hidden="true"></canvas>
+      <div class="foot"><div data-why="eden"></div></div>
+    </div></div>
+    <section class="scene" id="lunch" data-part="lunch" style="--tall: 200" aria-labelledby="lunch-title"><div class="view">
       <canvas id="krill" aria-hidden="true"></canvas>
       <div class="say">
-        <h2 id="lunch-title">Catch lunch with bubbles.</h2>
-        <p>Krill are like tiny shrimps. Draw a ring of bubbles around them, and the whale will do the rest.</p>
+        <h3 id="lunch-title">Lunch, in a net of bubbles.</h3>
+        <p>We don’t know if ours stopped to eat. When humpbacks do, some blow a ring of bubbles round the krill. Draw the ring, and the whale will do the rest.</p>
         <div data-why="lunch"></div>
       </div>
       <div id="pad"></div>
       <div class="do needs-js"><p id="eaten" class="result" role="status"></p><div class="buttons"><button id="blow" type="button">Blow the ring for me</button><button id="more-krill" type="button" hidden>More krill</button></div></div>
     </div></section>
-    <section id="tails" class="depth" aria-labelledby="tails-title"><div class="view">
+  </section>
+  <section class="chapter" id="ocean" aria-labelledby="ocean-name">
+    <h2 id="ocean-name">4. Only sea</h2>
+    <div class="leg" data-part="ocean" style="--tall: 290"><div class="hold">
+      <div class="words">
+        <div class="beat" data-at="0"><h3>Tasmania is the end of the coast.</h3><p>It spends more than a week near the top of the island, then slips down the side.</p></div>
+        <div class="beat" data-at="0.5"><h3>Then, only sea.</h3><p>December. There is no more coast to follow. It swims on, further and further south.</p></div>
+      </div>
+      <canvas class="still" aria-hidden="true"></canvas>
+      <div class="foot"><div data-why="ocean"></div></div>
+    </div></div>
+    <div class="leg" id="race" data-part="race" style="--tall: 190"><div class="hold">
+      <div class="words">
+        <div class="beat" data-at="0"><h3>24 December. Race it!</h3><p>From Christmas Eve to New Year’s Eve, it had one of its fastest weeks. You get eight hours a day. Could you keep up?</p></div>
+      </div>
+      <canvas class="still" aria-hidden="true"></canvas>
+      <div class="do needs-js">
+        <div class="buttons" role="group" aria-label="How will you travel?"><button type="button" data-by="walk" aria-pressed="true">Walk</button><button type="button" data-by="run" aria-pressed="false">Run</button><button type="button" data-by="bike" aria-pressed="false">Ride a bike</button> <button id="off" type="button">Start the race</button></div>
+        <p id="clock" class="result" aria-hidden="true"></p><p id="winner" class="heard" role="status"></p>
+      </div>
+      <div class="foot"><div data-why="race"></div></div>
+    </div></div>
+  </section>
+  <section class="chapter" id="ice" aria-labelledby="ice-name">
+    <h2 id="ice-name">5. The far south</h2>
+    <div class="leg" data-part="ice" style="--tall: 260"><div class="hold">
+      <div class="words">
+        <div class="beat" data-at="0"><h3>New Year’s Eve</h3><p>It has crossed into Antarctic waters. It has come more than 5,000 km.</p></div>
+        <div class="beat" data-at="0.45"><h3>Now it slows right down.</h3><p>Each bar is one week of swimming. Humpbacks come this far south to feed.</p></div>
+      </div>
+      <canvas class="still" aria-hidden="true"></canvas>
+      <ol id="slow" aria-label="How far it swam each week"><li style="--long: 100%">24 December: 660 km</li><li style="--long: 53%">31 December: 350 km</li><li style="--long: 38%">7 January: 250 km</li><li style="--long: 15%">14 January: 100 km</li><li style="--long: 29%">21 January: 190 km</li></ol>
+      <div class="foot"><div data-why="ice"></div></div>
+    </div></div>
+    <section class="scene" id="song" data-part="song" style="--tall: 200" aria-labelledby="song-title"><div class="view">
       <div class="say">
-        <h2 id="tails-title">Every tail is different.</h2>
-        <p>Scientists know whales by the pattern under the tail. Find the same whale.</p>
+        <h3 id="song-title">Down here, you listen.</h3>
+        <p>This is a different humpback, recorded on the other side of Antarctica in 2010. Scientists think only the males sing, so we can’t say if ours ever did.</p>
+        <div data-why="song"></div>
+      </div>
+      <div class="spot" data-tilt="0.42"></div>
+      <div class="do">
+        <div class="two"><button id="sing" class="needs-js" type="button">Play the song</button> <a class="side" href="song.html">Side trip: a song that crossed the sea</a></div>
+        <canvas id="trace" aria-hidden="true"></canvas>
+        <p id="song-problem" class="warn" role="status" hidden></p>
+        <p class="small">Parts of a real humpback song, by <a href="research.html#source-song">Stimpert and others, CC BY 2.5</a>.</p>
+      </div>
+    </div></section>
+  </section>
+  <section class="chapter" id="silence" aria-labelledby="silence-name">
+    <h2 id="silence-name">6. Silence</h2>
+    <div class="leg" data-part="silence" style="--tall: 340"><div class="hold">
+      <div class="words">
+        <div class="beat" data-at="0"><h3>29 January 2011</h3><p>Day 106. The tag calls once more.</p></div>
+        <div class="beat" data-at="0.36"><h3>Then nothing.</h3></div>
+        <div class="beat" data-at="0.66"><h3>We don’t know where it went next.</h3><p>The tag went quiet. The whale had swum about 6,200 km while we could follow it.</p></div>
+      </div>
+      <canvas class="still" aria-hidden="true"></canvas>
+      <div class="foot"><div data-why="silence"></div></div>
+    </div></div>
+  </section>
+  <section class="chapter" id="back" aria-labelledby="back-name">
+    <h2 id="back-name">7. Will it come back?</h2>
+    <div class="leg" data-part="back" style="--tall: 220"><div class="hold">
+      <div class="words">
+        <div class="beat" data-at="0"><h3>Will it come back?</h3><p>Every winter, thousands of humpbacks swim up from the south, past this same coast.</p></div>
+        <div class="beat" data-at="0.55"><h3>Maybe ours is one of them.</h3><p>If it swam past you, how would you know?</p></div>
+      </div>
+      <canvas class="still" aria-hidden="true"></canvas>
+      <div class="foot"><div data-why="back"></div></div>
+    </div></div>
+    <section class="scene" id="tails" data-part="tails" style="--tall: 200" aria-labelledby="tails-title"><div class="view">
+      <div class="say">
+        <h3 id="tails-title">Would you know your whale?</h3>
+        <p>The pattern under every tail is different. That is how scientists tell who has come back. Find the same whale.</p>
         <div data-why="tails"></div>
       </div>
       <div id="seen" class="needs-js"><p class="small">Say you saw this tail (a drawing) at Hervey Bay.</p><div id="target"></div><p id="verdict" class="result" role="status"></p><button id="next-tail" type="button" hidden>Next tail</button></div>
       <div id="picks" class="needs-js" role="group" aria-label="Which tail is the same whale?"></div>
     </div></section>
-    <section id="song" class="depth" aria-labelledby="song-title"><div class="view">
-      <div class="say">
-        <h2 id="song-title">Down here, you listen.</h2>
-        <p>Scientists think only the males sing. One song can last from a few minutes to over twenty, and he can repeat it for hours.</p>
-        <div data-why="song"></div>
-      </div>
-      <div class="spot" data-tilt="0.42"></div>
-      <div class="do">
-        <div class="two"><button id="sing" class="needs-js" type="button">Play the song</button> <a class="button" href="song.html">Follow a song across the sea</a></div>
-        <canvas id="trace" aria-hidden="true"></canvas>
-        <p id="song-problem" class="warn" role="status" hidden></p>
-        <p class="small">Parts of a real humpback song, recorded near Antarctica in 2010 by <a href="research.html#source-song">Stimpert and others, CC BY 2.5</a>.</p>
-      </div>
-    </div></section>
-    <section id="up" class="depth" aria-labelledby="up-title"><div class="view">
-      <nav id="menu" aria-label="Main"><a href="index.html#games">Games</a> <a href="map.html">Live map</a> <a href="whales.html">Meet the whales</a> <a href="research.html">Research</a></nav>
-      <div class="say"><h2 id="up-title">Back up for air. Where next?</h2></div>
-      <div class="spot" data-tilt="-0.95"></div>
-      <nav id="doors" class="do" aria-label="Where next">
-        <a href="map.html"><svg viewBox="0 0 200 110" aria-hidden="true"><path fill="#1d6a74" d="M58 70 64 48 84 40 96 26 110 24 112 34 122 38 128 22 136 40 150 60 148 82 134 94 118 84 96 78 74 86 62 84Z"/><path fill="#1d6a74" d="M134 99h10l-3 8h-5Z"/><g fill="#ffb087"><circle cx="150" cy="62" r="6"/><circle cx="145" cy="82" r="4"/><circle cx="58" cy="62" r="4"/><circle cx="142" cy="46" r="3"/></g></svg><strong>Live map</strong><span id="door-now">See where people are spotting whales.</span><small id="door-note"></small></a>
-        <a href="whales.html"><span id="door-tail"></span><strong>Meet the whales</strong><span>Follow one whale’s real life story.</span></a>
-        <a href="research.html"><svg viewBox="0 0 200 110" aria-hidden="true"><path d="M100 34C84 22 62 20 40 26v62c22-6 44-4 60 8 16-12 38-14 60-8V26c-22-6-44-4-60 8Z" fill="#1d6a74"/><path d="M100 34v62M54 44c12-2 24-1 34 4M54 60c12-2 24-1 34 4M112 48c10-5 22-6 34-4M112 64c10-5 22-6 34-4" fill="none" stroke="#ffb087" stroke-width="4" stroke-linecap="round"/></svg><strong>What scientists know</strong><span>And how sure they are.</span></a>
-      </nav>
-    </div></section>
-  </div>
+  </section>
+  <section class="scene" id="up" data-part="up" style="--tall: 250" aria-labelledby="up-title"><div class="view">
+    <nav id="menu" aria-label="Main"><a href="index.html#games">Games</a> <a href="map.html">Live map</a> <a href="whales.html">Meet the whales</a> <a href="research.html">Research</a></nav>
+    <div class="say"><h2 id="up-title">When will they be back?</h2></div>
+    <div class="spot" data-tilt="-0.95"></div>
+    <div class="do">
+      <p>Nobody can say for our whale. But people report humpbacks along this coast every year. Guess the first week and the last, and see if you can beat our forecast.</p>
+      <a class="button go" href="forecast.html">Make a guess</a>
+      <ul id="ways"><li><a href="map.html">Live map</a> <span id="door-now">See where people are spotting whales.</span> <small id="door-note"></small></li><li><a href="whales.html">Follow a different whale</a></li><li><a href="index.html#games">Back to the chapters</a></li></ul>
+    </div>
+  </div></section>
 </main>
-<noscript><style>.needs-js, #trace, #krill, #units, #pad { display: none !important; }</style></noscript>
+<noscript><style>.needs-js, #trace, #krill, #units, #pad, .still { display: none !important; }</style></noscript>
 </body>
 </html>

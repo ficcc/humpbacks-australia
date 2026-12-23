@@ -62,3 +62,22 @@ export async function openWhale(page: Page): Promise<void> {
   await expect(page.locator('#meet')).toHaveAttribute('data-whale', 'ready', { timeout: 25_000 });
   await expect(page.locator('#whale-sea')).toHaveAttribute('data-frames', /[1-9]/);
 }
+
+/** Opens the story and waits for its map, sea and games. */
+export async function openStory(page: Page, hash = ''): Promise<void> {
+  await page.goto(`/journey.html${hash}`);
+  await expect(page.locator('#path')).toHaveAttribute('data-story', 'ready');
+  await expect(page.locator('#tale')).toHaveAttribute('data-ready', 'true');
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+}
+
+/** Scrolls to a moment of a part of the story: 0 where it starts to hold still, 1 where it lets go. */
+export async function toPart(page: Page, id: string, p = 0): Promise<void> {
+  await page.evaluate(async ([id, p]) => {
+    const part = document.querySelector<HTMLElement>(`[data-part="${id}"]`)!;
+    const hold = part.querySelector<HTMLElement>('.hold, .view')!;
+    scrollTo({ top: part.getBoundingClientRect().top + scrollY + (part.offsetHeight - hold.offsetHeight) * Number(p), behavior: 'instant' });
+    for (let i = 0; i < 3; i++) await new Promise((r) => { requestAnimationFrame(r); });
+    await Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => null)));
+  }, [id, p] as const);
+}

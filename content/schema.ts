@@ -30,8 +30,8 @@ export interface DataSource {
   url: string;
 }
 
-/** The depths of the dive that teach something, from the top down. */
-export const DEPTHS = ['size', 'breath', 'lunch', 'tails', 'song'] as const;
+/** The games of the story, in the order they are met. */
+export const DEPTHS = ['size', 'breath', 'lunch', 'song', 'tails'] as const;
 export type Depth = (typeof DEPTHS)[number];
 
 export interface DiveFact {
@@ -51,6 +51,11 @@ export interface DiveFact {
 /** `ours` owns up to numbers and drawings that are ours, not a scientist's. */
 export interface Sourced { facts: DiveFact[]; ours?: string }
 export type DiveContent = Record<Depth, Sourced>;
+
+/** The parts of the story told over the map, in order. */
+export const STORY_STEPS = ['tag', 'south', 'eden', 'ocean', 'race', 'ice', 'silence', 'back'] as const;
+export type StoryStep = (typeof STORY_STEPS)[number];
+export type StoryContent = Record<StoryStep, Sourced>;
 
 /** The parts of the 3D whale, in the order they are met. */
 export const PARTS = ['blowholes', 'bumps', 'mouth', 'eye', 'throat', 'flippers', 'hump', 'tail'] as const;

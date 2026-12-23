@@ -25,29 +25,7 @@ button:disabled { opacity: .6; cursor: progress; }
 button[aria-pressed="true"] { background: var(--coral); border-color: var(--coral); color: var(--deep); }
 
 #stage { position: relative; height: calc(100vh - var(--menu)); height: calc(100svh - var(--menu)); overflow: hidden; background: var(--sea); }
-#trip > #stage { height: 100vh; height: 100svh; }
-#trip.tall > #stage { position: sticky; top: 0; }
-#stage.light { --sea: #efe9da; --text: #22302f; }
-#trip.tall { height: 760vh; height: 760svh; }
 
-#journey { position: absolute; inset: 0 0 auto; height: min(100%, 100svh); padding: 10vh var(--edge) 24px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; pointer-events: none; }
-#story { width: min(456px, 100% + 20px); margin-left: -20px; padding: 14px 20px 18px; color: var(--text); }
-#story h1 { font-size: clamp(32px, 4.4vw, 58px); letter-spacing: -.01em; }
-#story p { margin-top: 14px; font-size: clamp(17px, 1.4vw, 20px); max-width: 36ch; }
-#origin { max-width: 48ch; margin-left: -20px; padding: 10px 20px; font-size: 15px; color: var(--text); }
-#skip { display: flex; flex-wrap: wrap; gap: 8px; pointer-events: auto; }
-#journey #skip { position: absolute; right: calc(var(--edge) + 124px); top: 12px; }
-#all-games { position: fixed; z-index: 5; right: var(--edge); top: 12px; background: #22302f; border-color: var(--line); color: #fff; }
-#skip .button { background: #22302f; border-color: #22302f; color: #fff; }
-#stage:not(.light) #skip .button, #still .button { border-color: var(--line); }
-
-#still { display: grid; grid-template-columns: minmax(300px, 5fr) 7fr; gap: 32px; align-items: center; padding: 80px var(--edge) 40px; }
-#still h1 { font-size: clamp(32px, 4vw, 54px); }
-#still p, #still ul, #still #skip { margin-top: 16px; }
-#still ul { padding-left: 20px; }
-#still canvas { width: 100%; height: min(70vh, 620px); border-radius: 10px; }
-
-#path { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #map { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
 #map:active { cursor: grabbing; }
 #map:focus-visible { outline-offset: -4px; }
@@ -171,13 +149,8 @@ a[href^="http"]::after { content: "\2197\fe0e"; content: "\2197\fe0e" / " opens 
 @media (max-height: 599px) and (min-width: 761px) { #stage { min-height: 640px; } }
 @media (max-width: 760px) {
   #menu { gap: 0 clamp(10px, 3.6vw, 16px); font-size: 15px; }
-  #all-games { top: 6px; right: 14px; }
-  #journey { padding: max(56px, 7vh) 14px 18px; }
-  #story { width: auto; align-self: stretch; margin: 0 -14px; padding: 12px 14px 16px; border-radius: 0; }
-  #journey #skip { position: static; order: 1; margin: auto 0 10px; }
-  #origin { order: 2; margin: 0 -14px -18px; padding: 8px 14px 18px; border-radius: 0; max-width: none; align-self: stretch; }
   .fact { grid-template-columns: minmax(0, 1fr); }
-  #still, #profile { grid-template-columns: minmax(0, 1fr); }
+  #profile { grid-template-columns: minmax(0, 1fr); }
   #about:has(#lead) { display: contents; }
   #profile { gap: 14px; }
   #profile h1, #lead { order: -3; margin: 0; }

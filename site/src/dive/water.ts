@@ -1,4 +1,5 @@
 import { clamp, ease, mix, scatter } from './canvas.ts';
+import { LEAP_FOR } from '../tale.ts';
 import { drawWhale, type Pose } from './drawn-whale.ts';
 
 type Ctx = CanvasRenderingContext2D;
@@ -13,11 +14,14 @@ const DROPS = Array.from({ length: 70 }, () => [random(), random(), random(), ra
 export interface Ring { r: number; width: number; x: number; y: number }
 export interface SeaView {
   w: number; h: number; time: number;
-  /** From `depthAt`. */
-  u: number;
-  /** How many scenes there are, so it knows when to surface. */
-  last: number;
-  whale: Pose;
+  /** 0 is dry, 1 is over the top of the screen. */
+  water: number;
+  /** 0 is the sunlit surface, 5 the deep. */
+  dark: number;
+  /** The leap at the end of the story, 0 to 1. */
+  leap: number;
+  /** Left out where a game draws its own, or none. */
+  whale: Pose | null;
   /** How loud the song is now, 0 to 1. */
   loud: number;
   rings: Ring[];
@@ -28,9 +32,6 @@ function colour(depth: number): string {
   const i = Math.min(COLOURS.length - 2, Math.floor(f));
   return `rgb(${COLOURS[i]!.map((v, k) => Math.round(mix(v, COLOURS[i + 1]![k]!, f - i))).join()})`;
 }
-/** 0 at the surface, 5 in the dark, and back up at the end. */
-const darkness = (u: number, last: number) => (u < 1 ? 0 : u < last - 0.5 ? (u - 1) * 1.15 : mix(5, 0, ease(clamp((u - last + 0.5) / 0.6))));
-
 const wave = (level: number, x: number, time: number) => level + Math.sin(x * 0.008 + time * 1.3) * 9 + Math.sin(x * 0.019 - time * 0.9) * 5;
 function surface(ctx: Ctx, w: number, h: number, level: number, time: number): void {
   ctx.beginPath();
@@ -76,7 +77,7 @@ export function drawLeap(ctx: Ctx, { w, h, level, time, leap, x, length }: { w: 
 /** Light and shade have no sharp edges, so they are painted small and stretched. This keeps slow phones smooth. */
 const SOFT = 4;
 let soft: Ctx;
-function paintSoft(w: number, h: number, level: number, dark: number, time: number, u: number, last: number): void {
+function paintSoft(w: number, h: number, level: number, dark: number, time: number, words: number): void {
   soft ??= document.createElement('canvas').getContext('2d', { alpha: false })!;
   const [sw, sh] = [Math.ceil(w / SOFT), Math.ceil(h / SOFT)];
   if (soft.canvas.width !== sw || soft.canvas.height !== sh) { soft.canvas.width = sw; soft.canvas.height = sh; }
@@ -105,7 +106,7 @@ function paintSoft(w: number, h: number, level: number, dark: number, time: numb
     }
   }
   // Darker water behind the words, so they can be read near the bright surface too.
-  const shade = 0.62 * clamp((u - 0.8) / 0.15) * clamp(1.15 - dark / 4) * (u > last - 0.4 ? 0 : 1);
+  const shade = 0.62 * words * clamp(1.15 - dark / 4);
   if (shade > 0) {
     const behind = narrow ? ctx.createLinearGradient(0, 0, 0, h * 0.55) : ctx.createLinearGradient(0, 0, w * 0.72, 0);
     // Many small steps, so there is no edge to see.
@@ -129,37 +130,37 @@ function paintGloom(w: number, h: number, whale: Pose, gloom: number, loud: numb
   shadow.fillRect(0, 0, w, h);
 }
 
-export function drawSea(ctx: Ctx, { w, h, time, u, last, whale, loud, rings }: SeaView): void {
+export function drawSea(ctx: Ctx, { w, h, time, water, dark, leap, whale, loud, rings }: SeaView): void {
   const narrow = w <= 760;
-  const dark = darkness(u, last);
-  const surfacing = clamp((u - last) / 0.42);
-  // The water is over the top of the screen by the time the journey starts to scroll away.
-  const level = u < 1 ? h * (1.08 - 1.35 * ease(clamp((u - 0.12) / 0.4))) : u > last ? mix(-0.12 * h, h * (narrow ? 0.3 : 0.44), ease(surfacing)) : -99;
+  const through = leap * LEAP_FOR;
+  const level = leap > 0 ? mix(-0.12 * h, h * (narrow ? 0.3 : 0.44), ease(clamp(through / 0.42))) : water < 1 ? h * (1.08 - 1.35 * ease(water)) : -99;
   ctx.clearRect(0, 0, w, h);
-  if (u > last - 0.1) { ctx.fillStyle = SKY; ctx.fillRect(0, 0, w, h); }
+  if (leap > 0) { ctx.fillStyle = SKY; ctx.fillRect(0, 0, w, h); }
   if (level > h + 20) return;
 
   ctx.save();
   if (level > -20) { surface(ctx, w, h, level, time); ctx.clip(); }
-  paintSoft(w, h, level, dark, time, u, last);
+  paintSoft(w, h, level, dark, time, leap > 0 ? 0 : clamp((water - 0.8) / 0.2));
   ctx.drawImage(soft.canvas, 0, 0, w, h);
   ctx.fillStyle = '#e6f1ee';
   for (const s of SPECKS) {
     const span = h * 1.1;
-    const y = (((s.y * h * 1.2 + time * s.speed * 9 - u * h * 0.55 * s.speed) % span) + span) % span;
+    const y = (((s.y * h * 1.2 + time * s.speed * 9 - dark * h * 0.5 * s.speed) % span) + span) % span;
     ctx.globalAlpha = 0.1 + 0.22 * clamp(dark / 3) * Math.min(1, s.speed);
     ctx.fillRect(s.x * w + Math.sin(time * 0.4 + s.y * 9) * 8, y, s.r * 1.7, s.r * 1.7);
   }
   ctx.globalAlpha = 1;
-  const seen = whale.x > -whale.length * 0.7 && whale.x < w + whale.length * 0.7 && whale.y > -whale.length * 0.7 && whale.y < h + whale.length * 0.7;
-  if (u < last && seen) drawWhale(ctx, whale, time);
+  const seen = whale && whale.x > -whale.length * 0.7 && whale.x < w + whale.length * 0.7 && whale.y > -whale.length * 0.7 && whale.y < h + whale.length * 0.7;
+  if (seen) drawWhale(ctx, whale, time);
   ctx.restore();
 
   // In the deep only a little light is left around the whale. Its song brings more.
   const gloom = clamp(dark - 4);
-  if (gloom > 0 && u < last) {
-    paintGloom(w, h, whale, gloom, loud);
+  if (gloom > 0) {
+    ctx.globalAlpha = water;
+    paintGloom(w, h, whale ?? { x: w / 2, y: h / 2, length: w * 0.4, angle: 0 }, gloom, loud);
     ctx.drawImage(shadow.canvas, 0, 0, w, h);
+    ctx.globalAlpha = 1;
   }
   for (const ring of rings) {
     ctx.strokeStyle = `rgba(255,176,135,${0.5 * clamp(1 - ring.r / (h * 1.1))})`;
@@ -168,5 +169,5 @@ export function drawSea(ctx: Ctx, { w, h, time, u, last, whale, loud, rings }: S
     ctx.arc(ring.x, ring.y, ring.r, 0, TAU);
     ctx.stroke();
   }
-  if (u > last) drawLeap(ctx, { w, h, level, time, leap: clamp((u - last - 0.1) / 0.36), x: w * (narrow ? 0.7 : 0.72), length: narrow ? w * 0.6 : Math.min(w * 0.3, h * 0.55) });
+  if (leap > 0) drawLeap(ctx, { w, h, level, time, leap: clamp((through - 0.1) / 0.36), x: w * (narrow ? 0.7 : 0.72), length: narrow ? w * 0.6 : Math.min(w * 0.3, h * 0.55) });
 }

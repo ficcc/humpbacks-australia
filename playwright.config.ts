@@ -5,7 +5,8 @@ const SPEED = '**/speed.spec.ts';
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
-  workers: 4,
+  // GitHub's machines are smaller.
+  workers: process.env.CI ? 2 : 6,
   // GitHub's computers have no graphics card, so they get longer to draw the 3D whale.
   timeout: process.env.CI ? 40_000 : 30_000,
   expect: { timeout: process.env.CI ? 10_000 : 5_000 },

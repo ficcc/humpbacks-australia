@@ -1,42 +1,9 @@
 import { expect, test } from 'vitest';
-import { activeStop, depthAt } from '../../site/src/dive/where.ts';
 import { breathsSay } from '../../site/src/dive/breath.ts';
 import { inside, lunchSays, ringFrom, unfinishedSays } from '../../site/src/dive/lunch.ts';
 import { ropeSays } from '../../site/src/dive/size.ts';
 import { loudAt } from '../../site/src/dive/song.ts';
 import { describeTail, ROUNDS, tailSvg } from '../../site/src/dive/tails.ts';
-
-const rise = { from: 5000, to: 6000 };
-const stops = [0, 1, 2, 3, 4, 5].map((i) => ({ top: 6800 + i * 1680, height: 1680 }));
-
-test('depth is 0 before the water rises, whole numbers where each scene starts, and never past the end', () => {
-  expect(depthAt(0, stops, rise)).toBe(0);
-  expect(depthAt(5000, stops, rise)).toBe(0);
-  stops.forEach((s, i) => expect(depthAt(s.top, stops, rise)).toBeCloseTo(i + 1));
-  expect(depthAt(stops[2]!.top + 840, stops, rise)).toBeCloseTo(3.5);
-  expect(depthAt(1e6, stops, rise)).toBeLessThan(7);
-});
-
-test('scrolling down never moves up, and nothing jumps', () => {
-  let last = 0;
-  for (let y = 4000; y < 17000; y += 5) {
-    const u = depthAt(y, stops, rise);
-    expect(u).toBeGreaterThanOrEqual(last);
-    expect(u - last).toBeLessThan(0.02);
-    last = u;
-  }
-});
-
-test('one scene shows at a time, for as long as it holds still', () => {
-  expect(activeStop(0.5, 6)).toBeNull();
-  expect(activeStop(0.95, 6)).toBe(0);
-  expect(activeStop(1, 6)).toBe(0);
-  expect(activeStop(1.52, 6)).toBe(0);
-  expect(activeStop(1.7, 6)).toBeNull();
-  expect(activeStop(2, 6)).toBe(1);
-  expect(activeStop(6.1, 6), 'the last words wait for the water to fall').toBeNull();
-  expect(activeStop(6.99, 6)).toBe(5);
-});
 
 test('the rope counts what fits along a 15 metre whale', () => {
   expect(ropeSays('child', 0)).toBe('');

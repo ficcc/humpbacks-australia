@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { goToDay, marks, onDay, openMap, openWhale } from './helpers.ts';
+import { goToDay, marks, onDay, openMap, openStory, openWhale, toPart } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => { await onDay(page, '2026-12-31'); });
 const serious = async (page: Page) => (await new AxeBuilder({ page }).analyze()).violations
@@ -10,12 +10,8 @@ const walk = async (page: Page) => {
   for (let y = 0; y < height; y += 700) { await page.evaluate((to) => scrollTo({ top: to, behavior: 'instant' }), y); await page.waitForTimeout(20); }
 };
 
-const DEPTHS = ['size', 'breath', 'lunch', 'tails', 'song', 'up'];
-const toDepth = async (page: Page, id: string) => {
-  await page.evaluate((id) => { const s = document.getElementById(id)!; scrollTo({ top: s.getBoundingClientRect().top + scrollY + s.offsetHeight * (id === 'up' ? 0.55 : 0.2), behavior: 'instant' }); }, id);
-  // Words fade in.
-  await page.waitForTimeout(500);
-};
+/** Every part of the story, and where in each to stop. */
+const STOPS = [['tag', 0.2], ['tag', 0.8], ['size', 0.3], ['south', 0.1], ['south', 0.5], ['south', 0.9], ['breath', 0.3], ['eden', 0.2], ['eden', 0.8], ['lunch', 0.3], ['ocean', 0.2], ['ocean', 0.8], ['race', 0.3], ['ice', 0.2], ['ice', 0.8], ['song', 0.3], ['silence', 0.2], ['silence', 0.5], ['silence', 0.9], ['back', 0.2], ['back', 0.8], ['tails', 0.3], ['up', 0.9]] as const;
 
 test('a whole visit asks no other site for anything, and stores nothing', async ({ page, context, baseURL }) => {
   const outside: string[] = [];
@@ -29,10 +25,16 @@ test('a whole visit asks no other site for anything, and stores nothing', async 
   await page.getByRole('button', { name: 'Next part' }).click();
   await walk(page);
   expect(await stored()).toBe(0);
-  await page.goto('/journey.html');
-  await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
-  await walk(page);
-  await toDepth(page, 'song');
+  // The whole story untouched, from the front page to the forecast.
+  await page.getByRole('button', { name: 'Whole whale' }).click();
+  await page.getByRole('link', { name: 'Follow the whale' }).click();
+  await expect(page.locator('#tale')).toHaveAttribute('data-ready', 'true');
+  for (const [id, p] of STOPS) await toPart(page, id, p);
+  await expect(page.getByRole('link', { name: 'Make a guess' })).toBeInViewport({ ratio: 1 });
+  await toPart(page, 'race', 0.3);
+  await page.locator('#off').click();
+  await page.waitForTimeout(500);
+  await toPart(page, 'song', 0.3);
   await page.locator('#sing').click();
   await page.waitForTimeout(500);
   expect(await stored()).toBe(0);
@@ -84,20 +86,19 @@ test('no serious accessibility problems on the front page, with any part open', 
   }
 });
 
-test('no serious accessibility problems in the opening, or at any depth', async ({ page }) => {
-  await page.goto('/journey.html');
-  await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
-  await page.waitForTimeout(500);
-  // The checker cannot see a drawn sea. dive.spec.ts measures its real pixels behind every word instead.
-  const drawn = async () => (await serious(page)).filter((v) => !v.startsWith('color-contrast'));
-  expect(await drawn()).toEqual([]);
-  for (const id of DEPTHS) { await toDepth(page, id); expect(await drawn(), id).toEqual([]); }
-});
+for (const [name, stops] of [['chapters 1 to 4', STOPS.slice(0, 13)], ['chapters 5 to 7', STOPS.slice(13)]] as const) {
+  test(`no serious accessibility problems in ${name} of the story, or in their games`, async ({ page }) => {
+    test.slow();
+    await openStory(page);
+    // The checker cannot see a drawn sea or map. dive.spec.ts and story.spec.ts measure the real colours behind every word instead.
+    const drawn = async () => (await serious(page)).filter((v) => !v.startsWith('color-contrast'));
+    for (const [id, p] of stops) { await toPart(page, id, p); expect(await drawn(), `${id} at ${p}`).toEqual([]); }
+  });
+}
 
 test('no serious accessibility problems, contrast included, with less motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/journey.html');
-  await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
+  await openStory(page);
   for (const summary of await page.locator('.why summary').all()) await summary.click();
   expect(await serious(page)).toEqual([]);
 });
@@ -153,18 +154,19 @@ test('the whole visit works from the keyboard', async ({ page, isMobile }) => {
   await page.keyboard.press('Tab');
   await expect(page.locator('#act')).toBeFocused();
   await page.keyboard.press('Escape');
-  await page.locator('#game-cards a').first().focus();
+  await page.locator('#chapter-cards').getByRole('link', { name: 'Measure a whale' }).focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('#tale')).toHaveAttribute('data-ready', 'true');
   await expect(page.locator('#size-title')).toBeInViewport();
-  await page.locator('#all-games').focus();
+  await page.getByRole('link', { name: 'All chapters' }).focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('#games > h2')).toBeInViewport();
-  await page.goto('/journey.html');
-  await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
-  await page.keyboard.press('Tab');
-  await expect(page.locator('#all-games')).toBeFocused();
-  await page.locator('#doors').getByRole('link', { name: 'Live map' }).focus();
+  await expect(page.locator('#games > h2').first()).toBeInViewport();
+  await page.getByRole('link', { name: '4. Only sea' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#now-at')).toHaveText('Chapter 4: Only sea');
+  await expect(page.locator('#tale')).toHaveAttribute('data-ready', 'true');
+  await page.locator('#ways').getByRole('link', { name: 'Live map' }).focus();
+  await expect(page.locator('#ways').getByRole('link', { name: 'Live map' })).toBeInViewport({ ratio: 1 });
   await page.keyboard.press('Enter');
   await expect(page.locator('#map')).toHaveAttribute('data-ready', 'true');
   const visited: string[] = [];

@@ -1,0 +1,133 @@
+/* One whale's journey. The plain page comes first: chapters, sentences and games one under another.
+   .tall holds each part of the story still over a moving map. .deep (dive.css) does the same for the games, under water. */
+#tale { font-size: 19px; line-height: 1.45; --text: #f2f8f5; --quiet: #cfe3df; color: var(--text); }
+#tale > h1 { padding: 32px var(--edge) 0; font-size: clamp(34px, 5vw, 66px); }
+/* A link lands on the top of a block, so its first words start below the bar. */
+.chapter > h2 { padding: calc(var(--menu) + 16px) var(--edge) 0; font-size: clamp(30px, 4vw, 52px); }
+.hold { display: grid; gap: 20px 40px; padding: 24px var(--edge) 40px; align-items: start; }
+#tale:not(.tall) #race .hold { padding-top: calc(var(--menu) + 16px); }
+#tale:not(.deep) .view { padding-top: max(var(--menu) + 16px, min(8vw, 72px)); }
+/* Going backwards by keyboard must not stop behind the bar. */
+#tale :is(a, button, input, summary) { scroll-margin-top: calc(var(--menu) + 12px); }
+#broken { padding: 8px var(--edge); }
+.lost { font-weight: 600; }
+.beat + .beat { margin-top: 22px; }
+.beat h3 { font-size: clamp(26px, 3vw, 38px); }
+.beat p { margin-top: 6px; max-width: 38ch; }
+.still { display: block; width: 100%; height: min(60vh, 420px); border-radius: 10px; }
+.no-track :is(.still, #race .do) { display: none; }
+#origin { max-width: 48ch; font-size: 16px; line-height: 1.35; }
+.foot .why { margin-top: 0; }
+#tale .foot summary { color: inherit; }
+@media (min-width: 761px) {
+  .hold { grid-template-columns: minmax(300px, 2fr) 3fr; }
+  .hold > * { grid-column: 1; }
+  .hold > .still { grid-column: 2; grid-row: 1 / span 3; }
+}
+/* Read out, not seen. */
+.heard, .tall > h1, .tall > #broken, .tall .chapter > h2 { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The way round the story */
+#bar { position: sticky; z-index: 6; top: 0; min-height: var(--menu); padding: 0 var(--edge); display: flex; align-items: center; gap: 4px 20px; background: #04161c; color: #f2f8f5; font-weight: 600; }
+#bar > a { padding: 12px 0; }
+#now-at { flex: 1; }
+#numbers { display: flex; gap: 2px; padding: 0; list-style: none; }
+#numbers a { display: grid; place-items: center; width: 44px; height: 44px; color: #cfe3df; text-decoration: none; }
+#numbers a::before { content: ""; grid-area: 1 / 1; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #6f9c9b; }
+#numbers span { grid-area: 1 / 1; z-index: 1; }
+#numbers a:hover::before { border-color: var(--coral); }
+#numbers a[data-done]::before { background: #1d464d; }
+#numbers a[aria-current] { color: var(--deep); }
+#numbers a[aria-current]::before { background: var(--coral); border-color: var(--coral); }
+/* The menu takes over at the end. */
+body:has(.deep #up:not(.off)) #bar { visibility: hidden; }
+
+/* The race, and the weeks */
+#race .do { display: grid; gap: 12px; justify-items: start; }
+#tale #off { background: var(--coral); border-color: var(--coral); color: var(--deep); }
+#tale #race [aria-pressed="true"] { background: #f2f8f5; border-color: #f2f8f5; color: var(--deep); }
+#clock { min-height: 2.4em; max-width: 17em; }
+.tall #clock:not(:empty) { padding: 6px 12px; border-radius: 8px; background: var(--ground); }
+#slow { display: grid; gap: 6px; width: min(440px, 100%); padding: 0; list-style: none; font-weight: 600; font-size: 17px; line-height: 1.25; }
+#slow li::before { content: ""; display: block; width: var(--long); height: 14px; margin-bottom: 1px; border-radius: 4px; background: #ff8f5e; }
+
+/* ---- Tall: the map stays, the words change ---- */
+/* As tall as the screen without a phone's address bar, so there is never a gap under them. */
+#path, #sea { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; visibility: hidden; }
+.tall #path { visibility: visible; }
+#sea { z-index: 1; }
+#sea.on { visibility: visible; }
+#ring { position: fixed; left: 0; top: 0; width: 0; height: 0; visibility: hidden; }
+.tall #ring.on { visibility: visible; }
+#ring::before { content: ""; position: absolute; width: 24px; height: 24px; margin: -12px; border-radius: 50%; border: 3px solid; }
+@media (prefers-reduced-motion: no-preference) { #ring.on::before { animation: signal 2.4s linear infinite; } }
+@keyframes signal { from { transform: scale(1); opacity: 1; } to { transform: scale(4.6); opacity: 0; } }
+
+body:has(.tall) #bar { position: fixed; inset: 0 0 auto; background: rgb(4 22 28 / .94); }
+.tall .chapter, .tall > .scene { position: relative; z-index: 2; }
+.tall .leg { height: calc(var(--tall) * 1vh); height: calc(var(--tall) * 1svh); }
+.tall .hold { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 12px; padding: calc(var(--menu) + 6vh) var(--edge) 20px; --ground: #0b323d; --on: #f2f8f5; }
+.light .hold { --ground: #efe9da; --on: #22302f; }
+.tall .still { display: none; }
+.tall .words { display: grid; width: min(480px, 100% + 20px); margin-left: -20px; }
+.tall .beat { grid-area: 1 / 1; align-self: start; margin: 0; padding: 14px 20px 18px; border-radius: 10px; background: var(--ground); color: var(--on); opacity: 0; transition: opacity .3s, background .4s, color .4s; }
+.tall .beat.on { opacity: 1; }
+.tall .beat h3 { font-size: clamp(34px, 4.4vw, 60px); }
+.tall .beat p { margin-top: 12px; max-width: 34ch; font-size: clamp(18px, 1.5vw, 22px); }
+.tall .foot { position: relative; margin-left: -20px; padding: 2px 20px; border-radius: 10px; background: var(--ground); color: var(--on); transition: background .4s, color .4s; }
+.tall .foot #origin { padding-top: 8px; }
+.tall .foot .why > div { position: absolute; left: 0; top: auto; bottom: 100%; width: min(480px, 100vw - 2 * var(--edge) + 20px); max-height: 56vh; max-height: 56svh; overflow: auto; color: #f2f8f5; z-index: 3; }
+.tall .hold > * { transition: opacity .3s; }
+.tall .hold > :is(.do, #slow) { margin-top: auto; }
+.tall #slow { margin-left: -20px; padding: 14px 20px; border-radius: 10px; background: var(--ground); }
+.tall .leg.off .hold > * { opacity: 0; pointer-events: none; }
+/* The bars wait for the words about them. */
+.tall #slow { opacity: 0; }
+.tall .words:has(.beat:nth-child(2).on) ~ #slow { opacity: 1; }
+.tall .leg.off .words:has(.beat:nth-child(2).on) ~ #slow { opacity: 0; }
+
+/* The end */
+#up .do { display: grid; gap: 14px; justify-items: start; padding: 20px 24px; border-radius: 12px; background: #0a3f4f; color: #f2f8f5; }
+#up .do p { max-width: 44ch; }
+#tale .go { min-height: 52px; padding: 12px 24px; background: var(--coral); border-color: var(--coral); color: var(--deep); font-size: 19px; }
+#ways { padding: 0; list-style: none; display: grid; gap: 2px; font-size: 17px; }
+#ways a { display: inline-block; padding: 8px 0; }
+#ways small:empty { display: none; }
+#ways small { display: block; }
+.side { padding: 12px 0; }
+
+@media (max-width: 760px) {
+  #tale { font-size: 17px; }
+  #bar { flex-wrap: wrap; padding: 0 14px; font-size: 16px; }
+  #now-at { text-align: right; }
+  /* Without a script there is no name to show, so the numbers stay. */
+  #now-at:not(:empty) ~ #numbers { display: none; }
+  .tall .hold { padding: var(--menu) 14px 14px; gap: 8px; }
+  .tall .words { width: auto; align-self: stretch; margin: 0 -14px; }
+  .tall .beat { padding: 14px 14px 16px; border-radius: 0; }
+  .tall .foot { align-self: stretch; margin: 0 -14px -14px; padding: 0 14px 4px; border-radius: 0; }
+  .tall #slow { align-self: stretch; width: auto; margin: 0 -14px -8px; padding: 10px 14px 6px; border-radius: 0; font-size: 15px; gap: 3px; }
+  .tall #slow li::before { height: 10px; }
+  .tall .foot .why > div { width: 100%; }
+  #origin { font-size: 14px; }
+  #race .do { gap: 6px; }
+  #tale #race button { padding: 10px 13px; font-size: 17px; }
+  #up .do { padding: 14px 16px; gap: 10px; }
+  #ways { font-size: 16px; }
+}
+@media (max-width: 360px) { #bar { font-size: 14px; } }
+/* A phone on its side: words on the left, everything to press on the right. */
+@media (max-height: 599px) and (min-width: 560px) {
+  .tall .hold { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 6px 24px; padding: calc(var(--menu) + 4px) var(--edge) 6px; }
+  .tall .hold > * { grid-column: 1; }
+  .tall .hold > :is(.do, #slow) { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
+  .tall .foot { align-self: end; justify-self: start; margin-bottom: 0; }
+  .tall .beat { padding: 10px 20px 12px; }
+  /* As wide as the words, so it never covers what is on the right. */
+  .tall .foot .why > div { width: calc(50vw - var(--edge) - 12px); }
+  .tall .foot #origin { padding-top: 4px; font-size: 14px; }
+  .tall .beat h3 { font-size: 30px; }
+  .tall .beat p { font-size: 17px; line-height: 1.35; margin-top: 4px; }
+  .tall #slow { justify-self: end; width: 220px; margin: 0; border-radius: 10px; padding: 8px 12px; font-size: 15px; gap: 1px; }
+  .tall #slow li::before { height: 8px; }
+}

@@ -54,13 +54,18 @@ for (const [name, { view, open = 0, bubbles = false }] of Object.entries(CARDS))
   await photo(page, '#photo', name, 80);
 }
 
-// Where the journey begins, without its words.
-if (wanted('journey')) {
-  await page.setViewportSize({ width: 1100, height: 760 });
-  await page.goto(`${site}/journey.html`);
-  await page.waitForTimeout(2500);
-  await page.addStyleTag({ content: '#menu, #journey, #all-games, .skip { visibility: hidden !important; }' });
-  await photo(page, '#stage', 'journey', 72);
+// Two chapters have the real map on their card: the open sea, and the empty circle where the signal stopped.
+const MAPS = { path: { part: 'ocean', p: 0.75, x: 480, y: 90 }, silence: { part: 'silence', p: 0.5, x: 560, y: 180 } };
+for (const [name, { part, p, x, y }] of Object.entries(MAPS)) {
+  if (!wanted(name)) continue;
+  const map = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1.2 });
+  await map.goto(`${site}/journey.html`);
+  await map.locator('#path[data-story="ready"]').waitFor();
+  await map.addStyleTag({ content: 'body * { visibility: hidden !important; } #path { visibility: visible !important; }' });
+  await map.evaluate(([part, p]) => { const s = document.querySelector<HTMLElement>(`[data-part="${part}"]`)!; scrollTo({ top: s.getBoundingClientRect().top + scrollY + (s.offsetHeight - innerHeight) * Number(p), behavior: 'instant' }); }, [part, p] as const);
+  await map.waitForTimeout(500);
+  await map.screenshot({ path: `${TO}/${name}.jpg`, type: 'jpeg', quality: 82, clip: { x, y, width: 600, height: 375 } });
+  await map.close();
 }
 
 await browser.close();

@@ -1,56 +1,87 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { onDay, openWhale } from './helpers.ts';
 
 const PARTS = ['blowholes', 'bumps', 'mouth', 'eye', 'throat', 'flippers', 'hump', 'tail'] as const;
-const GAMES = ['size', 'breath', 'lunch', 'tails', 'song'] as const;
+const CHAPTERS = [
+  ['tag', 'The tag', 'size', 'Measure a whale'], ['south', 'Heading south', 'breath', 'Breathe with it'], ['eden', 'A place to eat', 'lunch', 'Trap some krill'], ['ocean', 'Only sea', 'race', 'Race the whale'],
+  ['ice', 'The far south', 'song', 'Hear the song'], ['silence', 'Silence', null, null], ['back', 'Will it come back?', 'tails', 'Match the tails'],
+] as const;
 
 test.beforeEach(async ({ page }) => { await onDay(page, '2026-12-31'); });
 
 for (const [width, height] of [[1280, 800], [375, 812], [375, 667]] as const) {
-  test(`at ${width} by ${height} the first screen shows a whale, what to do, and that there are games`, async ({ page, isMobile }) => {
+  test(`at ${width} by ${height} the first screen shows a whale, what to do, and the way into the story`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'sizes are set here');
     await page.setViewportSize({ width, height });
     await page.goto('/index.html');
     await expect(page.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
     await expect(page.locator('#whale-still img')).toBeInViewport();
     expect(await page.locator('#whale-still img').evaluate((img: HTMLImageElement) => img.decode().then(() => img.naturalWidth))).toBeGreaterThan(300);
-    const signs = [page.locator('#intro .go'), page.locator('#games > h2')];
-    const seen = await Promise.all(signs.map((s) => s.evaluate((el) => { const b = el.getBoundingClientRect(); return b.height > 0 && b.top >= 0 && b.bottom <= innerHeight; })));
-    expect(seen).toContain(true);
+    await expect(page.getByRole('link', { name: 'Follow the whale' })).toBeInViewport({ ratio: 1 });
   });
 }
 
-for (const [i, id] of GAMES.entries()) {
-  test(`the ${id} card opens its game, and Back returns to the card`, async ({ page }) => {
-    await page.goto('/index.html');
-    const cards = page.locator('#game-cards a');
-    await expect(cards).toHaveCount(GAMES.length + 2);
-    await expect(cards.nth(i)).toHaveAttribute('href', `journey.html#${id}`);
-    await cards.nth(i).click();
-    await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
-    await expect(page.locator(`#${id}-title`)).toBeInViewport();
-    await page.goBack();
-    await expect(cards.nth(i)).toBeInViewport();
-  });
-}
-
-test('the sixth card opens the travelling song, and the dive has a way there too', async ({ page, baseURL }) => {
+test('the whale leads into the story, from its beginning', async ({ page, baseURL }) => {
   await page.goto('/index.html');
-  await page.locator('#game-cards a').nth(5).click();
+  await expect(page.locator('#intro')).toContainText('Meet the humpback whale.');
+  await expect(page.locator('#intro')).toContainText('One spring, scientists gave a whale like this one a tag, and followed it for 106 days.');
+  await page.getByRole('link', { name: 'Follow the whale' }).click();
+  await expect(page).toHaveURL(`${baseURL}/journey.html`);
+  await expect(page.locator('#tale')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('[data-part="tag"] .beat.on h3')).toHaveText('15 October 2010');
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
+test('seven numbered chapters in order, six with a game, and nothing left of the old cards', async ({ page }) => {
+  await page.goto('/index.html');
+  await expect(page.locator('#games > h2')).toHaveText(['One whale’s journey, in seven chapters', 'More to play']);
+  await expect(page.locator('#chapter-cards h3')).toHaveText(CHAPTERS.map(([, name], i) => `${i + 1}. ${name}`));
+  await expect(page.locator('#chapter-cards li').nth(5).locator('.go')).toHaveCount(0);
+  await expect(page.getByText('Follow one real whale')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'More for curious people' })).toBeVisible();
+  for (const img of await page.locator('#games img').all()) { await img.scrollIntoViewIfNeeded(); expect(await img.evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth))).toBe(720); }
+});
+
+/** Taps the middle of a card's picture, as a finger would. The card's link lies over it. */
+async function tapPicture(page: Page, card: Locator): Promise<void> {
+  await card.locator('img').scrollIntoViewIfNeeded();
+  const box = (await card.locator('img').boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+}
+
+for (const [i, [id, name, game, button]] of CHAPTERS.entries()) {
+  test(`card ${i + 1} opens its chapter and its game, and Back returns to the card`, async ({ page }) => {
+    await page.goto('/index.html');
+    const card = page.locator('#chapter-cards li').nth(i);
+    await tapPicture(page, card);
+    await expect(page).toHaveURL(new RegExp(`journey.html#${id}$`));
+    await expect(page.locator('#tale')).toHaveAttribute('data-ready', 'true');
+    await expect(page.locator('#now-at')).toHaveText(`Chapter ${i + 1}: ${name}`);
+    await page.goBack();
+    await expect(card).toBeInViewport();
+    if (!game) return;
+    await card.getByRole('link', { name: button }).click();
+    await expect(page).toHaveURL(new RegExp(`journey.html#${game}$`));
+    await expect(page.locator('#tale')).toHaveAttribute('data-ready', 'true');
+    await expect(page.locator(game === 'race' ? '#off' : `#${game}-title`)).toBeInViewport();
+    await page.goBack();
+    await expect(card).toBeInViewport();
+  });
+}
+
+test('More to play holds the travelling song and the forecast, and the song is also a side trip from the story', async ({ page, baseURL }) => {
+  await page.goto('/index.html');
+  await expect(page.locator('#more-cards li')).toHaveCount(2);
+  await tapPicture(page, page.locator('#more-cards li').nth(1));
+  await expect(page).toHaveURL(`${baseURL}/forecast.html`);
+  await page.goBack();
+  await tapPicture(page, page.locator('#more-cards li').first());
   await expect(page).toHaveURL(`${baseURL}/song.html`);
   await expect(page.locator('#song')).toHaveAttribute('data-step', 'first');
   await page.goto('/journey.html#song');
-  await expect(page.locator('#dive')).toHaveAttribute('data-ready', 'true');
-  await page.getByRole('link', { name: 'Follow a song across the sea' }).click();
+  await expect(page.locator('#tale')).toHaveAttribute('data-ready', 'true');
+  await page.getByRole('link', { name: 'Side trip: a song that crossed the sea' }).click();
   await expect(page).toHaveURL(`${baseURL}/song.html`);
-});
-
-test('the journey can be started from its beginning', async ({ page, baseURL }) => {
-  await page.goto('/index.html');
-  await page.getByRole('link', { name: 'Start the journey' }).click();
-  await expect(page).toHaveURL(`${baseURL}/journey.html`);
-  await expect(page.locator('#story-title')).toBeInViewport();
-  expect(await page.evaluate(() => scrollY)).toBe(0);
 });
 
 test('curious people can get to the map, the whales and the research', async ({ page }) => {
@@ -61,32 +92,29 @@ test('curious people can get to the map, the whales and the research', async ({ 
   await expect(more).toContainText('A general pattern from research, not live tracking.');
 });
 
-test('seven cards leave no gap, and the last leads to the forecast', async ({ page }) => {
+test('the cards leave no gap at the end of a row', async ({ page }) => {
   await page.goto('/index.html');
-  await expect(page.locator('#game-cards a')).toHaveCount(7);
-  await expect(page.locator('#game-cards a').last()).toHaveAttribute('href', 'forecast.html');
-  const last = await page.locator('#game-cards a').last().evaluate((a) => ['h3', 'p', '.go'].map((s) => a.querySelector(s)!.getBoundingClientRect()).map((b) => [Math.round(b.left), b.width]));
-  expect(new Set(last.map(([left]) => left)).size, 'its words line up').toBe(1);
-  expect(last[2]![1]!, 'its button is only as wide as its words').toBeLessThan(200);
-  const rows = await page.locator('#game-cards a').evaluateAll((cards) => {
-    const byTop = new Map<number, number>();
-    for (const card of cards) { const b = card.getBoundingClientRect(); byTop.set(Math.round(b.top), Math.max(byTop.get(Math.round(b.top)) ?? 0, b.right)); }
-    return [...byTop.values()];
-  });
-  expect(rows.length).toBeGreaterThan(1);
-  for (const right of rows) expect(Math.abs(right - rows[0]!)).toBeLessThanOrEqual(1);
+  for (const list of ['#chapter-cards', '#more-cards']) {
+    const rows = await page.locator(`${list} li`).evaluateAll((cards) => {
+      const byTop = new Map<number, number>();
+      for (const card of cards) { const b = card.getBoundingClientRect(); byTop.set(Math.round(b.top), Math.max(byTop.get(Math.round(b.top)) ?? 0, b.right)); }
+      return [...byTop.values()];
+    });
+    for (const right of rows) expect(Math.abs(right - rows[0]!), list).toBeLessThanOrEqual(1);
+  }
 });
 
 const stray = (page: Page) => page.evaluate(() => {
   const found: string[] = [];
   const shown = (el: Element) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
-  const parts = [...document.querySelectorAll('#menu a, #intro > *, #chips, #hint, #games > h2, #game-cards a, #trip-card h2, #trip-card p, #trip-card a, #curious h2, #curious li')].filter(shown);
+  const parts = [...document.querySelectorAll('#menu a, #intro > *, #chips, #hint, #games > h2, #games li, #games .go, #curious h2, #curious li')].filter(shown);
   const name = (el: Element) => el.id || `${el.tagName} ${el.textContent!.trim().slice(0, 24)}`;
   for (const [i, a] of parts.entries()) {
     const A = a.getBoundingClientRect();
     if (A.left < -1 || (A.right > innerWidth + 1 && a.id !== 'chips')) found.push(`${name(a)} sticks out`);
     for (const b of parts.slice(i + 1)) {
       const B = b.getBoundingClientRect();
+      if (a.contains(b)) continue;
       if (Math.min(A.right, B.right) - Math.max(A.left, B.left) > 2 && Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top) > 2) found.push(`${name(a)} overlaps ${name(b)}`);
     }
   }
@@ -163,7 +191,7 @@ test('by keyboard a part opens with Enter and closes with Escape, and focus goes
   await no3D(page);
   await page.goto('/index.html');
   await expect(page.locator('#meet')).toHaveAttribute('data-whale', 'flat');
-  await page.getByRole('link', { name: 'Play the games' }).focus();
+  await page.getByRole('link', { name: 'Follow the whale' }).focus();
   await page.keyboard.press('Tab');
   await expect(page.locator('#chips button').first()).toBeFocused();
   await page.keyboard.press('Enter');
@@ -455,7 +483,7 @@ test('Games in the menu goes down the page without starting it again', async ({ 
   await expect(page.locator('#meet')).toHaveAttribute('data-whale', 'ready', { timeout: 25_000 });
   await page.evaluate(() => { document.body.dataset.same = 'yes'; });
   await page.locator('#menu').getByRole('link', { name: 'Games' }).click();
-  await expect(page.locator('#games > h2')).toBeInViewport();
+  await expect(page.locator('#games > h2').first()).toBeInViewport();
   await expect(page.locator('body')).toHaveAttribute('data-same', 'yes');
 });
 
@@ -516,7 +544,8 @@ test.describe('without JavaScript', () => {
       await expect(page.locator(`[data-part="${part}"] p`).first()).toBeVisible();
     }
     await expect(page.locator('#whale-still img')).toBeVisible();
-    await expect(page.locator('#game-cards a')).toHaveCount(7);
+    await expect(page.locator('#chapter-cards a')).toHaveCount(7 + 6);
+    await expect(page.locator('#more-cards a')).toHaveCount(2);
     await expect(page.locator('button:visible')).toHaveCount(0);
   });
 });

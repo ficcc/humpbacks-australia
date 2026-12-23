@@ -28,31 +28,26 @@ main :is(h1, h2, h3) { line-height: 1.06; letter-spacing: -.01em; }
 #parts p { margin-top: 10px; }
 
 #games { padding: 16px var(--edge) 64px; background: linear-gradient(#0a4354, #083848); }
-#games > h2 { font-size: clamp(30px, 3.2vw, 46px); padding-bottom: 20px; }
-#game-cards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; }
-#game-cards li { grid-column: span 2; }
-#game-cards li:nth-last-child(5):first-child, #game-cards li:nth-last-child(5):first-child + li { grid-column: span 3; }
-#game-cards a { display: flex; flex-direction: column; height: 100%; border-radius: 14px; overflow: hidden; background: #0a3f4f; color: var(--text); text-decoration: none; }
-#game-cards img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-#game-cards :where(h3, p, .go) { margin: 10px 18px 0; }
-#game-cards h3 { font-size: 28px; margin-top: 16px; }
-#game-cards p { color: var(--quiet); font-size: 18px; margin-top: 6px; }
-#game-cards .go { align-self: start; min-height: 44px; margin: auto 18px 18px; padding: 10px 18px; font-size: 18px; }
-#game-cards p { margin-bottom: 16px; }
-#game-cards a:hover .go { background: #ffc6a8; }
-/* The last card fills its own row, with its picture beside its words. */
-#game-cards .wide { grid-column: 1 / -1; }
-#game-cards .wide a { display: grid; grid-template: 1fr auto auto 1fr / 1fr 1fr; }
-#game-cards .wide img { grid-area: 1 / 1 / -1 / 2; height: 100%; max-height: 300px; aspect-ratio: 2 / 1; }
-#game-cards .wide :is(h3, p, .go) { grid-column: 2; margin-inline: clamp(24px, 4vw, 56px); }
-#game-cards .wide h3 { align-self: end; }
-#game-cards .wide .go { justify-self: start; }
-
-#trip-card { display: grid; grid-template-columns: 1fr 1.5fr; align-items: center; background: #efe9da; color: #22302f; }
-#trip-card div { padding: 40px var(--edge); display: grid; gap: 16px; justify-items: start; }
-#trip-card h2 { font-size: clamp(32px, 3.6vw, 54px); }
-#trip-card img { width: 100%; height: 100%; max-height: 70vh; object-fit: cover; object-position: 70% 50%; mask: linear-gradient(90deg, transparent, #000 22%); }
-#trip-card .go { background: #22302f; color: #fff; }
+#games > h2 { font-size: clamp(30px, 3.2vw, 46px); padding: 0 0 20px; }
+.tiles { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; }
+/* Seven is four and three. */
+.tiles li { grid-column: span 4; position: relative; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: #0a3f4f; }
+#chapter-cards li:nth-child(-n + 4) { grid-column: span 3; }
+#more-cards li { grid-column: span 6; }
+#chapter-cards + h2 { margin-top: 36px; }
+.tiles img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+#more-cards img { aspect-ratio: 2.4 / 1; }
+.tiles :is(h3, p) { margin: 16px 18px 0; }
+.tiles h3 { font-size: clamp(23px, 2.1vw, 30px); }
+.tiles p { margin: 6px 18px 16px; color: var(--quiet); font-size: 18px; }
+/* The chapter's link covers its card. The game's button lies on top of it. */
+.tiles h3 a { color: var(--text); text-decoration: none; }
+.tiles h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+.tiles h3 a:focus-visible { outline: none; }
+.tiles h3 a:focus-visible::after { outline: 3px solid var(--coral); outline-offset: -3px; }
+.tiles li:hover h3 a { text-decoration: underline; text-underline-offset: 4px; }
+.tiles .go { align-self: start; min-height: 44px; margin: auto 18px 18px; padding: 10px 18px; font-size: 18px; }
+.tiles a.go { position: relative; z-index: 1; }
 
 #curious { padding: 48px var(--edge) 56px; display: grid; gap: 22px; background: var(--deep); }
 #curious h2 { font-size: clamp(28px, 3vw, 40px); }
@@ -62,23 +57,14 @@ main :is(h1, h2, h3) { line-height: 1.06; letter-spacing: -.01em; }
 @media (max-width: 760px) {
   main { font-size: 17px; }
   #games > h2 { padding-bottom: 14px; }
-  #game-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  #game-cards li, #game-cards li:nth-last-child(5):first-child + li { grid-column: span 1; }
-  #game-cards li:nth-last-child(5):first-child { grid-column: span 2; }
-  #game-cards img { aspect-ratio: 4 / 3; }
-  #game-cards li:nth-last-child(5):first-child img { aspect-ratio: 2 / 1; }
-  #game-cards :is(h3, p, .go) { margin-inline: 12px; }
-  #game-cards h3 { font-size: 22px; margin-top: 12px; }
-  #game-cards p { font-size: 16px; line-height: 1.3; }
-  #game-cards .go { margin-bottom: 13px; padding: 9px 13px; font-size: 16px; }
-  #game-cards .wide { grid-column: 1 / -1; }
-  #game-cards .wide a { display: flex; }
-  #game-cards .wide img { max-height: none; height: auto; }
-  #game-cards .wide :is(h3, p, .go) { margin-inline: 12px; }
-  #game-cards .wide h3 { align-self: start; }
-  #trip-card { grid-template-columns: minmax(0, 1fr); }
-  #trip-card div { padding: 28px var(--edge); }
-  #trip-card img { max-height: 44vh; mask: linear-gradient(transparent, #000 22%); }
+  .tiles { gap: 12px; }
+  .tiles li, #chapter-cards li:nth-child(-n + 4), #more-cards li { grid-column: span 6; }
+  #chapter-cards li:first-child { grid-column: 1 / -1; }
+  .tiles img, #more-cards img { aspect-ratio: 4 / 3; }
+  #chapter-cards li:first-child img { aspect-ratio: 2 / 1; }
+  .tiles h3 { font-size: 21px; margin: 12px 12px 0; }
+  .tiles p { margin: 6px 12px 12px; font-size: 16px; line-height: 1.3; }
+  .tiles .go { margin: auto 12px 13px; padding: 9px 12px; font-size: 16px; }
   #curious ul { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
 
@@ -150,7 +136,7 @@ main :is(h1, h2, h3) { line-height: 1.06; letter-spacing: -.01em; }
   #hint { inset: auto 0 72px; justify-content: center; }
   .exploring #parts li.on { inset: auto var(--edge) 78px; margin: 0 auto; translate: none; width: auto; max-width: 560px; max-height: min(58%, 400px); gap: 10px; padding: 16px 18px; }
 }
-@media (max-width: 760px) and (orientation: portrait) { #intro .go { display: none; } }
+@media (max-width: 760px) and (orientation: portrait) { #intro .go { min-height: 46px; padding: 10px 20px; font-size: 18px; } }
 @media (max-height: 680px) and (orientation: portrait) { #intro h1 { font-size: 30px; } #intro #invite { display: none; } }
 /* A phone held sideways: everything smaller, so the whale and the words fit on the screen together. */
 @media (max-height: 700px) and (orientation: landscape) { #intro h1 { font-size: 44px; } }
