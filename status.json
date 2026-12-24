@@ -1,15 +1,15 @@
 {
   "sources": {
     "inat": {
-      "lastChecked": "2026-12-24",
-      "lastSuccess": "2026-12-24",
-      "fetchedAt": "2026-12-24",
+      "lastChecked": "2026-12-25",
+      "lastSuccess": "2026-12-25",
+      "fetchedAt": "2026-12-25",
       "newestRecord": "2026-12-01",
       "count": 2898
     },
     "happywhale": {
-      "lastChecked": "2026-12-24",
-      "lastSuccess": "2026-12-24",
+      "lastChecked": "2026-12-25",
+      "lastSuccess": "2026-12-25",
       "fetchedAt": "2026-12-23",
       "newestRecord": "2026-11-14",
       "count": 32121,
