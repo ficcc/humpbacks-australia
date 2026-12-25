@@ -142,12 +142,20 @@ export function mountStory(calm: boolean): Story {
       return { id: idOf(n), top: top + scrollY, height: n.getBoundingClientRect().bottom - top };
     });
   }
+  /** The bar stands outside the story. A tall story passes under it, and at the end the menu takes its place. */
+  const up = byId('up');
+  function tellBar(): void {
+    document.body.classList.toggle('tall-story', tall);
+    document.body.classList.toggle('ended', deep && !up.classList.contains('off'));
+  }
   function measure(): void {
     size = sizeNow();
     screen = probe.offsetHeight;
     deep = tall && !failed && screen >= DEEP_PX;
     tale.classList.toggle('tall', tall);
     tale.classList.toggle('deep', deep);
+    // Before the parts are measured, as it moves them.
+    tellBar();
     place();
     // Fitting a canvas wipes it, so it must be drawn again.
     if (tall) { paper = fitCanvas(path); drawn = ''; }
@@ -228,9 +236,11 @@ export function mountStory(calm: boolean): Story {
       node.classList.toggle('off', holds(id) && !view.shown.has(id) && !document.hidden);
       const mine = beats.get(id)!;
       if (now.part !== id || mine.length === 0) continue;
-      const on = mine.findLast((b) => now.p >= Number(b.dataset.at) - 0.001);
+      const on = mine.filter((b) => now.p >= Number(b.dataset.at) - 0.001).at(-1);
       for (const b of mine) b.classList.toggle('on', b === on);
+      node.dataset.beat = String(mine.indexOf(on!) + 1);
     }
+    tellBar();
     for (const fn of changed) fn(view);
     draw();
   }

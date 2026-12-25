@@ -77,38 +77,38 @@
 #up #menu { padding: 0; overflow-x: auto; }
 #tale #up-title { color: #22302f; }
 /* ---- Deep: one depth at a time, held still ---- */
-.deep .scene { height: calc(var(--tall) * 1vh); height: calc(var(--tall) * 1svh); }
-.deep .view { position: sticky; top: 0; display: block; height: 100vh; height: 100svh; padding: 0; overflow: hidden; }
+.deep .scene { height: calc(var(--tall) * var(--sv)); }
+.deep .view { position: sticky; top: 0; display: block; height: calc(100 * var(--sv)); padding: 0; overflow: hidden; }
 .deep .view > * { position: absolute; }
-.deep .say { left: var(--edge); top: max(var(--menu) + 8px, 8vh); top: max(var(--menu) + 8px, 8svh); width: min(500px, 100% - 2 * var(--edge)); z-index: 3; }
-.deep .do { left: var(--edge); bottom: 5vh; bottom: 5svh; max-width: calc(100% - 2 * var(--edge)); z-index: 2; }
-.deep .say, .deep .do, .deep #rope, .deep #seen, .deep #picks, .deep #menu { transition: opacity .35s, translate .5s cubic-bezier(.2, .7, .2, 1); }
-.deep .off .say { translate: 0 24px; }
+.deep .say { left: var(--edge); top: max(var(--menu) + 8px, 8 * var(--sv)); width: min(500px, 100% - 2 * var(--edge)); z-index: 3; }
+.deep .do { left: var(--edge); bottom: calc(5 * var(--sv)); max-width: calc(100% - 2 * var(--edge)); z-index: 2; }
+.deep .say, .deep .do, .deep #rope, .deep #seen, .deep #picks, .deep #menu { transition: opacity .35s, transform .5s cubic-bezier(.2, .7, .2, 1); }
+.deep .off .say { transform: translateY(24px); }
 .deep .off .say, .deep .off .do, .deep .off #rope, .deep .off #seen, .deep .off #picks, .deep .off #menu { opacity: 0; pointer-events: none; }
 .deep .off #pad { pointer-events: none; }
 @media (min-width: 761px) { .deep #lunch .do { max-width: 42vw; } }
 .deep .why { position: relative; }
-.deep .why > div { position: absolute; left: 0; top: 100%; width: min(560px, 100vw - 2 * var(--edge)); max-height: 48vh; max-height: 48svh; overflow: auto; }
+.deep .why > div { position: absolute; left: 0; top: 100%; width: min(560px, 100vw - 2 * var(--edge)); max-height: calc(48 * var(--sv)); overflow: auto; }
 
 /* Beside the button, not over it. */
 @media (min-width: 761px) { .deep #breath .why > div { left: 216px; width: min(480px, 40vw); } .deep #song .why > div { left: min(460px, 52vw); width: min(480px, 40vw); } }
 
-.deep #size .view { --long: min(66vw, 104vh); --long: min(66vw, 104svh); }
+.deep #size .view { --long: min(66vw, 104 * var(--sv)); }
 .deep #size .spot, .deep #rope { width: var(--long); left: calc(56% - var(--long) / 2); }
 .deep #size .spot { height: calc(var(--long) * .3); aspect-ratio: auto; top: calc(57% - var(--long) * .15); }
 .deep #rope { top: calc(57% + var(--long) * .03); }
-.deep #breath .spot { width: 48vw; right: 5vw; top: 50%; translate: 0 -50%; }
-.deep #song .spot { width: 48vw; right: 8vw; top: 50%; translate: 0 -50%; }
-.deep #pad { width: min(44vw, 80vh); width: min(44vw, 80svh); right: 7vw; top: 50%; translate: 0 -50%; }
-.deep #seen { left: var(--edge); bottom: 5vh; bottom: 5svh; width: min(36vw, 440px); grid-template-columns: 1fr auto; align-items: center; }
+.deep #breath .spot { width: 48vw; right: 5vw; top: 50%; transform: translateY(-50%); }
+.deep #song .spot { width: 48vw; right: 8vw; top: 50%; transform: translateY(-50%); }
+.deep #pad { width: min(44vw, 80 * var(--sv)); right: 7vw; top: 50%; transform: translateY(-50%); }
+.deep #seen { left: var(--edge); bottom: calc(5 * var(--sv)); width: min(36vw, 440px); grid-template-columns: 1fr auto; align-items: center; }
 .deep #seen > .small, .deep #target { grid-column: 1 / -1; }
-.deep #target { width: min(100%, 44vh); width: min(100%, 44svh); }
-.deep #picks { right: var(--edge); top: 50%; translate: 0 -50%; width: min(40vw, 500px); }
+.deep #target { width: min(100%, 44 * var(--sv)); }
+.deep #picks { right: var(--edge); top: 50%; transform: translateY(-50%); width: min(40vw, 500px); }
 /* A link lands after the leap, where the words are. The browser jumps to it as well as the page. */
-.deep #up { scroll-margin-top: -120vh; scroll-margin-top: -120svh; }
+.deep #up { scroll-margin-top: calc(-120 * var(--sv)); }
 .deep #up .view > .spot { display: none; }
 .deep #up #menu { left: var(--edge); right: var(--edge); top: 0; z-index: 4; }
-.deep #up .say { top: 11vh; top: 11svh; }
+.deep #up .say { top: calc(11 * var(--sv)); }
 @media (max-width: 760px) {
   .deep .say { top: 58px; }
   #tale .scene .why summary { color: #fff; }
@@ -121,24 +121,24 @@
   #tale #lunch button { padding-inline: 14px; }
   .deep #breath .spot { width: 80vw; right: 4vw; top: 45%; }
   .deep #song .spot { width: 78vw; right: 5vw; top: 53%; }
-  .deep #pad { width: min(78vw, 35vh); width: min(78vw, 35svh); right: auto; left: 50%; top: 59%; translate: -50% -50%; }
-  .deep #tails .view { display: flex; flex-direction: column; justify-content: space-between; padding: 58px var(--edge) 3vh; padding: 58px var(--edge) 3svh; }
-  .deep #tails .view > * { position: relative; inset: auto; translate: none; width: 100%; }
+  .deep #pad { width: min(78vw, 35 * var(--sv)); right: auto; left: 50%; top: 59%; transform: translate(-50%, -50%); }
+  .deep #tails .view { display: flex; flex-direction: column; justify-content: space-between; padding: 58px var(--edge) calc(3 * var(--sv)); }
+  .deep #tails .view > * { position: relative; inset: auto; transform: none; width: 100%; }
   .deep #seen { min-height: 0; gap: 4px; }
   .deep #verdict { min-height: 48px; display: flex; align-items: center; }
-  .deep #target { width: min(60vw, 25vh); width: min(60vw, 25svh); justify-self: center; }
+  .deep #target { width: min(60vw, 25 * var(--sv)); justify-self: center; }
   .deep #picks { gap: 8px; }
   #tale.deep #picks button { padding: 5px 12px; }
-  .deep #picks svg { height: 7.2vh; height: 7.2svh; }
+  .deep #picks svg { height: calc(7.2 * var(--sv)); }
   .deep #up .say { top: 60px; width: 52vw; }
 }
-@media (max-width: 760px) and (max-height: 700px) { /* Room above for one more line of words than most phones need. */ .deep #pad { width: min(78vw, 27vh); width: min(78vw, 27svh); top: 66%; } .deep #eaten { font-size: 18px; } .deep #picks svg { height: 6vh; height: 6svh; } .deep #target { width: min(60vw, 17vh); width: min(60vw, 17svh); }
+@media (max-width: 760px) and (max-height: 700px) { /* Room above for one more line of words than most phones need. */ .deep #pad { width: min(78vw, 27 * var(--sv)); top: 66%; } .deep #eaten { font-size: 18px; } .deep #picks svg { height: calc(6 * var(--sv)); } .deep #target { width: min(60vw, 17 * var(--sv)); }
   .deep #tails .view { gap: 8px; padding-bottom: 8px; }
   .deep #picks { gap: 5px; }
   .deep #verdict { font-size: 18px; } }
 @media (min-width: 761px) and (max-height: 700px) { #tale #lungs { width: 124px; } }
 @media (max-width: 340px) {
-  .deep #pad { width: min(78vw, 24vh); width: min(78vw, 24svh); top: 66%; }
+  .deep #pad { width: min(78vw, 24 * var(--sv)); top: 66%; }
   /* Both buttons on one line. */
   #tale #lunch button { padding-inline: 9px; font-size: 17px; }
   .deep #eaten, .deep #verdict { font-size: 16px; }

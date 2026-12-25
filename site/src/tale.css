@@ -40,7 +40,7 @@
 #numbers a[aria-current] { color: var(--deep); }
 #numbers a[aria-current]::before { background: var(--coral); border-color: var(--coral); }
 /* The menu takes over at the end. */
-body:has(.deep #up:not(.off)) #bar { visibility: hidden; }
+body.ended #bar { visibility: hidden; }
 
 /* The race, and the weeks */
 #race .do { display: grid; gap: 12px; justify-items: start; }
@@ -53,7 +53,7 @@ body:has(.deep #up:not(.off)) #bar { visibility: hidden; }
 
 /* ---- Tall: the map stays, the words change ---- */
 /* As tall as the screen without a phone's address bar, so there is never a gap under them. */
-#path, #sea { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; visibility: hidden; }
+#path, #sea { position: fixed; inset: 0; width: 100%; height: calc(100 * var(--lv)); pointer-events: none; visibility: hidden; }
 .tall #path { visibility: visible; }
 #sea { z-index: 1; }
 #sea.on { visibility: visible; }
@@ -63,10 +63,10 @@ body:has(.deep #up:not(.off)) #bar { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) { #ring.on::before { animation: signal 2.4s linear infinite; } }
 @keyframes signal { from { transform: scale(1); opacity: 1; } to { transform: scale(4.6); opacity: 0; } }
 
-body:has(.tall) #bar { position: fixed; inset: 0 0 auto; background: rgb(4 22 28 / .94); }
+body.tall-story #bar { position: fixed; inset: 0 0 auto; background: rgb(4 22 28 / .94); }
 .tall .chapter, .tall > .scene { position: relative; z-index: 2; }
-.tall .leg { height: calc(var(--tall) * 1vh); height: calc(var(--tall) * 1svh); }
-.tall .hold { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 12px; padding: calc(var(--menu) + 6vh) var(--edge) 20px; --ground: #0b323d; --on: #f2f8f5; }
+.tall .leg { height: calc(var(--tall) * var(--sv)); }
+.tall .hold { position: sticky; top: 0; height: calc(100 * var(--sv)); overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 12px; padding: calc(var(--menu) + 6vh) var(--edge) 20px; --ground: #0b323d; --on: #f2f8f5; }
 .light .hold { --ground: #efe9da; --on: #22302f; }
 .tall .still { display: none; }
 .tall .words { display: grid; width: min(480px, 100% + 20px); margin-left: -20px; }
@@ -76,15 +76,14 @@ body:has(.tall) #bar { position: fixed; inset: 0 0 auto; background: rgb(4 22 28
 .tall .beat p { margin-top: 12px; max-width: 34ch; font-size: clamp(18px, 1.5vw, 22px); }
 .tall .foot { position: relative; margin-left: -20px; padding: 2px 20px; border-radius: 10px; background: var(--ground); color: var(--on); transition: background .4s, color .4s; }
 .tall .foot #origin { padding-top: 8px; }
-.tall .foot .why > div { position: absolute; left: 0; top: auto; bottom: 100%; width: min(480px, 100vw - 2 * var(--edge) + 20px); max-height: 56vh; max-height: 56svh; overflow: auto; color: #f2f8f5; z-index: 3; }
+.tall .foot .why > div { position: absolute; left: 0; top: auto; bottom: 100%; width: min(480px, 100vw - 2 * var(--edge) + 20px); max-height: calc(56 * var(--sv)); overflow: auto; color: #f2f8f5; z-index: 3; }
 .tall .hold > * { transition: opacity .3s; }
 .tall .hold > :is(.do, #slow) { margin-top: auto; }
 .tall #slow { margin-left: -20px; padding: 14px 20px; border-radius: 10px; background: var(--ground); }
 .tall .leg.off .hold > * { opacity: 0; pointer-events: none; }
 /* The bars wait for the words about them. */
 .tall #slow { opacity: 0; }
-.tall .words:has(.beat:nth-child(2).on) ~ #slow { opacity: 1; }
-.tall .leg.off .words:has(.beat:nth-child(2).on) ~ #slow { opacity: 0; }
+.tall .leg:not(.off)[data-beat="2"] #slow { opacity: 1; }
 
 /* The end */
 #up .do { display: grid; gap: 14px; justify-items: start; padding: 20px 24px; border-radius: 12px; background: #0a3f4f; color: #f2f8f5; }

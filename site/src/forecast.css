@@ -6,12 +6,12 @@
 .go { min-height: 54px; padding: 13px 28px; border-radius: 10px; border-color: var(--coral); background: var(--coral); color: var(--deep); font-size: 20px; }
 .go:hover { background: #ffc6a8; }
 
-#game { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: calc(100svh - var(--menu)); background: linear-gradient(#12586a, #0a3b4b 55%, #052430); }
+#game { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: calc(100 * var(--sv) - var(--menu)); background: linear-gradient(#12586a, #0a3b4b 55%, #052430); }
 #places { position: relative; min-width: 0; overflow: hidden; }
 #places > * { position: absolute; }
 #places svg { inset: 0; width: 100%; height: 100%; }
 #places line { stroke: var(--text); stroke-width: 1.5; opacity: .6; }
-#places button { translate: 0 -50%; min-height: 44px; padding: 8px 13px; border: 0; border-radius: 22px; background: rgb(4 22 28 / .9); font-size: 16px; white-space: nowrap; }
+#places button { transform: translateY(-50%); min-height: 44px; padding: 8px 13px; border: 0; border-radius: 22px; background: rgb(4 22 28 / .9); font-size: 16px; white-space: nowrap; }
 #places button:hover { background: #22302f; }
 #places button[aria-pressed="true"] { background: var(--coral); }
 .dot { width: 14px; height: 14px; margin: -7px; border: 3px solid var(--text); border-radius: 50%; background: var(--deep); }
@@ -30,7 +30,8 @@
 :is(#again, #keep) { min-height: 54px; border-radius: 10px; font-size: 18px; }
 #trouble { display: grid; gap: 12px; justify-items: start; }
 /* Only shown if the script never comes. */
-@media (scripting: enabled) { #no-game { animation: appear 1ms 3s backwards; } }
+#no-game { animation: appear 1ms 3s backwards; }
+@media (scripting: none) { #no-game { animation: none; } }
 @keyframes appear { from { visibility: hidden; } }
 .label { color: var(--quiet); font-size: 17px; }
 
@@ -47,7 +48,7 @@
 #bars li { align-self: end; height: var(--tall); border-radius: 3px 3px 0 0; background: var(--text); animation: grow .5s; transform-origin: bottom; }
 @keyframes grow { from { transform: scaleY(0); } }
 #ticks { position: relative; height: 26px; margin-top: 4px; color: var(--quiet); font-size: 15px; }
-#ticks span { position: absolute; translate: -50%; }
+#ticks span { position: absolute; transform: translateX(-50%); }
 #said { align-items: end; height: 28px; margin-top: 6px; }
 /* Weeks we say yes to stand taller as well as brighter. */
 #said i { height: 15px; border-radius: 4px; background: rgb(127 224 236 / .16); }

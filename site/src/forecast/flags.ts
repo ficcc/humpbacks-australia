@@ -22,7 +22,7 @@ export function mountFlags(onMove: () => void): Flags {
     for (const [flag, week, edge, word, day] of [[first, from, from, 'From', days[from]!.from], [last, to, to + 1, 'To', days[to]!.to]] as const) {
       // Moving the flag back by the same share of its own width keeps it inside the strip.
       const share = (edge / WEEKS) * 100;
-      flag.style.cssText = `left: ${share}%; translate: ${-share}%`;
+      flag.style.cssText = `left: ${share}%; transform: translateX(${-share}%)`;
       flag.textContent = `${word} ${shortDayMonth(day)}`;
       flag.setAttribute('aria-valuemin', flag === first ? '0' : String(from));
       flag.setAttribute('aria-valuemax', flag === first ? String(to) : String(WEEKS - 1));

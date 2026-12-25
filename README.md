@@ -53,7 +53,7 @@ GitHub can pause scheduled workflows in a repository with no activity for 60 day
 
 To change a fact, edit `content/facts.json`, open the source, and update `checked`. The children's facts are in `content/story.json`, `content/dive.json`, `content/whale.json` and `content/travel.json`, and their short wording is in `site/journey.html`, `site/index.html` and `site/song.html`. Every date and distance in the story is typed on the page and checked against the real track by `tests/unit/story-words.test.ts`, so a wrong one fails the tests. If the whale's shape changes, take its pictures again with `npx tsx scripts/card-pictures.ts`. The pieces of the travelling song were cut once from four published recordings, with `layers/song_pieces.py`; the daily job never does this.
 
-Visitors who ask their device for less motion get the same words and activities on a still page. Nothing is collected from anyone, and no sound plays until it is asked for.
+The site is made for browsers from early 2022 on, such as those on iPhones that stop at iOS 15. `tests/e2e/old-browsers.spec.ts` looks at every page as they show it. Visitors who ask their device for less motion get the same words and activities on a still page. Nothing is collected from anyone, and no sound plays until it is asked for.
 
 ## Privacy
 

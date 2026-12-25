@@ -85,7 +85,7 @@ export function storyAt(y: number, spans: Span[], screen: number): Now {
   else if (y > top - screen * 0.22 && y < top + height - screen * 0.92) live = part;
 
   // Under the water the map changes from the leg before to the leg after while nobody can see it.
-  const legBefore = spans.slice(0, i + 1).findLast((s) => isLeg(s.id))?.id as LegId | undefined;
+  const legBefore = spans.slice(0, i + 1).filter((s) => isLeg(s.id)).at(-1)?.id as LegId | undefined;
   const legAfter = spans[i + 1]?.id;
   let leg = legBefore ?? 'tag';
   let legP = isLeg(part) ? p : 1;

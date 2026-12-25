@@ -33,6 +33,8 @@ function start(): void {
   const [heard, onward, back, line, problem] = [new Set<Place>(), byId<HTMLButtonElement>('next'), byId<HTMLButtonElement>('back'), byId('say'), byId('problem')];
   const singing = makeSinging(makePlayer(new Audio(), soundUrl));
   song.classList.add('playing');
+  // The page itself needs to know as well, for how far it scrolls.
+  document.documentElement.classList.add('playing');
   byId('stage').hidden = false;
   const chart = byId<HTMLCanvasElement>('chart');
   const map = mountSeaMap(chart, calm);
@@ -52,6 +54,8 @@ function start(): void {
   }
   /** Moves the page only as far as it takes to see something new. */
   const bringUp = (what: HTMLElement) => { what.scrollIntoView({ block: 'nearest', behavior: calm ? 'instant' : 'smooth' }); };
+  /** The box for the answer and the way on takes no room while there is nothing in it. */
+  const tidy = () => { byId('onward').hidden = [...byId('onward').children].every((c) => (c as HTMLElement).hidden); };
   /** Asks the question once every place has been started, by its button or by one of its pieces. */
   function listened(place: Place): void {
     heard.add(place);
@@ -96,13 +100,14 @@ function start(): void {
           el('span', { class: 'bits' }, ...piecesOf(choice.song).map((id) => piecePicture(id!))));
       button.addEventListener('click', () => {
         if (picks!.dataset.solved) return;
-        if (i !== right) { button.classList.add('no'); say(line, hint); return; }
+        if (i !== right) { button.classList.add('no'); say(line, hint); tidy(); return; }
         picks!.dataset.solved = 'true';
         changed = performance.now();
         for (const [j, b] of buttons.entries()) { b.classList.toggle('yes', j === right); b.classList.toggle('no', j !== right); }
         say(line, box.querySelector('.answer')!.textContent!);
         colour(step);
         onward.hidden = false;
+        tidy();
         bringUp(onward);
       });
       return button;
@@ -132,7 +137,7 @@ function start(): void {
     picks = null;
     for (const old of song.querySelectorAll('.songs, .picks, #mixer')) old.remove();
     for (const s of song.querySelectorAll('.step')) s.classList.toggle('on', s === box);
-    song.dataset.step = step.id;
+    song.dataset.step = document.documentElement.dataset.step = step.id;
     say(byId('progress'), `${index + 1} of ${STEPS.length}`);
     say(line, '');
     say(problem, '');
@@ -150,6 +155,7 @@ function start(): void {
     box.querySelector('.why')!.before(byId('onward'));
     onward.hidden = Boolean(step.ask) || index === STEPS.length - 1;
     back.hidden = index === 0;
+    tidy();
     map.show(step);
     agree();
     settle();
@@ -173,12 +179,14 @@ function start(): void {
   function settle(): void {
     for (const [place, { button }] of places) {
       const { x, y } = map.at(place);
-      button.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      // Two of three places stand to the left of their dot: song.css says how far.
+      button.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translateX(var(--back, 0%))`;
     }
   }
 
   singing.onChange((state) => {
     say(problem, state === 'failed' ? 'That sound could not be played. Check your connection, then try again.' : '');
+    tidy();
     if (state === 'failed') bringUp(problem);
     const place = singing.playing()?.place;
     if (place) heard.add(place);

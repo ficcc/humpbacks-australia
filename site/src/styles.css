@@ -3,7 +3,11 @@
   --coral: #ffb087; --shell: #ffd9c2; --line: #6f9c9b; --rule: #1d464d;
   --serif: "Source Serif 4", Constantia, Georgia, serif; --sans: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
   --edge: clamp(16px, 4vw, 64px); --menu: 52px;
+  /* A hundredth of a phone's screen, with its address bar showing and without it. */
+  --sv: 1vh; --lv: 1vh;
 }
+/* Browsers from before 2023 know only one height. It has to be settled here: they would believe a line that holds both a newer height and a var(), and then have no height at all. */
+@supports (height: 1svh) { :root { --sv: 1svh; --lv: 1lvh; } }
 * { box-sizing: border-box; margin: 0; }
 html { background: var(--deep); }
 body { font: 400 17px/1.5 var(--sans); color: var(--text); }
@@ -24,7 +28,7 @@ button:hover, .button:hover { border-color: var(--coral); }
 button:disabled { opacity: .6; cursor: progress; }
 button[aria-pressed="true"] { background: var(--coral); border-color: var(--coral); color: var(--deep); }
 
-#stage { position: relative; height: calc(100vh - var(--menu)); height: calc(100svh - var(--menu)); overflow: hidden; background: var(--sea); }
+#stage { position: relative; height: calc(100 * var(--sv) - var(--menu)); overflow: hidden; background: var(--sea); }
 
 #map { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
 #map:active { cursor: grabbing; }
@@ -151,7 +155,7 @@ a[href^="http"]::after { content: "\2197\fe0e"; content: "\2197\fe0e" / " opens 
   #menu { gap: 0 clamp(10px, 3.6vw, 16px); font-size: 15px; }
   .fact { grid-template-columns: minmax(0, 1fr); }
   #profile { grid-template-columns: minmax(0, 1fr); }
-  #about:has(#lead) { display: contents; }
+  #about.known { display: contents; }
   #profile { gap: 14px; }
   #profile h1, #lead { order: -3; margin: 0; }
   #where { order: -2; }

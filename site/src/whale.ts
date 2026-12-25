@@ -109,7 +109,7 @@ function show(profile: Profile): void {
   let timer = 0;
 
   byId('profile').replaceChildren(
-    el('section', { id: 'about' },
+    el('section', { id: 'about', class: 'known' },
       el('h1', {}, profile.title),
       el('p', { id: 'lead' }, profile.lead),
       el('dl', { id: 'stats' }, ...profile.stats.map(([k, v]) => el('div', {}, el('dt', {}, k), el('dd', {}, v)))),
