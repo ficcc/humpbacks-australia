@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { licencesPlugin } from '../scripts/licences.ts';
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
@@ -9,6 +10,7 @@ export default defineConfig(({ mode }) => ({
   appType: 'mpa' as const,
   base: './',
   publicDir: here(mode === 'e2e' ? '../tests/fixtures/public' : 'public'),
+  plugins: [licencesPlugin()],
   build: {
     outDir: here('../dist'),
     emptyOutDir: true,

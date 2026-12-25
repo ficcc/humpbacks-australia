@@ -61,4 +61,4 @@ No names of observers or photographers are stored. For each sighting the site ke
 
 ## Licences
 
-The code is under the MIT licence. The 3D whale is drawn with [three.js](https://threejs.org), also under the MIT licence. Its shape is our own: an illustration made from sums and checked against published measurements, not a scan of a real whale. The data belongs to its contributors and keeps its own licences: see [DATA-LICENCES.md](DATA-LICENCES.md). Many records are for non-commercial use only.
+The code is under the MIT licence. The 3D whale is drawn with [three.js](https://threejs.org), also under the MIT licence. Its shape is our own: an illustration made from sums and checked against published measurements, not a scan of a real whale. The lettering is Source Serif 4 and Source Sans 3, under the SIL Open Font License. A build puts the licences of the lettering and of three.js beside the pages, in `licences.txt`. The data belongs to its contributors and keeps its own licences: see [DATA-LICENCES.md](DATA-LICENCES.md). Many records are for non-commercial use only.

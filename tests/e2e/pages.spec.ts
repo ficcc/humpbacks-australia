@@ -43,6 +43,14 @@ test('the whole map, with its time slider, fits on the first screen', async ({ p
   expect(bottom).toBeLessThanOrEqual(1);
 });
 
+test('the licences of the lettering and the 3D library come with the pages', async ({ page }) => {
+  const got = await page.request.get('/licences.txt');
+  expect(got.status()).toBe(200);
+  expect(got.headers()['content-type']).toContain('text/plain');
+  const text = await got.text();
+  for (const words of ['Source Serif 4', 'Source Sans 3', 'SIL OPEN FONT LICENSE', 'three.js']) expect(text).toContain(words);
+});
+
 test('links that leave the site are marked, and links inside it are not', async ({ page }) => {
   await page.goto('/research.html');
   const mark = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el, '::after').content);
