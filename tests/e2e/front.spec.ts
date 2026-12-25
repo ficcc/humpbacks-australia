@@ -84,17 +84,17 @@ test('More to play holds the travelling song and the forecast, and the song is a
   await expect(page).toHaveURL(`${baseURL}/song.html`);
 });
 
-test('curious people can get to the map, the whales and the research', async ({ page }) => {
+test('curious people can get to the map, the whales, the research and the platypus', async ({ page }) => {
   await page.goto('/index.html');
   const more = page.locator('#curious');
-  for (const [name, href] of [['Live map', 'map.html'], ['Meet the whales', 'whales.html'], ['What scientists know', 'research.html']] as const) await expect(more.getByRole('link', { name })).toHaveAttribute('href', href);
+  for (const [name, href] of [['Live map', 'map.html'], ['Meet the whales', 'whales.html'], ['What scientists know', 'research.html'], ['Meet a platypus who went home', 'https://ficcc.github.io/platypus-australia/']] as const) await expect(more.getByRole('link', { name })).toHaveAttribute('href', href);
   await expect(more).toContainText('East coast whales are probably swimming south.');
   await expect(more).toContainText('A general pattern from research, not live tracking.');
 });
 
-test('the cards leave no gap at the end of a row', async ({ page }) => {
+test('the cards and the links under them leave no gap at the end of a row', async ({ page }) => {
   await page.goto('/index.html');
-  for (const list of ['#chapter-cards', '#more-cards']) {
+  for (const list of ['#chapter-cards', '#more-cards', '#curious']) {
     const rows = await page.locator(`${list} li`).evaluateAll((cards) => {
       const byTop = new Map<number, number>();
       for (const card of cards) { const b = card.getBoundingClientRect(); byTop.set(Math.round(b.top), Math.max(byTop.get(Math.round(b.top)) ?? 0, b.right)); }
