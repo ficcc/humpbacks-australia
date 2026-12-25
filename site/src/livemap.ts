@@ -261,7 +261,8 @@ export function mountLiveMap(): void {
   byId('zoom-reset').addEventListener('click', () => map.reset());
 
   async function start(): Promise<void> {
-    const gotLand = loadLayer('land').then((rings) => { land = rings; map.draw(); }, () => {});
+    // The coastline is drawn when it comes. Nothing waits for it.
+    void loadLayer('land').then((rings) => { land = rings; map.draw(); }, () => {});
     try {
       index = await loadIndex();
     } catch {
@@ -275,10 +276,10 @@ export function mountLiveMap(): void {
       if (updated) byId('updated').textContent = `Data last updated ${longDay(updated)}.`;
       say(byId('stale'), isStale(status, today).map((s) => `${SOURCE_NAME[s]} sightings have not updated since ${longDay(status.sources[s]!.lastSuccess)}.`).join(' '));
     }
-    await Promise.all([gotLand, choose('last12')]);
-    map.reset();
+    await choose('last12');
+    // The panels have their words now, and change size once more when the lettering arrives. A view that the visitor has chosen by then stays.
+    map.refit();
     map.paint();
-    // Panels change size when the lettering arrives.
     void document.fonts.ready.then(() => map.refit());
   }
 

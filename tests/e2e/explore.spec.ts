@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { clickMap, goToDay, marks, onDay, openMap } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => { await onDay(page, '2026-12-31'); });
@@ -70,6 +70,38 @@ test('the first view fits the panels, even when the lettering loads late', async
   const first = await scale();
   await page.getByRole('button', { name: 'Reset the map' }).click();
   expect(first).toBeCloseTo(await scale());
+});
+
+/** Holds the coastline back until it is let go. */
+async function holdCoast(page: Page): Promise<() => void> {
+  let letGo = () => {};
+  const held = new Promise<void>((done) => { letGo = done; });
+  await page.route('**/land-*.json', async (route) => { await held; await route.continue(); });
+  return letGo;
+}
+
+test('the first view fits the panels, even when the coastline loads late', async ({ page }) => {
+  await holdCoast(page);
+  await openMap(page);
+  const scale = async () => (JSON.parse((await page.locator('#map').getAttribute('data-camera'))!) as { scale: number }).scale;
+  const first = await scale();
+  await page.getByRole('button', { name: 'Reset the map' }).click();
+  expect(first).toBeCloseTo(await scale());
+});
+
+test('a zoom made before the coastline arrives is kept', async ({ page }) => {
+  const letGo = await holdCoast(page);
+  await openMap(page);
+  const camera = () => page.locator('#map').getAttribute('data-camera');
+  const picture = () => page.locator('#map').evaluate((map: HTMLCanvasElement) => map.toDataURL());
+  const first = await picture();
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await expect.poll(picture).not.toBe(first);
+  const [mine, bare] = [await camera(), await picture()];
+  letGo();
+  // Now the coastline is on the map.
+  await expect.poll(picture).not.toBe(bare);
+  expect(await camera()).toBe(mine);
 });
 
 test('zoom buttons and arrow keys work without a mouse', async ({ page }) => {
