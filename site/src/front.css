@@ -53,7 +53,9 @@ main :is(h1, h2, h3) { line-height: 1.06; letter-spacing: -.01em; }
 
 #curious { padding: 48px var(--edge) 56px; display: grid; gap: 22px; background: var(--deep); }
 #curious h2 { font-size: clamp(28px, 3vw, 40px); }
-#curious ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+#curious ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+#curious .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#curious ul + h2 { margin-top: 20px; }
 #curious a { display: inline-block; padding: 9px 0; font-size: 21px; }
 
 @media (max-width: 760px) {
@@ -67,7 +69,7 @@ main :is(h1, h2, h3) { line-height: 1.06; letter-spacing: -.01em; }
   .tiles h3 { font-size: 21px; margin: 12px 12px 0; }
   .tiles p { margin: 6px 12px 12px; font-size: 16px; line-height: 1.3; }
   .tiles .go { margin: auto 12px 13px; padding: 9px 12px; font-size: 16px; }
-  #curious ul { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  #curious :is(ul, .two) { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
 
 /* ---- Exploring: the parts are cards beside the whale, opened from its dots or from a row of names. ---- */
