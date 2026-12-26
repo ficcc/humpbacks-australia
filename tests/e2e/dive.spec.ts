@@ -44,7 +44,8 @@ test('every game can be scrolled past untouched, one at a time, down to the end'
     await expect(page.locator(title(id))).toBeInViewport();
     expect(await page.locator('.scene:not(.off)').count(), id).toBe(1);
   }
-  await expect(page.locator('#ways').getByRole('link')).toHaveCount(3);
+  await expect(page.locator('#ways').getByRole('link')).toHaveCount(4);
+  await expect(page.locator('#ways').getByRole('link', { name: 'More animals' })).toHaveAttribute('href', 'https://ficcc.github.io/bush-and-burrow/');
 });
 
 test('how do we know: every depth opens its sources without leaving the page', async ({ page, isMobile }) => {
@@ -465,7 +466,7 @@ test.describe('without JavaScript', () => {
   test('the words of every depth and the way to the other pages are still there', async ({ page }) => {
     await page.goto('/journey.html');
     for (const id of DEPTHS) await expect(page.locator(title(id))).toBeVisible();
-    await expect(page.locator('#ways a')).toHaveCount(3);
+    await expect(page.locator('#ways a')).toHaveCount(4);
     for (const id of ['#sing', '#pull', '#lungs', '#blow', '#seen', '#picks', '[data-unit=car]']) await expect(page.locator(id), id).toBeHidden();
   });
 });

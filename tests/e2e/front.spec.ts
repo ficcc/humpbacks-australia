@@ -87,7 +87,7 @@ test('More to play holds the travelling song and the forecast, and the song is a
 test('curious people can get to the map, the whales, the research and the other animals', async ({ page }) => {
   await page.goto('/index.html');
   const more = page.locator('#curious');
-  for (const [name, href] of [['Live map', 'map.html'], ['Meet the whales', 'whales.html'], ['What scientists know', 'research.html'], ['Meet a platypus who went home', 'https://ficcc.github.io/platypus-australia/'], ['Meet a wombat who moved in', 'https://ficcc.github.io/wombat-australia/']] as const) await expect(more.getByRole('link', { name })).toHaveAttribute('href', href);
+  for (const [name, href] of [['Live map', 'map.html'], ['Meet the whales', 'whales.html'], ['What scientists know', 'research.html'], ['Meet a platypus who went home', 'https://ficcc.github.io/platypus-australia/'], ['Meet a wombat who moved in', 'https://ficcc.github.io/wombat-australia/'], ['Australian Animal Stories', 'https://ficcc.github.io/bush-and-burrow/']] as const) await expect(more.getByRole('link', { name })).toHaveAttribute('href', href);
   await expect(more).toContainText('East coast whales are probably swimming south.');
   await expect(more).toContainText('A general pattern from research, not live tracking.');
 });

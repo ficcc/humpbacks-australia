@@ -4,6 +4,8 @@
 
 A free website that shows where humpback whales are being seen around Australia, follows real satellite-tagged journeys to Antarctic waters, lets children aged 7 to 12 follow one real whale's journey and play their way along it, and gives every recognised or tagged whale a page of its own. Every fact links to its source.
 
+It is one of the [Australian Animal Stories](https://ficcc.github.io/bush-and-burrow/).
+
 ## What it shows
 
 - **The front page**: a humpback in 3D to spin around. Tap a part to see what it does and how we know. Below it are the seven chapters of its story, and more to play. Devices without 3D get a picture and the same words.

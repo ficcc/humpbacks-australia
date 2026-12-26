@@ -91,6 +91,9 @@ body.tall-story #bar { position: fixed; inset: 0 0 auto; background: rgb(4 22 28
 #tale .go { min-height: 52px; padding: 12px 24px; background: var(--coral); border-color: var(--coral); color: var(--deep); font-size: 19px; }
 #ways { padding: 0; list-style: none; display: grid; gap: 2px; font-size: 17px; }
 #ways a { display: inline-block; padding: 8px 0; }
+#ways a + a { margin-left: 12px; }
+/* No room for two links beside each other. “Games” in the menu goes to the chapters too. */
+@media (max-width: 359px) { #ways li:last-child a:first-child { display: none; } #ways a + a { margin-left: 0; } }
 #ways small:empty { display: none; }
 #ways small { display: block; }
 .side { padding: 12px 0; }
